@@ -451,7 +451,6 @@ body.oyun-cp .logo .dot{background:#fcee0a;color:#000}
         <option value="val-down">En ucuz kartlar</option>
       </select>
     </div></div>
-    <div id="haftalikKutu"></div>
     <div id="pzArea"></div>
   </section>
 
@@ -3364,14 +3363,15 @@ body.kis .logo::after{content:'';position:absolute;left:35px;top:-7px;width:7px;
 })();
 
 /* ---------- Haftalık yükselen/düşen görselleri (Piyasa) ---------- */
-let HF=null;
-async function haftalikCiz(secili){
-  const kutu=document.getElementById('haftalikKutu');if(!kutu)return;
-  if(!HF){try{const r=await fetch('img/haftalik/liste.json?'+Date.now());HF=r.ok?await r.json():[];}catch(e){HF=[];}}
+let HF=null,HF_KUTU=null;const HF_KOK='https://raw.githubusercontent.com/Ardaorhan61/kartborsa/haftalik/';
+async function haftalikCiz(secili,kutuArg){
+  const kutu=kutuArg||HF_KUTU;if(!kutu)return;HF_KUTU=kutu;
+  if(typeof YONETICI==='undefined'||!YONETICI){kutu.innerHTML='';return;}
+  if(!HF){try{const r=await fetch(HF_KOK+'liste.json?'+Date.now(),{cache:'no-store'});HF=r.ok?await r.json():[];}catch(e){HF=[];}}
   kutu.innerHTML='';
   const bas=el('div',{class:'hf-bas'},el('img',{src:'img/logo-128.webp',alt:'Borsi'}),
-    el('div',{},el('h3',{text:'Borsi\'nin haftalık raporu'}),el('div',{class:'muted small',text:'Her pazartesi: haftanın en çok yükselen ve düşen kartları (Pokémon İngilizce/Japonca, Cyberpunk, Magic). Görselleri indirip Instagram/TikTok\'ta paylaşabilirsin.'})));
-  const c=el('div',{class:'card hf'},bas);kutu.append(c);
+    el('div',{},el('h3',{text:'Borsi\'nin haftalık raporu'}),el('div',{class:'muted small',text:'Her pazartesi 10:07\'de hazırlanır: haftanın en çok yükselen ve düşen kartları (Pokémon İngilizce/Japonca, Cyberpunk, Magic). Sadece sen görürsün; sitede herkese açık değil.'})));
+  const c=el('div',{class:'hf'},bas);kutu.append(c);
   if(!HF.length){c.append(el('div',{class:'muted small',text:'İlk haftalık rapor pazartesi sabahı hazırlanacak.'}));return;}
   const h=HF.find(x=>x.tarih===secili)||HF[0];
   const oy=h.oyunlar||{en:{etiket:'Pokémon (İngilizce)',dosyalar:h.dosyalar||[],yukselen:h.yukselen||[],dusen:h.dusen||[],eski:1}};
@@ -3384,21 +3384,20 @@ async function haftalikCiz(secili){
   const adlar={'yukselen-kare.png':'Yükselenler · kare (gönderi)','yukselen-hikaye.png':'Yükselenler · hikaye','dusen-kare.png':'Düşenler · kare (gönderi)'};
   const ciz=()=>{sekme.innerHTML='';kodlar.forEach(k=>sekme.append(el('button',{type:'button',class:k===aktif?'on':'',onclick:()=>{aktif=window.HF_OYUN=k;ciz();},text:oy[k].etiket})));
     icerik.innerHTML='';const O=oy[aktif];const g=el('div',{class:'hf-gorseller'});
-    O.dosyalar.forEach(d=>{const u='img/haftalik/'+h.tarih+'/'+d;const dosyaAd='kartborsa-'+h.tarih+'-'+d;const tur=d.replace(/^(en|ja|cp|mg)-/,'');
+    O.dosyalar.forEach(d=>{const u=HF_KOK+h.tarih+'/'+d;const dosyaAd='kartborsa-'+h.tarih+'-'+d;const tur=d.replace(/^(en|ja|cp|mg)-/,'');
       const paylas=async()=>{try{const b=await (await fetch(u)).blob();const f=new File([b],dosyaAd,{type:'image/png'});
           if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'KartBorsa haftalık rapor',text:'www.kartborsa.com'});
           else window.open(u,'_blank');}catch(e){if(e&&e.name!=='AbortError')window.open(u,'_blank');}};
       g.append(el('div',{class:'hf-g'},el('img',{src:u,alt:adlar[tur]||d,loading:'lazy',onclick:()=>window.open(u,'_blank')}),
         el('div',{class:'small',style:'margin-top:6px',text:adlar[tur]||d}),
-        el('div',{class:'row'},el('a',{class:'btn sec',href:u,download:dosyaAd,text:'⬇ İndir'}),el('button',{class:'btn',type:'button',onclick:paylas,text:'Paylaş'}))));});
+        el('div',{class:'row'},el('button',{class:'btn sec',type:'button',onclick:async()=>{try{const b=await (await fetch(u)).blob();const a=el('a',{href:URL.createObjectURL(b),download:dosyaAd});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);}catch(e){window.open(u,'_blank');}},text:'⬇ İndir'}),el('button',{class:'btn',type:'button',onclick:paylas,text:'Paylaş'}))));});
     const satir=(k,cls)=>el('div',{class:'s',title:k.kaynak,onclick:()=>{try{kartAc(k.id);}catch(e){}}},el('span',{text:k.ad+' · '+k.set}),el('span',{class:cls,text:(k.yuzde>0?'+':'')+String(k.yuzde).replace('.',',')+'%'}));
     icerik.append(g,el('div',{class:'hf-liste'},
       el('div',{},el('div',{class:'small muted',text:'🚀 Yükselenler'}),...O.yukselen.map(k=>satir(k,'up'))),
       el('div',{},el('div',{class:'small muted',text:'📉 Düşenler'}),...O.dusen.map(k=>satir(k,'dn')))));};
   ciz();
 }
-(function(){const _goHf=window.go;window.go=function(v){const r=_goHf.apply(this,arguments);if(v==='piyasa')haftalikCiz();return r;};
-  if(document.getElementById('v-piyasa')&&document.getElementById('v-piyasa').classList.contains('on'))haftalikCiz();})();
+
 </script>
 
 <style>
@@ -3452,10 +3451,10 @@ async function ymIlanKaldir(l,sonra){
 async function drawYonetim(){
   const area=document.getElementById('ymArea');if(!area)return;area.innerHTML='';
   if(!(await yoneticiKontrol())){area.append(el('div',{class:'card muted',text:'Bu sayfa sadece yöneticiye açık.'}));return;}
-  const sekmeler=[['ozet','📊 Özet'],['kullanici','👥 Kullanıcılar'],['ilan','🃏 İlanlar'],['yorum','⭐ Yorumlar'],['takas','🔁 Takas / Aranan']];
+  const sekmeler=[['ozet','📊 Özet'],['kullanici','👥 Kullanıcılar'],['ilan','🃏 İlanlar'],['yorum','⭐ Yorumlar'],['takas','🔁 Takas / Aranan'],['rapor','📣 Haftalık rapor']];
   const t=el('div',{class:'ymtab'});sekmeler.forEach(([k,a])=>t.append(el('button',{type:'button',class:k===_ymSekme?'on':'',onclick:()=>{_ymSekme=k;drawYonetim();},text:a})));
   const ic=el('div',{class:'card'},el('div',{class:'muted',text:'Yükleniyor…'}));area.append(t,ic);
-  try{await ({ozet:ymOzet,kullanici:ymKullanicilar,ilan:ymIlanlar,yorum:ymYorumlar,takas:ymTakas}[_ymSekme])(ic);}
+  try{await ({ozet:ymOzet,kullanici:ymKullanicilar,ilan:ymIlanlar,yorum:ymYorumlar,takas:ymTakas,rapor:async ic=>{ic.innerHTML='';HF=null;await haftalikCiz(null,ic);}}[_ymSekme])(ic);}
   catch(e){ic.innerHTML='';ic.append(el('div',{class:'muted',text:'Yüklenemedi: '+((e&&e.message)||e)}));}
 }
 async function ymOzet(ic){

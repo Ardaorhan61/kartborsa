@@ -1,5 +1,7 @@
 name: Haftalık yükselen/düşen kart görselleri
 
+# Görseller "haftalik" dalına kaydedilir; kartborsa.com'da yayınlanmaz.
+# Sitede sadece yönetici (ArdaOrhan61) Yönetim > Haftalık rapor sekmesinde görür.
 on:
   schedule:
     - cron: "7 7 * * 1"   # her pazartesi 10:07 (Türkiye saati), sabah fiyatları yayınlandıktan sonra
@@ -7,7 +9,6 @@ on:
 
 permissions:
   contents: write
-  actions: write
 
 concurrency:
   group: haftalik
@@ -25,22 +26,22 @@ jobs:
         with:
           ref: fiyat-verisi
           path: fv
-      - name: Magic verisini al
-        run: git clone --depth 1 --branch magic-verisi "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" mv || mkdir -p mv
+      - name: Magic verisini ve haftalık dalını al
+        run: |
+          git clone --depth 1 --branch magic-verisi "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" mv || mkdir -p mv
+          git clone --depth 1 --branch haftalik "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" hf \
+            || (mkdir hf && cd hf && git init -q -b haftalik && git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git")
       - name: Görselleri üret
         run: |
           sudo apt-get install -y -qq fonts-noto-cjk >/dev/null || true
           pip install -q pillow
-          python3 kod/.github/scripts/haftalik.py kod/cards.json fv kod "$(TZ=Europe/Istanbul date +%F)" mv
-      - name: Kaydet ve siteyi yayınla
-        env:
-          GH_TOKEN: ${{ github.token }}
+          python3 kod/.github/scripts/haftalik.py kod/cards.json fv kod "$(TZ=Europe/Istanbul date +%F)" mv hf
+      - name: Kaydet
         run: |
-          cd kod
+          cd hf
           git config user.name "KartBorsa haftalık"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add img/haftalik
+          git add -A
           if git diff --cached --quiet; then echo "Değişiklik yok"; exit 0; fi
           git commit -qm "Haftalık görseller $(TZ=Europe/Istanbul date '+%d.%m.%Y')"
-          git pull -q --rebase origin main && git push -q origin HEAD:main
-          gh workflow run yayin.yml --repo "${{ github.repository }}" --ref main -f yalniz_yayin=true
+          git push -q origin HEAD:haftalik

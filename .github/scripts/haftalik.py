@@ -1,7 +1,7 @@
 """Haftalık "en çok yükselen / düşen kartlar" görselleri (Instagram/TikTok için).
 
 Kullanım: python3 haftalik.py <cards.json> <fiyat-verisi klasörü> <repo kökü> [tarih]
-Çıktı:  <repo>/img/haftalik/<tarih>/{yukselen-kare,yukselen-hikaye,dusen-kare}.png
+Çıktı:  <çıktı klasörü = haftalik dalı>/<tarih>/{yukselen-kare,yukselen-hikaye,dusen-kare}.png
         <repo>/img/haftalik/liste.json  (sitedeki "Haftalık" sayfası bunu okur)
 Fiyat: varsa TCGplayer (USD), yoksa Cardmarket trend (EUR); iki tarih aynı kaynaktan
 karşılaştırılır, TL'ye bugünkü kurla çevrilir. Sadece kaynakta gerçekten olan fiyatlar.
@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 KARTLAR, FV, REPO = sys.argv[1], sys.argv[2], sys.argv[3]
 BUGUN = datetime.date.fromisoformat(sys.argv[4]) if len(sys.argv) > 4 else datetime.date.today()
 MV = sys.argv[5] if len(sys.argv) > 5 else ""   # magic-verisi klasörü (yoksa Magic atlanır)
+CIKTI = sys.argv[6] if len(sys.argv) > 6 else os.path.join(REPO, "img", "haftalik")   # "haftalik" dalı (sitede yayınlanmaz)
 MIN_TL = 150          # bu değerin altındaki kartlar gürültü sayılır
 MASKOT = "Borsi"
 AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
@@ -240,7 +241,7 @@ def hikaye(liste, yukari, ad):
     im.convert("RGB").save(ad, optimize=True)
 
 # ---------- çıktı ----------
-klasor = os.path.join(REPO, "img", "haftalik", BUGUN.isoformat())
+klasor = os.path.join(CIKTI, BUGUN.isoformat())
 os.makedirs(klasor, exist_ok=True)
 oz = lambda L: [{k: s[k] for k in ("id", "ad", "set", "eski", "yeni", "kaynak")} | {"yuzde": round(s["yuzde"], 1)} for s in L]
 kayit = {}
@@ -259,7 +260,7 @@ for kod, ETIKET, VURGU, kart_f, gecmis_f in oyunlar():
     if dosyalar:
         kayit[kod] = {"etiket": ETIKET, "dosyalar": dosyalar, "yukselen": oz(yuk), "dusen": oz(dus)}
 
-liste_yol = os.path.join(REPO, "img", "haftalik", "liste.json")
+liste_yol = os.path.join(CIKTI, "liste.json")
 liste = json.load(open(liste_yol, encoding="utf-8")) if os.path.exists(liste_yol) else []
 liste = [x for x in liste if x["tarih"] != BUGUN.isoformat()]
 liste.insert(0, {"tarih": BUGUN.isoformat(), "aralik": tarih_yazi, "oyunlar": kayit})

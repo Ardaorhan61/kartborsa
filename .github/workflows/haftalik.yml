@@ -25,10 +25,13 @@ jobs:
         with:
           ref: fiyat-verisi
           path: fv
+      - name: Magic verisini al
+        run: git clone --depth 1 --branch magic-verisi "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" mv || mkdir -p mv
       - name: Görselleri üret
         run: |
+          sudo apt-get install -y -qq fonts-noto-cjk >/dev/null || true
           pip install -q pillow
-          python3 kod/.github/scripts/haftalik.py kod/cards.json fv kod "$(TZ=Europe/Istanbul date +%F)"
+          python3 kod/.github/scripts/haftalik.py kod/cards.json fv kod "$(TZ=Europe/Istanbul date +%F)" mv
       - name: Kaydet ve siteyi yayınla
         env:
           GH_TOKEN: ${{ github.token }}

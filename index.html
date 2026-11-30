@@ -3330,6 +3330,7 @@ body.kis .logo::after{content:'';position:absolute;left:35px;top:-7px;width:7px;
 .hf-g img{width:100%;border-radius:8px;cursor:zoom-in;display:block;background:#0f1220}
 .hf-g .row{justify-content:center;gap:6px;margin-top:8px}
 .hf-g .btn{padding:6px 10px;font-size:13px}
+.hf-sekme{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.hf-sekme button{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--text);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}.hf-sekme button.on{background:var(--accent);color:#1a1300;border-color:var(--accent);font-weight:700}
 .hf-liste{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;font-size:14px}
 .hf-liste div.s{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer}
 .hf-liste .up{color:#3cdc8c;font-weight:700}.hf-liste .dn{color:#ff5c5c;font-weight:700}
@@ -3364,26 +3365,32 @@ async function haftalikCiz(secili){
   if(!HF){try{const r=await fetch('img/haftalik/liste.json?'+Date.now());HF=r.ok?await r.json():[];}catch(e){HF=[];}}
   kutu.innerHTML='';
   const bas=el('div',{class:'hf-bas'},el('img',{src:'img/logo-128.webp',alt:'Borsi'}),
-    el('div',{},el('h3',{text:'Borsi\'nin haftalık raporu'}),el('div',{class:'muted small',text:'Her pazartesi: haftanın en çok yükselen ve düşen Pokémon kartları. Görselleri indirip Instagram/TikTok\'ta paylaşabilirsin.'})));
+    el('div',{},el('h3',{text:'Borsi\'nin haftalık raporu'}),el('div',{class:'muted small',text:'Her pazartesi: haftanın en çok yükselen ve düşen kartları (Pokémon İngilizce/Japonca, Cyberpunk, Magic). Görselleri indirip Instagram/TikTok\'ta paylaşabilirsin.'})));
   const c=el('div',{class:'card hf'},bas);kutu.append(c);
   if(!HF.length){c.append(el('div',{class:'muted small',text:'İlk haftalık rapor pazartesi sabahı hazırlanacak.'}));return;}
   const h=HF.find(x=>x.tarih===secili)||HF[0];
+  const oy=h.oyunlar||{en:{etiket:'Pokémon (İngilizce)',dosyalar:h.dosyalar||[],yukselen:h.yukselen||[],dusen:h.dusen||[],eski:1}};
   if(HF.length>1){const s=el('select',{onchange:e=>haftalikCiz(e.target.value)});HF.forEach(x=>{const o=el('option',{value:x.tarih,text:x.aralik});if(x.tarih===h.tarih)o.selected=true;s.append(o);});bas.append(s);}
   else bas.append(el('span',{class:'muted small',style:'margin-left:auto',text:h.aralik}));
+  const kodlar=['en','ja','cp','mg'].filter(k=>oy[k]);
+  if(!kodlar.length){c.append(el('div',{class:'muted small',text:'Bu hafta için görsel yok.'}));return;}
+  let aktif=kodlar.includes(window.HF_OYUN)?window.HF_OYUN:(kodlar.includes(typeof DIL!=='undefined'?DIL:'en')?DIL:kodlar[0]);
+  const sekme=el('div',{class:'hf-sekme'});const icerik=el('div');c.append(sekme,icerik);
   const adlar={'yukselen-kare.png':'Yükselenler · kare (gönderi)','yukselen-hikaye.png':'Yükselenler · hikaye','dusen-kare.png':'Düşenler · kare (gönderi)'};
-  const g=el('div',{class:'hf-gorseller'});
-  h.dosyalar.forEach(d=>{const u='img/haftalik/'+h.tarih+'/'+d;const dosyaAd='kartborsa-'+h.tarih+'-'+d;
-    const paylas=async()=>{try{const b=await (await fetch(u)).blob();const f=new File([b],dosyaAd,{type:'image/png'});
-        if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'KartBorsa haftalık rapor',text:'www.kartborsa.com'});
-        else window.open(u,'_blank');}catch(e){if(e&&e.name!=='AbortError')window.open(u,'_blank');}};
-    g.append(el('div',{class:'hf-g'},el('img',{src:u,alt:adlar[d]||d,loading:'lazy',onclick:()=>window.open(u,'_blank')}),
-      el('div',{class:'small',style:'margin-top:6px',text:adlar[d]||d}),
-      el('div',{class:'row'},el('a',{class:'btn sec',href:u,download:dosyaAd,text:'⬇ İndir'}),el('button',{class:'btn',type:'button',onclick:paylas,text:'Paylaş'}))));});
-  c.append(g);
-  const satir=(k,cls)=>el('div',{class:'s',title:k.kaynak,onclick:()=>{try{kartAc(k.id);}catch(e){}}},el('span',{text:k.ad+' · '+k.set}),el('span',{class:cls,text:(k.yuzde>0?'+':'')+String(k.yuzde).replace('.',',')+'%'}));
-  c.append(el('div',{class:'hf-liste'},
-    el('div',{},el('div',{class:'small muted',text:'🚀 Yükselenler'}),...h.yukselen.map(k=>satir(k,'up'))),
-    el('div',{},el('div',{class:'small muted',text:'📉 Düşenler'}),...h.dusen.map(k=>satir(k,'dn')))));
+  const ciz=()=>{sekme.innerHTML='';kodlar.forEach(k=>sekme.append(el('button',{type:'button',class:k===aktif?'on':'',onclick:()=>{aktif=window.HF_OYUN=k;ciz();},text:oy[k].etiket})));
+    icerik.innerHTML='';const O=oy[aktif];const g=el('div',{class:'hf-gorseller'});
+    O.dosyalar.forEach(d=>{const u='img/haftalik/'+h.tarih+'/'+d;const dosyaAd='kartborsa-'+h.tarih+'-'+d;const tur=d.replace(/^(en|ja|cp|mg)-/,'');
+      const paylas=async()=>{try{const b=await (await fetch(u)).blob();const f=new File([b],dosyaAd,{type:'image/png'});
+          if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'KartBorsa haftalık rapor',text:'www.kartborsa.com'});
+          else window.open(u,'_blank');}catch(e){if(e&&e.name!=='AbortError')window.open(u,'_blank');}};
+      g.append(el('div',{class:'hf-g'},el('img',{src:u,alt:adlar[tur]||d,loading:'lazy',onclick:()=>window.open(u,'_blank')}),
+        el('div',{class:'small',style:'margin-top:6px',text:adlar[tur]||d}),
+        el('div',{class:'row'},el('a',{class:'btn sec',href:u,download:dosyaAd,text:'⬇ İndir'}),el('button',{class:'btn',type:'button',onclick:paylas,text:'Paylaş'}))));});
+    const satir=(k,cls)=>el('div',{class:'s',title:k.kaynak,onclick:()=>{try{kartAc(k.id);}catch(e){}}},el('span',{text:k.ad+' · '+k.set}),el('span',{class:cls,text:(k.yuzde>0?'+':'')+String(k.yuzde).replace('.',',')+'%'}));
+    icerik.append(g,el('div',{class:'hf-liste'},
+      el('div',{},el('div',{class:'small muted',text:'🚀 Yükselenler'}),...O.yukselen.map(k=>satir(k,'up'))),
+      el('div',{},el('div',{class:'small muted',text:'📉 Düşenler'}),...O.dusen.map(k=>satir(k,'dn')))));};
+  ciz();
 }
 (function(){const _goHf=window.go;window.go=function(v){const r=_goHf.apply(this,arguments);if(v==='piyasa')haftalikCiz();return r;};
   if(document.getElementById('v-piyasa')&&document.getElementById('v-piyasa').classList.contains('on'))haftalikCiz();})();

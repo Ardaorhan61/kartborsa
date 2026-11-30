@@ -11,43 +11,67 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 KARTLAR, FV, REPO = sys.argv[1], sys.argv[2], sys.argv[3]
 BUGUN = datetime.date.fromisoformat(sys.argv[4]) if len(sys.argv) > 4 else datetime.date.today()
+MV = sys.argv[5] if len(sys.argv) > 5 else ""   # magic-verisi klasörü (yoksa Magic atlanır)
 MIN_TL = 150          # bu değerin altındaki kartlar gürültü sayılır
 MASKOT = "Borsi"
 AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 
-# ---------- veri ----------
-cat = json.load(open(KARTLAR, encoding="utf-8"))
-setler = cat["sets"]
-kartlar = {}
-for c in cat["cards"]:
-    s = setler[c[1]]
-    img = c[13] or f"https://images.pokemontcg.io/{s[0]}/{c[2]}.png"
-    if c[4] == "Energy":
-        continue
-    kartlar[c[14]] = {"ad": c[0], "set": s[1], "no": c[2], "img": img}
-
 kur = json.load(open(os.path.join(FV, "kur.json"), encoding="utf-8"))
 son_kur = kur["gecmis"][max(kur["gecmis"])]
 USD, EUR = son_kur[0], son_kur[1]
-
 hedef = BUGUN - datetime.timedelta(days=7)
-sonuc = []
-for f in glob.glob(os.path.join(FV, "set", "*.json")):
-    for kid, v in json.load(open(f, encoding="utf-8"))["c"].items():
+
+def katalog(yol, sadece=None):
+    """{id: {ad, set, no, img}}; img '~N...' kısaltmaları açılır."""
+    cat = json.load(open(yol, encoding="utf-8"))
+    P = cat.get("pfx") or []
+    ac = lambda u: (P[int(u[1])] + u[2:]) if isinstance(u, str) and u.startswith("~") and P else u
+    setler = {i: s for i, s in enumerate(cat["sets"])}
+    sid = {s[0]: s for s in cat["sets"]}
+    out = {}
+    for c in cat["cards"]:
+        if c[4] == "Energy":
+            continue
+        kid = c[14]
+        if sadece and not kid.startswith(sadece):
+            continue
+        s = setler.get(c[1]) if isinstance(c[1], int) else sid.get(c[1])
+        if kid.startswith("ja-"):
+            s = sid.get(kid.rsplit("-", 1)[0]) or s
+        if kid.startswith(("cp-", "mg-")):
+            s = sid.get(kid.rsplit("-", 1)[0]) or s
+        if not s:
+            continue
+        img = ac(c[13]) or (f"https://images.pokemontcg.io/{s[0]}/{c[2]}.png" if not kid.startswith(("ja-", "cp-", "mg-")) else "")
+        ad = c[0]
+        if kid.startswith("ja-") and len(c) > 15 and isinstance(c[15], str) and c[15] and c[15] != ad:
+            ad = f"{c[15]} ({c[0]})"
+        out[kid] = {"ad": ad, "set": s[1], "no": c[2], "img": img}
+    return out
+
+def gecmisler_set(klasor, onek=None):
+    for f in glob.glob(os.path.join(klasor, "*.json")):
+        for kid, v in json.load(open(f, encoding="utf-8"))["c"].items():
+            if onek is None or kid.startswith(onek):
+                yield kid, v.get("h", [])
+
+def hesapla(kartlar, gecmisler):
+    sonuc = []
+    for kid, h in gecmisler:
         if kid not in kartlar:
             continue
-        h = [x for x in v.get("h", []) if x[0] <= BUGUN.isoformat()]
+        h = [x for x in h if x[0] <= BUGUN.isoformat()]
         if len(h) < 4:
             continue
         for i, k in ((1, USD), (2, EUR)):
-            seri = [(x[0], x[i]) for x in h if x[i] and x[i] > 0]
+            seri = [(x[0], x[i]) for x in h if len(x) > i and x[i] and x[i] > 0]
             if len(seri) < 4:
                 continue
             # tek günlük sıçramaları (kaynak hatası) ele: ardışık iki gün arasında 4 kattan fazla fark varsa kartı atla
             if any(max(p[1], q[1]) / min(p[1], q[1]) > 4 for p, q in zip(seri, seri[1:])):
                 break
-            onceki = [x for x in seri if x[0] <= hedef.isoformat()]
-            if not onceki or (datetime.date.fromisoformat(seri[-1][0]) - datetime.date.fromisoformat(onceki[-1][0])).days < 5:
+            onceki = [x for x in seri if x[0] <= hedef.isoformat()] or seri[:1]
+            if (datetime.date.fromisoformat(seri[-1][0]) - datetime.date.fromisoformat(onceki[-1][0])).days < 5:
                 break
             med = lambda L: sorted(L)[len(L) // 2]
             a, b = med([x[1] for x in onceki[-3:]]) * k, med([x[1] for x in seri[-3:]]) * k
@@ -56,10 +80,23 @@ for f in glob.glob(os.path.join(FV, "set", "*.json")):
                 sonuc.append(dict(id=kid, eski=round(a), yeni=round(b), yuzde=yz,
                                   kaynak="TCGplayer" if i == 1 else "Cardmarket", **kartlar[kid]))
             break
+    yuk = sorted([s for s in sonuc if s["yuzde"] > 0 and s["eski"] >= MIN_TL * 0.5], key=lambda s: -s["yuzde"])[:6]
+    dus = sorted([s for s in sonuc if s["yuzde"] < 0 and s["eski"] >= MIN_TL], key=lambda s: s["yuzde"])[:6]
+    return len(sonuc), yuk, dus
 
-yukselen = sorted([s for s in sonuc if s["yuzde"] > 0 and s["eski"] >= MIN_TL * 0.5], key=lambda s: -s["yuzde"])[:6]
-dusen = sorted([s for s in sonuc if s["yuzde"] < 0 and s["eski"] >= MIN_TL], key=lambda s: s["yuzde"])[:6]
-print(f"{len(sonuc)} kart karşılaştırıldı; yükselen {len(yukselen)}, düşen {len(dusen)}")
+def oyunlar():
+    """(kod, etiket, vurgu rengi, kartlar, geçmişler) — sırayla."""
+    yield "en", "Pokémon (İngilizce)", (60, 220, 140), lambda: katalog(KARTLAR), lambda: gecmisler_set(os.path.join(FV, "set"))
+    ja = os.path.join(FV, "japonca", "cards_ja.json")
+    if os.path.exists(ja):
+        yield "ja", "Pokémon (Japonca)", (255, 120, 150), lambda: katalog(ja), lambda: gecmisler_set(os.path.join(FV, "set"), "ja-")
+    cp = os.path.join(FV, "cyberpunk", "cards_cp.json")
+    if os.path.exists(cp):
+        yield "cp", "Cyberpunk TCG", (252, 238, 10), lambda: katalog(cp), \
+            lambda: json.load(open(os.path.join(FV, "cyberpunk", "gecmis.json"), encoding="utf-8")).items()
+    mg = os.path.join(MV, "cards_mg.json") if MV else ""
+    if mg and os.path.exists(mg):
+        yield "mg", "Magic: The Gathering", (232, 163, 61), lambda: katalog(mg), lambda: gecmisler_set(os.path.join(MV, "set"))
 
 # ---------- çizim yardımcıları ----------
 def font(boy, kalin=True):
@@ -70,6 +107,16 @@ def font(boy, kalin=True):
             return ImageFont.truetype(y, boy)
     return ImageFont.load_default()
 
+CJK = ["/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"]
+
+def yf(metin, boy, kalin=True):
+    """Japonca karakter varsa CJK yazı tipi."""
+    if any(ord(ch) > 0x2E80 for ch in metin):
+        y = CJK[0] if kalin else CJK[1]
+        if os.path.exists(y):
+            return ImageFont.truetype(y, boy, index=0)
+    return font(boy, kalin)
+
 def tl(x):
     return f"{x:,.0f}".replace(",", ".") + " TL"
 
@@ -79,6 +126,8 @@ def kart_resmi(u):
     try:
         if u.startswith("https://images.pokemontcg.io/") and u.endswith(".png"):
             u2 = u[:-4] + "_hires.png"
+        elif "images.scrydex.com" in u and u.endswith("/small"):
+            u2 = u[:-6] + "/large"
         else:
             u2 = u
         if not u2.startswith("http"):
@@ -128,7 +177,9 @@ def baslik(im, d, w, yukari, ust=60):
     m = sigdir(logo, 210, 210); im.alpha_composite(m, (w - 40 - m.size[0], ust - 30))
     d.text((60, ust), "Haftanın", fill=(201, 205, 230), font=font(44, False))
     d.text((60, ust + 48), "Yükselenleri" if yukari else "Düşenleri", fill=YESIL if yukari else KIRMIZI, font=font(86))
-    d.text((62, ust + 150), tarih_yazi + " · Pokémon (İngilizce)", fill=(154, 161, 195), font=font(30, False))
+    d.text((62, ust + 150), tarih_yazi, fill=(154, 161, 195), font=font(30, False))
+    tw = d.textlength(tarih_yazi, font=font(30, False))
+    d.text((62 + tw + 14, ust + 150), "· " + ETIKET, fill=VURGU, font=font(30))
 
 def alt(im, d, w, h, yukari):
     kutu(im, [40, h - 110, w - 40, h - 40], 22, (255, 255, 255, 16))
@@ -164,8 +215,8 @@ def kare(liste, yukari, ad):
         rozet(d, (ix + 70, y0 + 66), k["yuzde"], 26)
         d.text((ix, y0 + 132), tl(k["yeni"]), fill=(238, 240, 250), font=font(26))
         d.text((ix, y0 + 168), "önce " + tl(k["eski"]), fill=(154, 161, 195), font=font(19, False))
-        f = font(24); d.text((x0 + 16, y0 + 222), kisalt(d, k["ad"], f, hucre_w - 32), fill=(238, 240, 250), font=f)
-        f2 = font(19, False); d.text((x0 + 16, y0 + 256), kisalt(d, f"{k['set']} · {k['no']}", f2, hucre_w - 32), fill=(154, 161, 195), font=f2)
+        f = yf(k["ad"], 24); d.text((x0 + 16, y0 + 222), kisalt(d, k["ad"], f, hucre_w - 32), fill=(238, 240, 250), font=f)
+        f2 = yf(k["set"], 19, False); d.text((x0 + 16, y0 + 256), kisalt(d, f"{k['set']} · {k['no']}", f2, hucre_w - 32), fill=(154, 161, 195), font=f2)
     alt(im, d, W, H, yukari)
     im.convert("RGB").save(ad, optimize=True)
 
@@ -180,8 +231,8 @@ def hikaye(liste, yukari, ad):
         r = kart_resmi(k["img"])
         if r:
             r = yuvarlak(sigdir(r, 150, 210), 10); golge(im, r, (160, y + 18))
-        f = font(40); d.text((340, y + 40), kisalt(d, k["ad"], f, 480), fill=(238, 240, 250), font=f)
-        f2 = font(26, False); d.text((340, y + 92), kisalt(d, f"{k['set']} · {k['no']}", f2, 450), fill=(154, 161, 195), font=f2)
+        f = yf(k["ad"], 40); d.text((340, y + 40), kisalt(d, k["ad"], f, 480), fill=(238, 240, 250), font=f)
+        f2 = yf(k["set"], 26, False); d.text((340, y + 92), kisalt(d, f"{k['set']} · {k['no']}", f2, 450), fill=(154, 161, 195), font=f2)
         d.text((340, y + 150), tl(k["yeni"]), fill=(238, 240, 250), font=font(40))
         d.text((340, y + 200), "önceki hafta " + tl(k["eski"]), fill=(154, 161, 195), font=font(24, False))
         rozet(d, (W - 150, y + 90), k["yuzde"], 38)
@@ -191,17 +242,26 @@ def hikaye(liste, yukari, ad):
 # ---------- çıktı ----------
 klasor = os.path.join(REPO, "img", "haftalik", BUGUN.isoformat())
 os.makedirs(klasor, exist_ok=True)
-dosyalar = []
-if yukselen:
-    kare(yukselen, True, os.path.join(klasor, "yukselen-kare.png")); dosyalar.append("yukselen-kare.png")
-    hikaye(yukselen, True, os.path.join(klasor, "yukselen-hikaye.png")); dosyalar.append("yukselen-hikaye.png")
-if dusen:
-    kare(dusen, False, os.path.join(klasor, "dusen-kare.png")); dosyalar.append("dusen-kare.png")
+oz = lambda L: [{k: s[k] for k in ("id", "ad", "set", "eski", "yeni", "kaynak")} | {"yuzde": round(s["yuzde"], 1)} for s in L]
+kayit = {}
+for kod, ETIKET, VURGU, kart_f, gecmis_f in oyunlar():
+    try:
+        n, yuk, dus = hesapla(kart_f(), gecmis_f())
+    except Exception as ex:
+        print(kod, "atlandı:", ex); continue
+    print(f"{ETIKET}: {n} kart karşılaştırıldı; yükselen {len(yuk)}, düşen {len(dus)}")
+    dosyalar = []
+    if yuk:
+        kare(yuk, True, os.path.join(klasor, f"{kod}-yukselen-kare.png")); dosyalar.append(f"{kod}-yukselen-kare.png")
+        hikaye(yuk, True, os.path.join(klasor, f"{kod}-yukselen-hikaye.png")); dosyalar.append(f"{kod}-yukselen-hikaye.png")
+    if dus:
+        kare(dus, False, os.path.join(klasor, f"{kod}-dusen-kare.png")); dosyalar.append(f"{kod}-dusen-kare.png")
+    if dosyalar:
+        kayit[kod] = {"etiket": ETIKET, "dosyalar": dosyalar, "yukselen": oz(yuk), "dusen": oz(dus)}
 
 liste_yol = os.path.join(REPO, "img", "haftalik", "liste.json")
 liste = json.load(open(liste_yol, encoding="utf-8")) if os.path.exists(liste_yol) else []
 liste = [x for x in liste if x["tarih"] != BUGUN.isoformat()]
-oz = lambda L: [{k: s[k] for k in ("id", "ad", "set", "eski", "yeni", "kaynak")} | {"yuzde": round(s["yuzde"], 1)} for s in L]
-liste.insert(0, {"tarih": BUGUN.isoformat(), "aralik": tarih_yazi, "dosyalar": dosyalar, "yukselen": oz(yukselen), "dusen": oz(dusen)})
+liste.insert(0, {"tarih": BUGUN.isoformat(), "aralik": tarih_yazi, "oyunlar": kayit})
 json.dump(liste[:52], open(liste_yol, "w", encoding="utf-8"), ensure_ascii=False)
-print("hazır:", klasor, dosyalar)
+print("hazır:", klasor, {k: v["dosyalar"] for k, v in kayit.items()})

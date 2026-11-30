@@ -408,6 +408,7 @@ body.oyun-cp .logo .dot{background:#fcee0a;color:#000}
     <button data-v="piyasa" id="navPiyasa" style="display:none">Piyasa</button>
     <button data-v="al">Kart Al</button>
     <button data-v="ver">İlan Ver</button>
+    <button data-v="yonetim" id="navYonetim" style="display:none">🛡 Yönetim</button>
     <button data-v="profil" id="navProfil">Giriş Yap</button>
   </nav>
 </div></header>
@@ -499,6 +500,10 @@ body.oyun-cp .logo .dot{background:#fcee0a;color:#000}
 
   <section class="view" id="v-profil">
     <div id="profArea"></div>
+  </section>
+  <section class="view" id="v-yonetim">
+    <div class="hero"><div><h2>🛡 Yönetim</h2><div class="muted small">Sadece KartBorsa yöneticisi görür. Buradaki işlemler veritabanında da yönetici yetkisi ister.</div></div></div>
+    <div id="ymArea"></div>
   </section>
 </main>
 
@@ -3394,6 +3399,133 @@ async function haftalikCiz(secili){
 }
 (function(){const _goHf=window.go;window.go=function(v){const r=_goHf.apply(this,arguments);if(v==='piyasa')haftalikCiz();return r;};
   if(document.getElementById('v-piyasa')&&document.getElementById('v-piyasa').classList.contains('on'))haftalikCiz();})();
+</script>
+
+<style>
+.ymtab{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.ymtab button{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--text);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px}
+.ymtab button.on{background:var(--accent);color:#1a1300;border-color:var(--accent);font-weight:700}
+.ymstat{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ymstat div{background:rgba(255,255,255,.05);border-radius:12px;padding:12px}.ymstat b{display:block;font-size:24px}
+.ymtbl{width:100%;border-collapse:collapse;font-size:14px}.ymtbl td,.ymtbl th{padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left;vertical-align:top}
+.ymtbl .btn{padding:5px 10px;font-size:13px;margin:2px}
+.ymrozet{display:inline-block;background:linear-gradient(135deg,#ffcb3d,#ff8a3d);color:#1a1300;font-weight:800;font-size:11px;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.ymengel{display:inline-block;background:#ff5c5c;color:#200;font-weight:800;font-size:11px;border-radius:999px;padding:2px 8px;margin-left:6px}
+.ymkutu{margin-top:14px;border:1px dashed rgba(255,203,61,.6);border-radius:12px;padding:12px;background:rgba(255,203,61,.05)}
+.ymkutu .btn{margin:4px 6px 0 0}
+@media (max-width:700px){.ymtbl .gizle{display:none}}
+</style>
+<script>
+/* ---------- Yönetici (ArdaOrhan61) ---------- */
+// Rozet sadece görünüm içindir; asıl yetki veritabanında (kb_yonetici + kb_yonetici_mi()).
+const KB_YONETICILER=['3ce1d5d7-d228-41fd-829a-e3ac58c08d26'];
+let YONETICI=false,_ymKimin=null,_ymSekme='ozet';
+async function yoneticiKontrol(){
+  const kim=USER?USER.id:null;if(kim===_ymKimin)return YONETICI;_ymKimin=kim;YONETICI=false;
+  if(kim&&SB){try{const r=await SB.rpc('kb_yonetici_mi');YONETICI=r.data===true;}catch(e){}}
+  const b=document.getElementById('navYonetim');if(b)b.style.display=YONETICI?'':'none';
+  if(!YONETICI&&document.getElementById('v-yonetim').classList.contains('on'))go('katalog');
+  return YONETICI;
+}
+const ymRozet=id=>KB_YONETICILER.includes(id)?el('span',{class:'ymrozet',title:'KartBorsa yöneticisi',text:'👑 Yönetici'}):null;
+const ymTarih=t=>t?new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'–';
+async function ymIslem(fn,basari){try{const r=await fn();if(r&&r.error)throw r.error;toast(basari||'Tamam ✓');return r;}catch(e){toast('Olmadı: '+((e&&e.message)||e));return null;}}
+
+async function ymEngelle(id,ad,sonra){
+  const sebep=prompt(ad+' engellensin mi? Engellenen kullanıcı yeni ilan, yorum, teklif, takas veya aranan ilanı ekleyemez; aktif ilanları yayından kalkar.\n\nSebep (isteğe bağlı):','');
+  if(sebep===null)return;
+  const r=await ymIslem(()=>SB.rpc('kb_y_engelle',{hedef:id,sebep:sebep||null,ilanlari_kaldir:true}));
+  if(r){toast(r.data||'Engellendi');try{await loadListings();refreshAll();}catch(e){}if(sonra)sonra();}
+}
+async function ymEngelKaldir(id,ad,sonra){if(!confirm(ad+' kullanıcısının engeli kaldırılsın mı?'))return;
+  const r=await ymIslem(()=>SB.rpc('kb_y_engel_kaldir',{hedef:id}));if(r&&sonra)sonra();}
+async function ymIlanSil(l,sonra){
+  if(!confirm('"'+l.card_name+'" ilanı ('+(l.seller_name||'')+') kalıcı olarak silinsin mi? Bu geri alınamaz.'))return;
+  const r=await ymIslem(()=>SB.from('listings').delete().eq('id',l.id),'İlan silindi');
+  if(r){try{await loadListings();refreshAll();}catch(e){}if(sonra)sonra();}
+}
+async function ymIlanKaldir(l,sonra){
+  const r=await ymIslem(()=>SB.from('listings').update({status:'sold'}).eq('id',l.id),'İlan yayından kaldırıldı');
+  if(r){try{await loadListings();refreshAll();}catch(e){}if(sonra)sonra();}
+}
+
+async function drawYonetim(){
+  const area=document.getElementById('ymArea');if(!area)return;area.innerHTML='';
+  if(!(await yoneticiKontrol())){area.append(el('div',{class:'card muted',text:'Bu sayfa sadece yöneticiye açık.'}));return;}
+  const sekmeler=[['ozet','📊 Özet'],['kullanici','👥 Kullanıcılar'],['ilan','🃏 İlanlar'],['yorum','⭐ Yorumlar'],['takas','🔁 Takas / Aranan']];
+  const t=el('div',{class:'ymtab'});sekmeler.forEach(([k,a])=>t.append(el('button',{type:'button',class:k===_ymSekme?'on':'',onclick:()=>{_ymSekme=k;drawYonetim();},text:a})));
+  const ic=el('div',{class:'card'},el('div',{class:'muted',text:'Yükleniyor…'}));area.append(t,ic);
+  try{await ({ozet:ymOzet,kullanici:ymKullanicilar,ilan:ymIlanlar,yorum:ymYorumlar,takas:ymTakas}[_ymSekme])(ic);}
+  catch(e){ic.innerHTML='';ic.append(el('div',{class:'muted',text:'Yüklenemedi: '+((e&&e.message)||e)}));}
+}
+async function ymOzet(ic){
+  const r=await SB.rpc('kb_y_ozet');if(r.error)throw r.error;const o=r.data||{};ic.innerHTML='';
+  const k=(n,a)=>el('div',{},el('b',{text:(n??0).toLocaleString('tr-TR')}),el('span',{class:'muted small',text:a}));
+  ic.append(el('div',{class:'ymstat'},k(o.kullanici,'kullanıcı'),k(o.yeni_kullanici_7,'son 7 günde yeni üye'),k(o.aktif_ilan,'aktif ilan'),k(o.yeni_ilan_7,'son 7 günde yeni ilan'),
+    k(o.satilan_ilan,'satıldı / kaldırıldı'),k(o.acik_teklif,'açık teklif'),k(o.teklif,'toplam teklif'),k(o.yorum,'yorum'),k(o.takas,'aktif takas'),k(o.aranan,'aranan ilanı'),k(o.deste,'deste'),k(o.engelli,'engelli kullanıcı')));
+}
+async function ymKullanicilar(ic,ara){
+  ic.innerHTML='';const q=el('input',{placeholder:'Kullanıcı adı, e-posta ya da şehir ara…',value:ara||''});
+  const sonuc=el('div',{style:'margin-top:10px'},el('div',{class:'muted small',text:'Yükleniyor…'}));
+  let zz;q.addEventListener('input',()=>{clearTimeout(zz);zz=setTimeout(()=>ymKullanicilar(ic,q.value),400);});
+  ic.append(q,sonuc);if(ara)setTimeout(()=>{q.focus();q.setSelectionRange(q.value.length,q.value.length);},0);
+  const r=await SB.rpc('kb_y_kullanicilar',{ara:ara||''});if(r.error)throw r.error;sonuc.innerHTML='';
+  if(!r.data.length){sonuc.append(el('div',{class:'muted',text:'Kullanıcı bulunamadı.'}));return;}
+  const tb=el('tbody');sonuc.append(el('table',{class:'ymtbl'},el('thead',{},el('tr',{},el('th',{text:'Kullanıcı'}),el('th',{class:'gizle',text:'E-posta'}),el('th',{class:'gizle',text:'Kayıt / son giriş'}),el('th',{text:'İlan'}),el('th',{text:''}))),tb));
+  r.data.forEach(u=>{const yen=()=>ymKullanicilar(ic,q.value);
+    tb.append(el('tr',{},el('td',{},el('a',{href:'#',onclick:e=>{e.preventDefault();openSeller(u.id);},text:u.kullanici_adi}),u.yonetici?el('span',{class:'ymrozet',text:'👑'}):null,u.engelli?el('span',{class:'ymengel',title:u.engel_sebep||'',text:'Engelli'}):null,el('div',{class:'muted small',text:u.sehir||''})),
+      el('td',{class:'gizle small',text:u.eposta||''}),el('td',{class:'gizle small muted',text:ymTarih(u.kayit)+' / '+ymTarih(u.son_giris)}),el('td',{text:String(u.ilan)}),
+      el('td',{},u.yonetici?null:(u.engelli?el('button',{class:'btn sec',onclick:()=>ymEngelKaldir(u.id,u.kullanici_adi,yen),text:'Engeli kaldır'}):el('button',{class:'btn',style:'background:#ff5c5c;color:#200',onclick:()=>ymEngelle(u.id,u.kullanici_adi,yen),text:'Engelle'})))));});
+}
+async function ymIlanlar(ic){
+  const r=await SB.from('listings').select('*').order('created_at',{ascending:false}).limit(150);if(r.error)throw r.error;ic.innerHTML='';
+  if(!r.data.length){ic.append(el('div',{class:'muted',text:'Henüz ilan yok.'}));return;}
+  const tb=el('tbody');ic.append(el('div',{class:'muted small',style:'margin-bottom:8px',text:'Son 150 ilan. "Yayından kaldır" ilanı gizler (satıldı yapar); "Sil" kalıcı olarak siler.'}),
+    el('table',{class:'ymtbl'},el('thead',{},el('tr',{},el('th',{text:'Kart'}),el('th',{text:'Satıcı'}),el('th',{text:'Fiyat'}),el('th',{class:'gizle',text:'Tarih'}),el('th',{text:''}))),tb));
+  const yen=()=>ymIlanlar(ic);
+  r.data.forEach(l=>tb.append(el('tr',{},el('td',{},el('a',{href:'#',onclick:e=>{e.preventDefault();openListing(l);},text:l.card_name}),el('div',{class:'muted small',text:(l.set_name||'')+' · '+l.cond+(l.status!=='active'?' · '+l.status:'')})),
+    el('td',{},el('a',{href:'#',onclick:e=>{e.preventDefault();openSeller(l.owner);},text:l.seller_name}),ymRozet(l.owner)),el('td',{text:tl(l.price)}),el('td',{class:'gizle small muted',text:ymTarih(l.created_at)}),
+    el('td',{},l.status==='active'?el('button',{class:'btn sec',onclick:()=>ymIlanKaldir(l,yen),text:'Yayından kaldır'}):null,el('button',{class:'btn',style:'background:#ff5c5c;color:#200',onclick:()=>ymIlanSil(l,yen),text:'Sil'})))));
+}
+async function ymYorumlar(ic){
+  const r=await SB.from('reviews').select('*').order('created_at',{ascending:false}).limit(100);if(r.error)throw r.error;ic.innerHTML='';
+  if(!r.data.length){ic.append(el('div',{class:'muted',text:'Henüz yorum yok.'}));return;}
+  const ad=id=>(PROFILES[id]&&PROFILES[id].display_name)||'Kullanıcı';
+  const tb=el('tbody');ic.append(el('table',{class:'ymtbl'},el('thead',{},el('tr',{},el('th',{text:'Yorum'}),el('th',{text:'Yazan → Satıcı'}),el('th',{text:''}))),tb));
+  r.data.forEach(y=>tb.append(el('tr',{},el('td',{},el('div',{text:'★'.repeat(y.rating)+'☆'.repeat(5-y.rating)}),el('div',{class:'small',text:y.comment||'(yorum yok)'}),el('div',{class:'muted small',text:ymTarih(y.created_at)})),
+    el('td',{class:'small'},ad(y.reviewer)+' → '+ad(y.seller)),
+    el('td',{},el('button',{class:'btn',style:'background:#ff5c5c;color:#200',onclick:async()=>{if(!confirm('Bu yorum silinsin mi?'))return;const x=await ymIslem(()=>SB.from('reviews').delete().eq('id',y.id),'Yorum silindi');if(x)ymYorumlar(ic);},text:'Sil'})))));
+}
+async function ymTakas(ic){
+  const[t,a]=await Promise.all([SB.from('takas').select('*').order('created_at',{ascending:false}).limit(100),SB.from('aranan').select('*').eq('active',true).order('created_at',{ascending:false}).limit(100)]);
+  if(t.error)throw t.error;ic.innerHTML='';const ad=id=>(PROFILES[id]&&PROFILES[id].display_name)||'Kullanıcı';
+  const blok=(baslik,liste,tablo,metin)=>{ic.append(el('h3',{text:baslik,style:'margin:6px 0'}));if(!liste.length){ic.append(el('div',{class:'muted small',text:'Kayıt yok.'}));return;}
+    const tb=el('tbody');ic.append(el('table',{class:'ymtbl',style:'margin-bottom:14px'},tb));
+    liste.forEach(x=>tb.append(el('tr',{},el('td',{},el('div',{text:x.card_name}),el('div',{class:'muted small',text:metin(x)})),el('td',{class:'small'},el('a',{href:'#',onclick:e=>{e.preventDefault();openSeller(x.owner);},text:ad(x.owner)})),
+      el('td',{},el('button',{class:'btn',style:'background:#ff5c5c;color:#200',onclick:async()=>{if(!confirm('"'+x.card_name+'" kaydı silinsin mi?'))return;const r=await ymIslem(()=>SB.from(tablo).delete().eq('id',x.id),'Silindi');if(r)ymTakas(ic);},text:'Sil'})))));};
+  blok('🔁 Takas ilanları',t.data||[],'takas',x=>(x.status==='active'?'aktif':'kapalı')+' · '+ymTarih(x.created_at));
+  blok('🔎 Aranan ilanları',(a.data)||[],'aranan',x=>(x.max_price?'en fazla '+tl(x.max_price)+' · ':'')+ymTarih(x.created_at));
+}
+
+// ilan ve satıcı pencerelerine yönetici kutusu + rozet
+(function(){
+  const _ol=window.openListing;window.openListing=function(l){const r=_ol.apply(this,arguments);
+    if(YONETICI&&l&&(!USER||l.owner!==USER.id)){const b=document.getElementById('modalBody');
+      b.append(el('div',{class:'ymkutu'},el('b',{text:'🛡 Yönetici'}),el('div',{},
+        l.status==='active'?el('button',{class:'btn sec',onclick:()=>ymIlanKaldir(l,closeModal),text:'Yayından kaldır'}):null,
+        el('button',{class:'btn',style:'background:#ff5c5c;color:#200',onclick:()=>ymIlanSil(l,closeModal),text:'İlanı sil'}),
+        el('button',{class:'btn sec',onclick:()=>ymEngelle(l.owner,l.seller_name,closeModal),text:'Satıcıyı engelle'}))));}
+    return r;};
+  const _os=window.openSeller;window.openSeller=async function(id){const r=await _os.apply(this,arguments);
+    const b=document.getElementById('modalBody');const h=b&&b.querySelector('h2');if(h&&KB_YONETICILER.includes(id)&&!h.querySelector('.ymrozet'))h.append(ymRozet(id));
+    if(YONETICI&&(!USER||id!==USER.id)&&!KB_YONETICILER.includes(id)){
+      b.append(el('div',{class:'ymkutu'},el('b',{text:'🛡 Yönetici'}),el('div',{},el('button',{class:'btn',style:'background:#ff5c5c;color:#200',onclick:()=>ymEngelle(id,(h&&h.textContent)||'Kullanıcı',closeModal),text:'Kullanıcıyı engelle'}),
+        el('button',{class:'btn sec',onclick:()=>ymEngelKaldir(id,(h&&h.textContent)||'Kullanıcı',closeModal),text:'Engeli kaldır'}))));}
+    return r;};
+  const _un=window.updateNav;window.updateNav=function(){const r=_un.apply(this,arguments);yoneticiKontrol();return r;};
+  const _goYm=window.go;window.go=function(v){const r=_goYm.apply(this,arguments);if(v==='yonetim')drawYonetim();return r;};
+  if(typeof USER!=='undefined'&&USER)yoneticiKontrol();
+})();
 </script>
 </body>
 </html>

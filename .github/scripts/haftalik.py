@@ -40,7 +40,7 @@ def katalog(yol, sadece=None):
             s = sid.get(kid.rsplit("-", 1)[0]) or s
         if kid.startswith(("cp-", "mg-")):
             s = sid.get(kid.rsplit("-", 1)[0]) or s
-        if not s:
+        if not s or "Unknown Event" in s[1]:   # resmi olmayan deneme/etkinlik kartları
             continue
         img = ac(c[13]) or (f"https://images.pokemontcg.io/{s[0]}/{c[2]}.png" if not kid.startswith(("ja-", "cp-", "mg-")) else "")
         ad = c[0]

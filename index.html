@@ -276,6 +276,11 @@ footer{background:linear-gradient(180deg,transparent,rgba(176,108,224,.06))}
 .ortaksec button.on{border-color:var(--accent);background:rgba(255,203,61,.12);color:var(--accent)}
 .ortaksec img{width:48px;height:48px;image-rendering:pixelated}
 @media (prefers-reduced-motion:reduce){.ortak{animation:none}}
+
+/* ejderha logo */
+.logo .ejlogo{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35));transition:transform .2s}
+.logo:hover .ejlogo{transform:rotate(-6deg) scale(1.08)}
+@media (prefers-reduced-motion:reduce){.logo .ejlogo{transition:none}}
 </style>
 <link rel="preconnect" href="https://nhftbsguwnpknksqmqni.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -397,7 +402,7 @@ body.oyun-cp .logo .dot{background:#fcee0a;color:#000}
 </head>
 <body>
 <header><div class="bar">
-  <div class="logo" onclick="go('katalog')"><div class="dot">K</div><h1 style="font-size:20px">KartBorsa</h1></div>
+  <div class="logo" onclick="go('katalog')"><img class="ejlogo" src="img/logo-128.webp" width="40" height="40" alt="KartBorsa ejderhası" onerror="this.onerror=null;this.src='img/logo-128.png'"><h1 style="font-size:20px">KartBorsa</h1></div>
   <nav>
     <button data-v="katalog" class="on">Kartlar</button>
     <button data-v="piyasa" id="navPiyasa" style="display:none">Piyasa</button>

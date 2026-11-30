@@ -349,3 +349,8 @@ Arda holo parlaması (2) dışındaki tüm dekor önerilerini istedi:
 - Magic ana sayfası 1.007 set kutusu çiziyordu (2.000+ resim). Artık seriler önem sırasına göre (Ana setler, Commander, Masters, Draft, Kutu setleri, Core, Promo …) ve her seride en yeni 18 set; "Bu serideki tüm setleri göster" düğmesi (278 kutu).
 - **Keskinlik:** ızgarada Scrydex srcset'e large (652 px) eklendi (önce en fazla 365 px → iPad/telefonda bulanık); `sizes` 190→200 px. Kart detayında Scrydex büyük resmi wsrv.nl yerine doğrudan (wsrv her resimde ~1 sn bekletiyordu). TCGplayer (Cyberpunk) ızgarasına 716 px, Magic ızgarasına Scryfall large (672 px) eklendi. pokemontcg.io adresli 1.185 kart (Japonca ADV/DP vb.) Scrydex resimleriyle (400–650 px).
 - Tam kontrol: EN 20.583 / JA 22.022 / Cyberpunk 528 / Magic 111.106 kart; resmi olmayan yalnız 14 Magic sanat kartı; kartsız set 0; set kart sayısı eksik 0 (enerji kartları gizli olduğu için görünen sayı az); fiyatsız EN 7, JA 1.349, CP 27, Magic 3.479 (kaynaklarda fiyat yok). Konsolda hata yok.
+
+## 30 Kasım 2026 – Ejderha logo
+- Arda'nın gönderdiği logodan sadece ejderha kesildi (arka plan şeffaf): `img/logo.png` (512px), `img/logo-128.png`, `img/logo-128.webp`.
+- index.html başlığında eski "K" kutusu (`.dot`) yerine `<img class="ejlogo">` (40px). Kış teması beresi `.dot`'a bağlıydı, artık görünmez.
+- seo.py: favicon, apple-touch-icon, icon-192/512 ve og.png artık ejderhayla üretiliyor (`_site/img/logo.png` yoksa eski "K"ya döner); SEO sayfalarının başlığında da ejderha.

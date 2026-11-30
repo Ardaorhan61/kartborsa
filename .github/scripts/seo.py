@@ -87,7 +87,7 @@ def wsrv(u, w):
 CSS = """*{box-sizing:border-box}body{margin:0;background:#0f1220;color:#eef0fa;font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 a{color:#ffcb3d}header,main,footer{max-width:980px;margin:0 auto;padding:14px 18px}
 header{display:flex;align-items:center;gap:10px}header a{text-decoration:none;color:#eef0fa;font-weight:800;font-size:20px;display:flex;gap:10px;align-items:center}
-.dot{width:32px;height:32px;border-radius:9px;background:#ffcb3d;color:#1a1300;display:grid;place-items:center;font-weight:900}
+.ejlogo{width:36px;height:36px;object-fit:contain}
 .yol{font-size:14px;color:#9aa1c3}.yol a{color:#9aa1c3}
 h1{font-size:26px;line-height:1.25;margin:6px 0 14px}.kart{display:flex;gap:24px;flex-wrap:wrap}
 .kart img{width:300px;max-width:100%;border-radius:14px;background:#1a1f35}.bilgi{flex:1;min-width:260px}
@@ -111,7 +111,7 @@ def sayfa(baslik, aciklama, yol, govde, gorsel=None, ld=None):
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0f1220">
 <link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/s.css">
 {('<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + '</script>') if ld else ''}
-</head><body><header><a href="/"><span class="dot">K</span>KartBorsa</a></header><main>{govde}</main>
+</head><body><header><a href="/"><img class="ejlogo" src="/img/logo-128.png" width="36" height="36" alt="">KartBorsa</a></header><main>{govde}</main>
 <footer>KartBorsa — Pokémon ve Cyberpunk TCG kart fiyatları, ilanlar ve koleksiyon takibi. <a href="/setler/">Tüm setler</a> · <a href="/gizlilik.html">Gizlilik</a><br>
 Fiyatlar TCGplayer ve Cardmarket piyasa verilerinden günlük kurla TL'ye çevrilir; bilgi amaçlıdır.<br>
 Pokémon ve kart görselleri The Pokémon Company, Nintendo, Creatures ve GAME FREAK'e; Cyberpunk ve kart görselleri CD PROJEKT RED ve WeirdCo'ya aittir. Bu site resmi değildir.</footer></body></html>"""
@@ -288,13 +288,20 @@ try:
                 return ImageFont.truetype(y, boy)
         return ImageFont.load_default()
 
+    EJDERHA = os.path.join(SITE, "img", "logo.png")
+    ejd = Image.open(EJDERHA).convert("RGBA") if os.path.exists(EJDERHA) else None
+
     def ikon(boy, ad):
         im = Image.new("RGB", (boy, boy), "#0f1220")
-        d = ImageDraw.Draw(im)
-        p = boy // 8
-        d.rounded_rectangle([p, p, boy - p, boy - p], radius=boy // 5, fill="#ffcb3d")
-        f = yazi_tipi(int(boy * 0.5))
-        d.text((boy / 2, boy / 2), "K", fill="#1a1300", font=f, anchor="mm")
+        if ejd is not None:
+            p = boy // 10
+            e = ejd.resize((boy - 2 * p, boy - 2 * p), Image.LANCZOS)
+            im.paste(e, (p, p), e)
+        else:
+            d = ImageDraw.Draw(im)
+            p = boy // 8
+            d.rounded_rectangle([p, p, boy - p, boy - p], radius=boy // 5, fill="#ffcb3d")
+            d.text((boy / 2, boy / 2), "K", fill="#1a1300", font=yazi_tipi(int(boy * 0.5)), anchor="mm")
         im.save(os.path.join(SITE, ad))
 
     ikon(192, "icon-192.png"); ikon(512, "icon-512.png"); ikon(180, "apple-touch-icon.png"); ikon(64, "favicon.png")
@@ -302,8 +309,12 @@ try:
     d = ImageDraw.Draw(og)
     for i in range(0, 630, 3):
         d.line([(0, i), (1200, i)], fill=(15 + i // 30, 18 + i // 40, 32 + i // 14))
-    d.rounded_rectangle([90, 170, 250, 330], radius=34, fill="#ffcb3d")
-    d.text((170, 250), "K", fill="#1a1300", font=yazi_tipi(110), anchor="mm")
+    if ejd is not None:
+        e = ejd.resize((190, 190), Image.LANCZOS)
+        og.paste(e, (75, 155), e)
+    else:
+        d.rounded_rectangle([90, 170, 250, 330], radius=34, fill="#ffcb3d")
+        d.text((170, 250), "K", fill="#1a1300", font=yazi_tipi(110), anchor="mm")
     d.text((285, 250), "KartBorsa", fill="#eef0fa", font=yazi_tipi(104), anchor="lm")
     d.text((92, 400), "Pokémon ve Cyberpunk TCG kart fiyatları", fill="#ffcb3d", font=yazi_tipi(44))
     d.text((92, 462), "Fiyat geçmişi · İlanlar · Koleksiyon · Kart tarama", fill="#c9cde6", font=yazi_tipi(34, False))

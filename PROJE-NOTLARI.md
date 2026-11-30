@@ -367,3 +367,8 @@ Arda holo parlaması (2) dışındaki tüm dekor önerilerini istedi:
 - Sitede: "🛡 Yönetim" sekmesi (sadece yöneticide görünür): Özet, Kullanıcılar (ara, e-posta, engelle/kaldır), İlanlar (yayından kaldır/sil), Yorumlar (sil), Takas/Aranan (sil). İlan ve satıcı pencerelerinde yönetici kutusu. ArdaOrhan61'in profilinde "👑 Yönetici" rozeti (KB_YONETICILER listesi, sadece görünüm).
 - Not: güvenlik izleme politika/fonksiyon değişikliği gördüğü için bir uyarı e-postası atmış olabilir — bu değişiklik bilinçli.
 - 1 Aralık 2026: Arda'nın isteğiyle haftalık rapor SADECE yöneticiye: görseller artık `haftalik` dalında (main'den ve kartborsa.com'dan kaldırıldı), workflow oraya yazar, site yayınını tetiklemez. Piyasa'daki "Borsi'nin haftalık raporu" kutusu kaldırıldı; Yönetim > "📣 Haftalık rapor" sekmesinde (raw.githubusercontent.com/…/haftalik/ adresinden) görünür. Not: GitHub deposu herkese açık olduğu için dal GitHub'da görülebilir; tam gizlilik için Supabase özel depolama + GitHub'a gizli anahtar gerekir (Arda'nın eklemesi lazım).
+
+## ⏸ 1 Aralık 2026 (~00:35) – DEVAM NOKTASI
+Arda "devam" yazınca buradan sürüyoruz. Bu oturumda biten: ejderha logo (Borsi), maskot Borsi, 4 oyun için haftalık rapor (sadece yönetici görür), ArdaOrhan61 yönetici paneli + veritabanı yetkileri + engelleme.
+Sıradaki adaylar: (1) Arda'nın kendi hesabıyla Yönetim sekmesini iPad'den denemesi; (2) "Şikayet et" butonu + kullanım koşulları/KVKK metinleri (güven); (3) gerçek kullanıcılarla deneme + ziyaretçi sayacı; (4) haftalık raporun tam gizliliği için Supabase özel depolama (Arda GitHub'a gizli anahtar eklemeli).
+Hâlâ açık: Resend anahtarı Vault'ta, PayTR başvurusu, iki hesapla test ödemesi.

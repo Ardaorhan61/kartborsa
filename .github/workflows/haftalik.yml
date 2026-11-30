@@ -1,0 +1,43 @@
+name: Haftalık yükselen/düşen kart görselleri
+
+on:
+  schedule:
+    - cron: "7 7 * * 1"   # her pazartesi 10:07 (Türkiye saati), sabah fiyatları yayınlandıktan sonra
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: haftalik
+  cancel-in-progress: false
+
+jobs:
+  gorsel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: kod
+      - uses: actions/checkout@v4
+        with:
+          ref: fiyat-verisi
+          path: fv
+      - name: Görselleri üret
+        run: |
+          pip install -q pillow
+          python3 kod/.github/scripts/haftalik.py kod/cards.json fv kod "$(TZ=Europe/Istanbul date +%F)"
+      - name: Kaydet ve siteyi yayınla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd kod
+          git config user.name "KartBorsa haftalık"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add img/haftalik
+          if git diff --cached --quiet; then echo "Değişiklik yok"; exit 0; fi
+          git commit -qm "Haftalık görseller $(TZ=Europe/Istanbul date '+%d.%m.%Y')"
+          git pull -q --rebase origin main && git push -q origin HEAD:main
+          gh workflow run yayin.yml --repo "${{ github.repository }}" --ref main -f yalniz_yayin=true

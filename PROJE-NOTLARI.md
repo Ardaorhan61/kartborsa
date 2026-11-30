@@ -354,3 +354,8 @@ Arda holo parlaması (2) dışındaki tüm dekor önerilerini istedi:
 - Arda'nın gönderdiği logodan sadece ejderha kesildi (arka plan şeffaf): `img/logo.png` (512px), `img/logo-128.png`, `img/logo-128.webp`.
 - index.html başlığında eski "K" kutusu (`.dot`) yerine `<img class="ejlogo">` (40px). Kış teması beresi `.dot`'a bağlıydı, artık görünmez.
 - seo.py: favicon, apple-touch-icon, icon-192/512 ve og.png artık ejderhayla üretiliyor (`_site/img/logo.png` yoksa eski "K"ya döner); SEO sayfalarının başlığında da ejderha.
+
+## 30 Kasım 2026 – Maskot Borsi + haftalık görseller
+- Maskotun adı **Borsi** (Arda tercih belirtmedi, değiştirilebilir). Boş sayfalarda (Henüz…, Koleksiyonun boş, Takip listen boş, Aramana uyan…, Kart bulunamadı) Borsi + kısa söz çıkar (index.html sonundaki "Borsi" bloğu, MutationObserver). Set tamamlama kutlamasında zıplayan Borsi. Kış beresi artık logodaki Borsi'nin başında. 404 sayfasında Borsi (seo.py).
+- Haftalık rapor: `.github/scripts/haftalik.py` + `.github/workflows/haftalik.yml` (her pazartesi 10:07 TR, elle de çalışır). İngilizce Pokémon kartlarında 7 günlük değişim (TCGplayer, yoksa Cardmarket; son 3 gün ve 7 gün önceki 3 günün ortancası; 4 kattan büyük günlük sıçrama = kaynak hatası, atlanır; %-80…+300 arası; en az 150 TL). Çıktı `img/haftalik/<tarih>/` (yukselen-kare, yukselen-hikaye, dusen-kare PNG) + `img/haftalik/liste.json` (son 52 hafta). Sonra yayin.yml'yi (yalniz_yayin) tetikler.
+- Sitede Piyasa sekmesinin üstünde "Borsi'nin haftalık raporu": görseller, İndir / Paylaş (iPad'de paylaşım menüsü), hafta seçimi, yükselen/düşen listesi (tıklayınca kart açılır).

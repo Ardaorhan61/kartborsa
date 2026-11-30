@@ -266,7 +266,7 @@ with open(os.path.join(SITE, "sitemap.xml"), "w", encoding="utf-8") as f:
 with open(os.path.join(SITE, "robots.txt"), "w", encoding="utf-8") as f:
     f.write(f"User-agent: *\nAllow: /\nDisallow: /tara/\nDisallow: /fiyat/\n\nSitemap: {ALAN}/sitemap.xml\n")
 yaz("/404.html", sayfa("Sayfa bulunamadı | KartBorsa", "Aradığın sayfa bulunamadı.", "/404.html",
-                       '<h1>Sayfa bulunamadı</h1><p>Aradığın sayfa taşınmış ya da silinmiş olabilir.</p><a class="btn" href="/">Ana sayfaya dön</a> <a class="btn ikinci" href="/setler/">Tüm setler</a>'))
+                       '<div style="text-align:center"><img src="/img/logo.png" alt="Borsi" width="160" height="160" style="margin:10px auto"></div><h1>Sayfa bulunamadı</h1><p>Borsi her yere baktı ama bu sayfayı bulamadı. Taşınmış ya da silinmiş olabilir.</p><a class="btn" href="/">Ana sayfaya dön</a> <a class="btn ikinci" href="/setler/">Tüm setler</a>'))
 
 # uygulama gibi kurulum (ana ekrana ekle)
 with open(os.path.join(SITE, "manifest.webmanifest"), "w", encoding="utf-8") as f:

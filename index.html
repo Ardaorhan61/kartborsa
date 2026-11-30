@@ -450,6 +450,7 @@ body.oyun-cp .logo .dot{background:#fcee0a;color:#000}
         <option value="val-down">En ucuz kartlar</option>
       </select>
     </div></div>
+    <div id="haftalikKutu"></div>
     <div id="pzArea"></div>
   </section>
 
@@ -3282,7 +3283,7 @@ let SETK=null;
 function setKartlari(si){if(!SETK){SETK={};CAT.cards.forEach(c=>{(SETK[c[1]]||(SETK[c[1]]=[])).push(c[14]);});}return SETK[si]||[];}
 function setTamamMi(si){const ids=setKartlari(si);if(!ids.length||typeof COLL==='undefined'||!COLL)return false;const b=new Set(COLL.map(x=>x.card_id));return ids.every(id=>b.has(id));}
 function kutla(si){const s=CAT.sets[si]||[],n=setKartlari(si).length,url='https://www.kartborsa.com/set/'+encodeURIComponent(s[0]||'')+'/';
-  const d=document.createElement('div');d.className='kbkutla';d.innerHTML='<div class="kutu"><div class="buyuk">🏆</div><h3>Set tamamlandı!</h3><div class="muted"></div><div class="dugmeler"></div></div>';
+  const d=document.createElement('div');d.className='kbkutla';d.innerHTML='<div class="kutu"><div class="buyuk"><img class="borsi-zipla" src="img/logo-128.webp" alt="Borsi" width="96" height="96">🏆</div><h3>Set tamamlandı!</h3><div class="muted small">Borsi seninle gurur duyuyor!</div><div class="muted"></div><div class="dugmeler"></div></div>';
   d.querySelector('.muted').textContent=(s[1]||'Set')+' · '+n+'/'+n+' kart koleksiyonunda';
   const kapat=()=>d.remove();const pay=document.createElement('button');pay.className='btn';pay.textContent='📤 Paylaş';
   pay.onclick=async()=>{const metin='KartBorsa\'da '+(s[1]||'')+' setini tamamladım! 🏆 ('+n+'/'+n+')';try{if(navigator.share)await navigator.share({title:'Set tamamlandı',text:metin,url});else{await navigator.clipboard.writeText(metin+' '+url);if(window.toast)toast('Bağlantı kopyalandı');}}catch(e){}};
@@ -3304,5 +3305,88 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 <footer style="max-width:980px;margin:30px auto 20px;padding:0 18px;color:#9aa1c3;font-size:13px;text-align:center"><a href="/setler/" style="color:#9aa1c3">Tüm setler ve kart fiyatları</a> · <a href="/gizlilik.html" style="color:#9aa1c3">Gizlilik</a></footer>
 <script src="/magic-deste.js?v=1" defer></script>
+
+<style>
+/* ---------- Borsi (maskot) ---------- */
+.borsi-bos{display:flex;align-items:center;gap:14px}
+.borsi-bos .borsi-img{width:64px;height:64px;flex:0 0 64px;object-fit:contain;animation:borsiNefes 3.2s ease-in-out infinite;filter:drop-shadow(0 3px 6px rgba(0,0,0,.3))}
+.borsi-bos .borsi-yazi{flex:1}
+.borsi-bos .borsi-yazi::before{content:attr(data-soz);display:block;font-weight:800;color:var(--accent);font-size:13px;margin-bottom:2px}
+.borsi-zipla{display:inline-block;width:96px;height:96px;vertical-align:middle;animation:borsiZipla .9s ease-in-out infinite alternate}
+@keyframes borsiNefes{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-3deg)}}
+@keyframes borsiZipla{from{transform:translateY(0)}to{transform:translateY(-10px) rotate(-4deg)}}
+/* kış: bere artık Borsi'nin başında */
+body.kis .logo{position:relative}
+body.kis .logo::before{content:'';position:absolute;left:12px;top:-7px;width:20px;height:12px;background:linear-gradient(#e8323b,#b8222a);border-radius:14px 14px 3px 3px;transform:rotate(-14deg);box-shadow:inset 0 -3px 0 #fff;z-index:2;pointer-events:none}
+body.kis .logo::after{content:'';position:absolute;left:28px;top:-10px;width:7px;height:7px;border-radius:50%;background:#fff;z-index:3;box-shadow:0 0 4px rgba(255,255,255,.8);pointer-events:none}
+/* haftalık rapor */
+.hf{margin-bottom:14px}
+.hf-bas{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.hf-bas img{width:48px;height:48px;object-fit:contain}
+.hf-bas h3{margin:0;font-size:18px}
+.hf-bas select{margin-left:auto;width:auto}
+.hf-gorseller{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.hf-g{background:rgba(255,255,255,.04);border-radius:12px;padding:8px;text-align:center}
+.hf-g img{width:100%;border-radius:8px;cursor:zoom-in;display:block;background:#0f1220}
+.hf-g .row{justify-content:center;gap:6px;margin-top:8px}
+.hf-g .btn{padding:6px 10px;font-size:13px}
+.hf-liste{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;font-size:14px}
+.hf-liste div.s{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer}
+.hf-liste .up{color:#3cdc8c;font-weight:700}.hf-liste .dn{color:#ff5c5c;font-weight:700}
+@media (max-width:600px){.hf-liste{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.borsi-bos .borsi-img,.borsi-zipla{animation:none}}
+</style>
+<script>
+/* ---------- Borsi: boş sayfalarda maskot ---------- */
+(function(){
+  const BOS=/^(Henüz|Koleksiyonun boş|Takip listen boş|Aramana uyan|Kart bulunamadı|Bu isimde kullanıcı bulunamadı|Fiyat bilgisi yok)/;
+  const SOZ=['Burada şimdilik bir şey yok.','Hmm, burası boş görünüyor.','Birlikte doldurabiliriz!'];
+  function borsila(e){
+    if(!e||e.nodeType!==1||e.dataset.borsi)return;
+    if(!(e.classList.contains('muted')&&(e.classList.contains('card')||e.classList.contains('small'))))return;
+    const t=(e.textContent||'').trim();if(!BOS.test(t)||t.length>220)return;
+    e.dataset.borsi='1';
+    const yazi=document.createElement('div');yazi.className='borsi-yazi';
+    yazi.dataset.soz='Borsi: '+SOZ[t.length%SOZ.length];
+    yazi.append(...[...e.childNodes]);
+    const im=document.createElement('img');im.className='borsi-img';im.src='img/logo-128.webp';im.alt='Borsi';im.width=64;im.height=64;
+    e.classList.add('borsi-bos');e.append(im,yazi);
+  }
+  const tara=k=>{if(k.nodeType!==1)return;borsila(k);k.querySelectorAll&&k.querySelectorAll('.muted').forEach(borsila);};
+  new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(tara);}).observe(document.body,{childList:true,subtree:true});
+  tara(document.body);
+})();
+
+/* ---------- Haftalık yükselen/düşen görselleri (Piyasa) ---------- */
+let HF=null;
+async function haftalikCiz(secili){
+  const kutu=document.getElementById('haftalikKutu');if(!kutu)return;
+  if(!HF){try{const r=await fetch('img/haftalik/liste.json?'+Date.now());HF=r.ok?await r.json():[];}catch(e){HF=[];}}
+  kutu.innerHTML='';
+  const bas=el('div',{class:'hf-bas'},el('img',{src:'img/logo-128.webp',alt:'Borsi'}),
+    el('div',{},el('h3',{text:'Borsi\'nin haftalık raporu'}),el('div',{class:'muted small',text:'Her pazartesi: haftanın en çok yükselen ve düşen Pokémon kartları. Görselleri indirip Instagram/TikTok\'ta paylaşabilirsin.'})));
+  const c=el('div',{class:'card hf'},bas);kutu.append(c);
+  if(!HF.length){c.append(el('div',{class:'muted small',text:'İlk haftalık rapor pazartesi sabahı hazırlanacak.'}));return;}
+  const h=HF.find(x=>x.tarih===secili)||HF[0];
+  if(HF.length>1){const s=el('select',{onchange:e=>haftalikCiz(e.target.value)});HF.forEach(x=>{const o=el('option',{value:x.tarih,text:x.aralik});if(x.tarih===h.tarih)o.selected=true;s.append(o);});bas.append(s);}
+  else bas.append(el('span',{class:'muted small',style:'margin-left:auto',text:h.aralik}));
+  const adlar={'yukselen-kare.png':'Yükselenler · kare (gönderi)','yukselen-hikaye.png':'Yükselenler · hikaye','dusen-kare.png':'Düşenler · kare (gönderi)'};
+  const g=el('div',{class:'hf-gorseller'});
+  h.dosyalar.forEach(d=>{const u='img/haftalik/'+h.tarih+'/'+d;const dosyaAd='kartborsa-'+h.tarih+'-'+d;
+    const paylas=async()=>{try{const b=await (await fetch(u)).blob();const f=new File([b],dosyaAd,{type:'image/png'});
+        if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'KartBorsa haftalık rapor',text:'www.kartborsa.com'});
+        else window.open(u,'_blank');}catch(e){if(e&&e.name!=='AbortError')window.open(u,'_blank');}};
+    g.append(el('div',{class:'hf-g'},el('img',{src:u,alt:adlar[d]||d,loading:'lazy',onclick:()=>window.open(u,'_blank')}),
+      el('div',{class:'small',style:'margin-top:6px',text:adlar[d]||d}),
+      el('div',{class:'row'},el('a',{class:'btn sec',href:u,download:dosyaAd,text:'⬇ İndir'}),el('button',{class:'btn',type:'button',onclick:paylas,text:'Paylaş'}))));});
+  c.append(g);
+  const satir=(k,cls)=>el('div',{class:'s',title:k.kaynak,onclick:()=>{try{kartAc(k.id);}catch(e){}}},el('span',{text:k.ad+' · '+k.set}),el('span',{class:cls,text:(k.yuzde>0?'+':'')+String(k.yuzde).replace('.',',')+'%'}));
+  c.append(el('div',{class:'hf-liste'},
+    el('div',{},el('div',{class:'small muted',text:'🚀 Yükselenler'}),...h.yukselen.map(k=>satir(k,'up'))),
+    el('div',{},el('div',{class:'small muted',text:'📉 Düşenler'}),...h.dusen.map(k=>satir(k,'dn')))));
+}
+(function(){const _goHf=window.go;window.go=function(v){const r=_goHf.apply(this,arguments);if(v==='piyasa')haftalikCiz();return r;};
+  if(document.getElementById('v-piyasa')&&document.getElementById('v-piyasa').classList.contains('on'))haftalikCiz();})();
+</script>
 </body>
 </html>

@@ -112,7 +112,7 @@ def sayfa(baslik, aciklama, yol, govde, gorsel=None, ld=None):
 <link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/s.css">
 {('<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + '</script>') if ld else ''}
 </head><body><header><a href="/"><img class="ejlogo" src="/img/logo-128.png" width="36" height="36" alt="">KartBorsa</a></header><main>{govde}</main>
-<footer>KartBorsa — Pokémon ve Cyberpunk TCG kart fiyatları, ilanlar ve koleksiyon takibi. <a href="/setler/">Tüm setler</a> · <a href="/gizlilik.html">Gizlilik</a><br>
+<footer>KartBorsa — Pokémon ve Cyberpunk TCG kart fiyatları, ilanlar ve koleksiyon takibi. <a href="/setler/">Tüm setler</a> · <a href="/gizlilik.html">Gizlilik</a> · <a href="/kosullar.html">Kullanım Koşulları</a> · <a href="/kvkk.html">KVKK</a><br>
 Fiyatlar TCGplayer ve Cardmarket piyasa verilerinden günlük kurla TL'ye çevrilir; bilgi amaçlıdır.<br>
 Pokémon ve kart görselleri The Pokémon Company, Nintendo, Creatures ve GAME FREAK'e; Cyberpunk ve kart görselleri CD PROJEKT RED ve WeirdCo'ya aittir. Bu site resmi değildir.</footer></body></html>"""
 

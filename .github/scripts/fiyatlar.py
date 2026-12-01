@@ -100,8 +100,9 @@ def camel(k):
     return p[0] + "".join(x[:1].upper() + x[1:] for x in p[1:])
 
 
-def match_cards(site_cards, tcards):
-    """site_cards: [(siteId, ad, numara)], tcards: TCGdex kısa kart listesi → {siteId: tcgdexId}"""
+def match_cards(site_cards, tcards, sadece_tam=False):
+    """site_cards: [(siteId, ad, numara)], tcards: TCGdex kısa kart listesi → {siteId: tcgdexId}
+    sadece_tam=True: yalnız aynı numara + aynı ad eşleşir (ör. "98b" kartına "98"in fiyatı gelmesin)."""
     tcards = sorted(tcards, key=lambda x: num_key(x.get("localId", "")))
     by_num = {nnum(t.get("localId", "")): t for t in tcards}
     used, res = set(), {}
@@ -115,7 +116,7 @@ def match_cards(site_cards, tcards):
         else:
             rest.append((sid, name, num))
     # 2) sadece aynı ad (numaralar farklıysa), 3) adın başı tutuyorsa (ör. "Palkia LV.X" ~ "Palkia")
-    for exact in (True, False):
+    for exact in (() if sadece_tam else (True, False)):
         left = []
         for sid, name, num in rest:
             a = nn(name)
@@ -176,13 +177,15 @@ def tcgdex_set_id(sid, set_name):
     return _tcgdex_sets.get(nn(set_name))
 
 
-def fetch_tcgdex(sid, set_name, site_cards):
+def fetch_tcgdex(sid, set_name, site_cards, sadece_tam=None):
     tid = tcgdex_set_id(sid, set_name)
     if not tid:
         return None
+    if sadece_tam is None:   # elle eşlenmiş setlerde ad eşleşmesine izin var, adıyla bulunan setlerde yok
+        sadece_tam = sid not in TCGDEX_SETS and sid not in TCGDEX_EK
     tset = fetch(f"{TCGDEX}/sets/{tid}", tries=3)
-    pairs, unmatched = match_cards(site_cards, tset.get("cards") or [])
-    if unmatched:
+    pairs, unmatched = match_cards(site_cards, tset.get("cards") or [], sadece_tam)
+    if unmatched and not sadece_tam:
         print(f"  TCGdex'te eşleşmeyen {len(unmatched)} kart: " + ", ".join(f"{n} #{m}" for _, n, m in unmatched[:8]))
 
     def one(item):
@@ -265,6 +268,40 @@ for n, sid in enumerate(set_ids, 1):
                 kaynak = f" (TCGdex: {tid})"
             elif sid in TCGDEX_SETS:
                 raise RuntimeError("TCGdex eşleşmesi yok")
+        if got and not kaynak and site_by_set.get(sid) and time.time() < DEADLINE:
+            # Pokémon TCG API'nin fiyatları donmuş durumda (Aralık 2026: TCGplayer 15 Ekim, Cardmarket 1 Temmuz'da kaldı).
+            # Aynı kartların güncel fiyatı TCGdex'ten alınır; her kartta hangi kaynak daha yeniyse o kullanılır.
+            try:
+                taze = fetch_tcgdex(sid, set_names.get(sid, ""), site_by_set[sid], True)
+            except Exception as e:
+                taze = None
+                print("  TCGdex güncel fiyatları alınamadı:", e)
+            if taze:
+                gmap = {c["id"]: c for c in got}
+                n_taze = 0
+                for tc in taze[0]:
+                    gc = gmap.get(tc["id"])
+                    if gc is None:
+                        gmap[tc["id"]] = tc
+                        n_taze += 1
+                        continue
+                    degisti = False
+                    for k in ("tcgplayer", "cardmarket"):
+                        yeni, eski = tc.get(k) or {}, gc.get(k) or {}
+                        if not yeni.get("prices"):
+                            continue
+                        if k == "tcgplayer":
+                            # sadece ilan fiyatı (satış yok) olan veri, satışa dayalı piyasa fiyatının yerine geçmez
+                            yeni_m = any((v or {}).get("market") for v in yeni["prices"].values())
+                            eski_m = any((v or {}).get("market") for v in (eski.get("prices") or {}).values())
+                            if eski_m and not yeni_m:
+                                continue
+                        if not eski.get("prices") or (yeni.get("updatedAt") or "") > (eski.get("updatedAt") or ""):
+                            gc[k] = yeni
+                            degisti = True
+                    n_taze += degisti
+                got = list(gmap.values())
+                kaynak = f" (güncel fiyat TCGdex {taze[1]}: {n_taze} kart)"
         if got and site_by_set.get(sid) and time.time() < DEADLINE:
             # Pokémon TCG API'de olmayan ya da fiyatı boş gelen kartlar: aynı kartın fiyatı TCGdex'ten
             fiyatli = {c["id"] for c in got if (c.get("tcgplayer") or {}).get("prices") or (c.get("cardmarket") or {}).get("prices")}
@@ -275,7 +312,7 @@ for n, sid in enumerate(set_ids, 1):
                     nolar = {nnum(x[2]) for x in eksik}
                     tset = fetch(f"{TCGDEX}/sets/{ek_tid}", tries=3)
                     tk = [t for t in tset.get("cards") or [] if nnum(t.get("localId", "")) in nolar]
-                    pairs, _ = match_cards(eksik, tk)
+                    pairs, _ = match_cards(eksik, tk, sid not in TCGDEX_SETS and sid not in TCGDEX_EK)
 
                     def ek_bir(item):
                         try:

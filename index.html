@@ -1229,51 +1229,78 @@ function taraMetniOku(ust,alt,tum,oyun,gorsel){
   });
   return {adaylar,adVar:enUzun>0,noVar:numaralar.size>0};
 }
-function taraSonuclari(gorsel,metin,oyun){
-  const uzaklik=new Map(gorsel.filter(x=>x.d<=38&&taraOyunda(x.i,oyun)).map(x=>[x.i,x.d]));
-  const enYakin=Math.min(...uzaklik.values());
-  const kanit=new Map((metin?.adaylar||[]).map(x=>[x.i,x]));
-  const adaylar=[];
-  for(const i of new Set([...uzaklik.keys(),...kanit.keys()])){
-    if(!taraOyunda(i,oyun))continue;
-    const d=uzaklik.get(i)??99,{ad,no,kod,top}=kanit.get(i)||{};
-    if(metin?.adVar&&!ad||metin?.noVar&&!no)continue;
-    if(!ad&&!no&&(d>24||d>enYakin+6))continue;
-    if(!ad&&d>32)continue;
-    if(ad&&!no&&d>38&&enYakin<=24)continue;
-    adaylar.push({i,d,ad,no,kod,top,p:(d<=38?45-d:0)+(ad?22:0)+(no?32:0)+(kod?26:0)+(top?10:0)});
-  }
-  adaylar.sort((a,b)=>b.p-a.p);
-  const [ilk,ikinci]=adaylar;
-  const yakinBaski=!!ikinci&&ilk.p-ikinci.p<9;
-  const emin=!!ilk&&!yakinBaski&&(
-    ilk.ad&&ilk.no&&(ilk.kod||ilk.top||ilk.d<=28)||
-    ilk.ad&&ilk.d<=15&&!metin?.noVar&&(!ikinci||ikinci.d-ilk.d>=9)
-  );
-  const birebir=!!ilk&&ilk.d<=3&&(!ikinci||ikinci.d>=ilk.d+10);
-  return emin||birebir?ilk.i:null;
-}
+function taraYakin(a,b){if(a===b)return true;if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,f=0;
+  while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue;}if(++f>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++;}}
+  return f+(a.length-i)+(b.length-j)<=1;}
+function taraAdPuani(c,satirlar){
+  const ocr=[...new Set(satirlar.join(' ').split(' ').filter(w=>w.length>=2))];if(!ocr.length)return 0;
+  const hepsi=satirlar.join(' ');
+  const adlar=[...String(c[0]).split(' // '),c[15],String(c[0]).replace(/\s+\([^()]+\)\s*$/,'')].filter(Boolean);
+  let en=0;
+  for(const a of adlar){const ak=taraKelimeler(a);if(!ak)continue;
+    if(/[^\x00-\x7f]/.test(ak)&&ak.replace(/ /g,'').length>=2&&hepsi.replace(/ /g,'').includes(ak.replace(/ /g,''))){en=1;break;}
+    const k=ak.split(' ').filter(w=>w.length>=3);if(!k.length)continue;
+    let t=0;for(const w of k){if(ocr.includes(w))t++;else if(w.length>=5&&ocr.some(o=>taraYakin(o,w)))t+=0.8;}
+    en=Math.max(en,t/k.length);}
+  return en;}
+function taraMetin(ust,alt,tum,oyun){
+  const satirlar=(String(ust||'').trim()?ust:String(tum||'').split(/\r?\n/).slice(0,6).join('\n')).split(/\r?\n/).map(taraKelimeler).filter(Boolean);
+  alt=String(alt||'').normalize('NFKC');
+  const numaralar=new Map();
+  for(const m of alt.matchAll(/([A-Z]{0,4}\s*\d{1,4}[A-Z]?)\s*[/|\\]\s*(?:[A-Z]{0,4}\s*)?(\d{2,4})(?!\d)/gi))numaralar.set(taraNo(m[1]),Number(m[2]));
+  if(oyun==='mg')for(const m of alt.matchAll(/^\s*[CURMSL]\s+(\d{2,4}[a-z]?)\b/gim))numaralar.set(taraNo(m[1]),null);
+  if(oyun==='cp'){for(const m of alt.matchAll(/\b([A-Z]\s*\d{3}[A-Z]?)\b/gi))numaralar.set(taraNo(m[1]),null);
+    for(const m of alt.matchAll(/(^|[^A-Z0-9])(\d{3})(?!\d)/gim))numaralar.set(taraNo(m[2]),null);}
+  const rakamlar=new Set([...numaralar.keys()].map(k=>k.replace(/\D/g,'').replace(/^0+(?=\d)/,'')).filter(Boolean));
+  const kodlar=new Set(taraKelimeler(alt).split(' ').filter(k=>/^[a-z][a-z0-9]{2,5}$/.test(k)));
+  return {satirlar,numaralar,rakamlar,kodlar,oyun};}
+function taraNoVar(c,m){const n=taraNo(c[2]);if(m.numaralar.has(n))return true;return m.oyun!=='cp'&&/^\d+$/.test(String(c[2]))&&m.rakamlar.has(n);}
+/* görsel benzerlik esas; yazı (ad, numara, set kodu) sadece puan ekler, doğru görsel eşleşmeyi asla elemez */
+function taraKarar(gorsel,m,oyun){
+  const aday=new Map();
+  for(const x of gorsel.slice(0,12))if(x.d<=34&&taraOyunda(x.i,oyun))aday.set(x.i,{i:x.i,d:x.d});
+  if(m&&m.numaralar.size&&m.satirlar.length)CAT.cards.forEach((c,i)=>{
+    if(aday.has(i)||!taraOyunda(i,oyun)||!taraNoVar(c,m))return;
+    if(taraAdPuani(c,m.satirlar)>=0.99)aday.set(i,{i,d:40});});
+  const liste=[...aday.values()].map(a=>{const c=CAT.cards[a.i],s=CAT.sets[c[1]]||[];let p=40-a.d;
+    if(m){const no=taraNoVar(c,m),top=no&&m.numaralar.get(taraNo(c[2]))===s[4],ad=taraAdPuani(c,m.satirlar),
+      kod=m.kodlar.has(String(s[0]||'').replace(/^(mg|cp|ja)-/,'').toLowerCase());
+      p+=(no?24:0)+(top?8:0)+ad*14+(kod?10:0);a.no=no;a.ad=ad;}
+    a.p=p;return a;}).sort((x,y)=>y.p-x.p);
+  const [b1,b2]=liste;if(!b1)return {i:null,adaylar:[]};
+  const fark=b2?b1.p-b2.p:99;
+  const emin=fark>=7&&(b1.d<=26||(b1.d<=34&&b1.no&&b1.ad>=0.5)||(b1.no&&b1.ad>=0.99));
+  return {i:emin?b1.i:null,adaylar:liste.filter(a=>a.p>=b1.p-12&&a.d<=34||a.no&&a.ad>=0.99).slice(0,4).map(a=>a.i),nolar:liste.filter(a=>a.no&&a.d<=34).map(a=>a.i)};}
+/* sadece kart numarası okuyan ikinci motor (rakam ve büyük harf) */
+function taraNoMotor(dil){
+  if(!TARA.workers.has('no')){const p=(async()=>{if(!window.Tesseract)await taraMotor(()=>{},dil);
+      const w=await Tesseract.createWorker('eng');await w.setParameters({tessedit_char_whitelist:'0123456789/ABCDEFGHIJKLMNOPQRSTUVWXYZ',tessedit_pageseg_mode:'11'});return w;})()
+      .catch(e=>{TARA.workers.delete('no');throw e;});TARA.workers.set('no',p);}
+  return TARA.workers.get('no');}
 async function taraOku(kaynak,kartCercevesi,durum,oyun,dizin,dil){
   durum('Kart resmi karşılaştırılıyor…');
   const gor=taraGorsel(await dizin,kaynak,kaynak.width,kaynak.height,kartCercevesi);
   gor.liste=gor.liste.filter(x=>x.d<=38&&taraOyunda(x.i,oyun));
-  let metin=null;
-  try{const w=await taraMotor(durum,dil);durum(gor.liste.length?'Kart numarası kontrol ediliyor…':'Kart okunuyor…');
+  const ilk=gor.liste[0];
+  if(ilk&&ilk.d<=22&&!gor.liste.some(x=>x!==ilk&&x.d<=ilk.d+6))return {i:ilk.i,adaylar:[ilk.i]};
+  let m=null;
+  try{const w=await taraMotor(durum,dil);durum(ilk?'Kart numarası kontrol ediliyor…':'Kart okunuyor…');
     let src=kaynak,cer=kartCercevesi;
-    if(gor.kesim&&gor.liste[0].d<=34){const [x,y,ww,hh,a]=gor.kesim;const c=document.createElement('canvas');c.width=630;c.height=880;const g=c.getContext('2d');g.translate(315,440);g.scale(630/ww,880/hh);if(a)g.rotate(-a*Math.PI/180);g.drawImage(kaynak,-(x+ww/2),-(y+hh/2));src=c;cer=true;}
-    const W=src.width,H=src.height;let ust='',alt='';
+    if(gor.kesim&&ilk&&ilk.d<=34){const [x,y,ww,hh,a]=gor.kesim;const c=document.createElement('canvas');c.width=630;c.height=880;const g=c.getContext('2d');g.translate(315,440);g.scale(630/ww,880/hh);if(a)g.rotate(-a*Math.PI/180);g.drawImage(kaynak,-(x+ww/2),-(y+hh/2));src=c;cer=true;}
+    const W=src.width,H=src.height;let ust='',alt='',tum='';
     if(cer){ust=(await w.recognize(taraBolge(src,0,0,W,H*0.14,2))).data.text;
-      alt=(await w.recognize(taraBolge(src,0,H*0.86,W,H*0.14,2.4))).data.text;
+      alt=(await w.recognize(taraBolge(src,0,H*0.84,W,H*0.16,2.4))).data.text;
       const ham=document.createElement('canvas');ham.width=Math.round(W*2.4);ham.height=Math.round(H*0.14*2.4);ham.getContext('2d').drawImage(src,0,H*0.86,W,H*0.14,0,0,ham.width,ham.height);
       alt+='\n'+(await w.recognize(ham)).data.text;}
-    let tum='';
-    metin=taraMetniOku(ust,alt,'',oyun,gor.liste);
-    if(!metin.adVar){
-      tum=(await w.recognize(taraBolge(src,0,0,W,H,Math.min(2,1600/Math.max(W,H))))).data.text;
-      metin=taraMetniOku('',alt,tum,oyun,gor.liste);
-    }
-  }catch(e){if(!gor.liste.length)throw e;}
-  return taraSonuclari(gor.liste,metin,oyun);}
+    if(!cer||!taraKelimeler(ust)){tum=(await w.recognize(taraBolge(src,0,0,W,H,Math.min(2,1600/Math.max(W,H))))).data.text;if(!cer)alt=tum;}
+    m=taraMetin(ust,alt,tum,oyun);
+    const ikiz=ilk?gor.liste.filter(x=>x.d<=ilk.d+6):[];
+    if(cer&&ikiz.length>1&&!ikiz.some(x=>taraNoVar(CAT.cards[x.i],m))){
+      durum('Kart numarası okunuyor…');const nw=await taraNoMotor(dil);
+      for(const [x0,x1] of [[0,.5],[.5,1]])alt+='\n'+(await nw.recognize(taraBolge(src,W*x0,H*0.86,W*(x1-x0),H*0.14,3))).data.text;
+      m=taraMetin(ust,alt,tum,oyun);}
+  }catch(e){if(!ilk)throw e;}
+  return taraKarar(gor.liste,m,oyun);}
 function openTara(){
   const b=$('#modalBody');b.innerHTML='';taraKamDurdur();
   const dil=DIL,oyun=taraSimdi(),oyunAdi={pk:'Pokémon',cp:'Cyberpunk TCG',mg:'Magic: The Gathering'}[oyun];
@@ -1288,29 +1315,40 @@ function openTara(){
     el('div',{style:'position:absolute;inset:4%;border:2px dashed rgba(255,214,90,.9);border-radius:10px;pointer-events:none'}),
     el('div',{style:'position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:12px;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none',text:'Kartı çerçevenin içine sığdır'}));
   const dosya=el('input',{type:'file',accept:'image/*',capture:'environment',style:'display:none'});
-  function sonucuAc(i){
-    if(i==null||!taraOyunda(i,oyun)){
-      hata('Kart doğrulanamadı. Kartın tamamını düz çek, adını ve alt köşesini net göster.');
-      return;
-    }
-    taraKamDurdur();
-    openCard(i);
+  function sonucuAc(r,son){
+    const i=r&&r.i;
+    if(i!=null&&taraOyunda(i,oyun)){taraKamDurdur();openCard(i);return true;}
+    const ad=(r&&r.adaylar||[]).filter(j=>taraOyunda(j,oyun));
+    const noRakam=j=>String(CAT.cards[j][2]).replace(/\D/g,'').replace(/^0+(?=\d)/,'');
+    const ayni=ad.length>1&&ad.every(j=>CAT.cards[j][0]===CAT.cards[ad[0]][0]&&noRakam(j)===noRakam(ad[0]));
+    if(ad.length&&!son&&!ayni){for(const j of (r.nolar||[]))kanit.set(j,(kanit.get(j)||0)+1);
+      const kesin=ad.filter(j=>kanit.get(j));
+      if(kesin.length===1){taraKamDurdur();openCard(kesin[0]);return true;}
+      durum('Kart netleştiriliyor… Kartı sabit tut, alt köşesindeki numara görünsün.');return false;}
+    if(ad.length){durum(ad.length>1?'Bu kartlar birbirine çok benziyor, hangisi olduğuna dokun:':'Bu kart mı? Açmak için dokun:');
+      const sat=el('div',{style:'display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px'});
+      for(const j of ad){const c=CAT.cards[j],s=setOf(c);sat.append(el('div',{style:'cursor:pointer;text-align:center',onclick:()=>{taraKamDurdur();openCard(j);}},cardImg(c),el('div',{class:'small',style:'margin-top:4px',text:`${c[0]} · ${s[1]} · #${c[2]}`})));}
+      sonucEl.innerHTML='';sonucEl.append(sat);return true;}
+    hata('Kart tanınamadı, yeniden deneniyor… Kartı çerçeveye düz ve net yerleştir.');
+    return false;
   }
   let taramaSurumu=0;
-  const isle=async(kaynak,cerceve)=>{
+  const isle=async(kaynak,cerceve,son)=>{
     const surum=++taramaSurumu;
     const guncel=()=>surum===taramaSurumu&&document.body.contains(sonucEl)&&taraSimdi()===oyun;
     sonucEl.innerHTML='';
     try{
       const sonuc=await taraOku(kaynak,cerceve,t=>{if(guncel())durum(t);},oyun,dizin,dil);
-      if(guncel())sonucuAc(sonuc);
-    }catch(e){if(guncel())hata(e.message||String(e));}
+      if(!guncel())return null;
+      return sonucuAc(sonuc,son);
+    }catch(e){if(guncel()){hata((e.message||String(e))+' Yeniden deneniyor…');return false;}}
+    return null;
   };
   const kare=()=>{const vw=video.videoWidth,vh=video.videoHeight,cw=kutu.clientWidth,ch=kutu.clientHeight,sc=Math.max(cw/vw,ch/vh);
     const sw=cw/sc,sh=ch/sc,sx=(vw-sw)/2,sy=(vh-sh)/2,ic=0.02;
     const cv=document.createElement('canvas');cv.width=630;cv.height=880;
     cv.getContext('2d').drawImage(video,sx+sw*ic,sy+sh*ic,sw*(1-2*ic),sh*(1-2*ic),0,0,630,880);return cv;};
-  let oto=null,mesgul=false,kilit=false,gecmis=[];
+  let oto=null,mesgul=false,kilit=false,gecmis=[],kanit=new Map(),belirsiz=0;
   const otoDur=()=>{if(oto){clearInterval(oto);oto=null;}};
   const otoAdim=async()=>{if(mesgul||kilit)return;if(!document.body.contains(video)){otoDur();return;}if(!video.videoWidth||!iz?.n||taraSimdi()!==oyun)return;
     mesgul=true;try{const cv=kare();const g=taraGorsel(iz,cv,630,880,true,true);const b=g.liste[0];
@@ -1318,21 +1356,22 @@ function openTara(){
       const say=b?gecmis.filter(x=>x===b.i).length:0;
       if(b&&b.d<=32){durum(`Kart tanınıyor… ${'●'.repeat(Math.min(3,say))}${'○'.repeat(Math.max(0,3-say))}`);}
       else durum('Kartı sarı çerçeveye sığdır, düz ve sabit tut…');
-      if(b&&say>=3&&b.d<=24){kilit=true;otoDur();await isle(cv,true);yeniden.style.display='';}}
+      if(b&&say>=3&&b.d<=28){kilit=true;otoDur();const ok=await isle(cv,true,belirsiz>=3);yeniden.style.display='';
+        if(ok===false){belirsiz++;setTimeout(()=>{if(document.body.contains(video)&&kilit&&!oto)otoBasla();},500);}}}
     catch(e){}finally{mesgul=false;}};
   const otoBasla=()=>{taramaSurumu++;kilit=false;gecmis=[];sonucEl.innerHTML='';yeniden.style.display='none';otoDur();oto=setInterval(otoAdim,450);};
-  const yeniden=el('button',{class:'btn',style:'display:none',onclick:otoBasla},'🔄 Başka kart tara');
+  const yeniden=el('button',{class:'btn',style:'display:none',onclick:()=>{kanit.clear();belirsiz=0;otoBasla();}},'🔄 Başka kart tara');
   const cek=async()=>{if(!video.videoWidth)return hata('Kamera henüz açılmadı. "Fotoğraf çek / seç" düğmesini de kullanabilirsin.');
     kilit=true;otoDur();await isle(kare(),true);yeniden.style.display='';};
-  dosya.addEventListener('change',async()=>{const f=dosya.files[0];if(!f)return;dosya.value='';kilit=true;otoDur();yeniden.style.display='';
+  dosya.addEventListener('change',async()=>{const f=dosya.files[0];if(!f)return;dosya.value='';kilit=true;otoDur();taramaSurumu++;yeniden.style.display='';
     try{const bm=await createImageBitmap(f);const cv=document.createElement('canvas');const k=Math.min(1,1800/Math.max(bm.width,bm.height));
       cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);
-      const oran=cv.width/cv.height;await isle(cv,oran>0.62&&oran<0.82);}catch(e){hata('Fotoğraf açılamadı.');}});
+      const oran=cv.width/cv.height;await isle(cv,oran>0.62&&oran<0.82,true);}catch(e){hata('Fotoğraf açılamadı.');}});
   b.append(el('div',{style:'display:flex;justify-content:space-between;gap:10px;margin-bottom:12px'},el('h2',{text:'📷 Kart tara'}),el('button',{class:'btn sec',onclick:()=>{taraKamDurdur();closeModal();}},'Kapat')),
     el('div',{class:'muted small',style:'margin-bottom:10px',text:'Taranan oyun: '+oyunAdi+'. Kartı düz tut, adı ve numarası net görünsün.'}),
     kutu,
     el('div',{style:'display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px'},
-      el('button',{class:'btn sec',onclick:cek},'📸 Şimdi tara'),yeniden,
+      yeniden,
       el('button',{class:'btn sec',onclick:()=>dosya.click()},'🖼️ Fotoğraf çek / seç'),dosya),
     durumEl,sonucEl);
   $('#modal').classList.add('on');
@@ -1340,7 +1379,7 @@ function openTara(){
   if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
     durum('Kamera açılıyor… (izin sorarsa "İzin ver" de)');
     navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false})
-      .then(s=>{if(!document.body.contains(video)){s.getTracks().forEach(t=>t.stop());return;}TARA.stream=s;video.srcObject=s;video.play().catch(()=>{});durum('Kartı sarı çerçeveye sığdır; kendiliğinden tanıyacak.');otoBasla();})
+      .then(s=>{if(!document.body.contains(video)){s.getTracks().forEach(t=>t.stop());return;}TARA.stream=s;video.srcObject=s;video.play().catch(()=>{});durum('Kartı sarı çerçeveye sığdır; kendiliğinden tanıyacak.');otoBasla();setTimeout(()=>{if(document.body.contains(video))taraMotor(()=>{},dil).catch(()=>{});},2500);})
       .catch(()=>{kutu.style.display='none';durum('Kamera açılamadı. "🖼️ Fotoğraf çek / seç" ile kartın fotoğrafını çekebilirsin.');});
   }else{kutu.style.display='none';durum('"🖼️ Fotoğraf çek / seç" ile kartın fotoğrafını çek.');}
 }

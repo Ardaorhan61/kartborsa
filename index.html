@@ -803,7 +803,7 @@ function listingRow(l,showCard){
       showCard?el('div',{style:'font-weight:700',text:l.card_name}):null,
       showCard?el('div',{class:'muted small',text:`${l.set_name||''}${c?' · #'+c[2]:''}`}):null,
       el('div',{},el('span',{class:'price',text:tl(l.price)}),' ',el('span',{class:'tag',text:l.cond}),' ',el('span',{class:'tag',text:l.lang}),' ',el('span',{class:'tag',text:l.qty+' adet'})),
-      el('div',{class:'muted small'},'Satıcı: ',el('a',{href:'#',onclick:e=>{e.preventDefault();openSeller(l.owner);}},l.seller_name),`${l.city?' · '+l.city:''} · ${ago(l.created_at)}`),
+      el('div',{class:'muted small'},'Satıcı: ',el('a',{href:'#',onclick:e=>{e.preventDefault();openSeller(l.owner);}},l.seller_name),typeof mgzRozet==='function'?mgzRozet(l.owner):null,`${l.city?' · '+l.city:''} · ${ago(l.created_at)}`),
       l.note?el('div',{class:'small',style:'margin-top:4px',text:l.note}):null,
       contactBtns(l,c)));}
 
@@ -924,7 +924,7 @@ function drawAl(){
   const g=el('div',{class:'cgrid'});
   a.forEach(l=>{const i=BYID[l.card_id],c=CAT.cards[i],im=cardImg(c,false,l.photo_url||null);im.append(el('span',{class:'badge',text:tl(l.price)}));
     g.append(el('div',{class:'ctile',onclick:()=>openListing(l)},im,el('div',{class:'cname',text:l.card_name}),
-      el('div',{class:'cset',text:`${l.set_name||''} · ${l.cond} · ${l.qty} adet`}),el('div',{class:'cset',text:`${l.seller_name}${l.city?' · '+l.city:''}`})));});
+      el('div',{class:'cset',text:`${l.set_name||''} · ${l.cond} · ${l.qty} adet`}),el('div',{class:'cset'},`${l.seller_name}${l.city?' · '+l.city:''}`,typeof mgzRozet==='function'?mgzRozet(l.owner):null)));});
   area.append(g);
 }
 $('#sq').addEventListener('input',drawAl);$('#sSort').addEventListener('change',drawAl);
@@ -2007,11 +2007,11 @@ async function drawProfil(){
       PROFILE?el('button',{class:'btn sec',onclick:()=>openSeller(USER.id)},'Herkese açık profilim'):null,
       el('button',{class:'btn sec',onclick:openSifre},'🔑 Şifremi değiştir'),
       el('button',{class:'btn sec',onclick:async()=>{await SB.auth.signOut();USER=null;ME=null;PROFILE=null;COLL=[];WATCH=new Set();updateNav();refreshAll();drawProfil();toast('Çıkış yapıldı');}},'Çıkış yap'))));
-  const tabs=[['ilanlar','İlanlarım'],['siparisler','Siparişlerim'],['koleksiyon','Koleksiyonum'],['takip','Takip Listem'],['arkadaslar','Arkadaşlarım'+(frGelen()?' 🔔'+frGelen():'')],['odeme','Ödeme Hesabım'],['ayarlar','Profil Ayarları']];
+  const tabs=[['ilanlar','İlanlarım'],['siparisler','Siparişlerim'],['koleksiyon','Koleksiyonum'],['takip','Takip Listem'],['arkadaslar','Arkadaşlarım'+(frGelen()?' 🔔'+frGelen():'')],['odeme','Ödeme Hesabım'],['magaza','🏪 Mağazam'],['ayarlar','Profil Ayarları']];
   area.append(el('div',{class:'subtabs',style:'margin:16px 0'},...tabs.map(([k,t])=>el('button',{class:profTab===k?'on':'',onclick:()=>{profTab=k;drawProfil();}},t))));
   const sub=el('div');area.append(sub);
   if(!PROFILE&&profTab!=='ayarlar'){profTab='ayarlar';}
-  if(profTab==='ilanlar')drawMine(sub);else if(profTab==='siparisler')drawSiparisler(sub);else if(profTab==='odeme')drawOdemeHesabi(sub);else if(profTab==='koleksiyon')drawColl(sub);else if(profTab==='takip')drawWatch(sub);else if(profTab==='arkadaslar')drawFriends(sub);else drawSettings(sub);
+  if(profTab==='ilanlar')drawMine(sub);else if(profTab==='siparisler')drawSiparisler(sub);else if(profTab==='odeme')drawOdemeHesabi(sub);else if(profTab==='koleksiyon')drawColl(sub);else if(profTab==='takip')drawWatch(sub);else if(profTab==='arkadaslar')drawFriends(sub);else if(profTab==='magaza')drawMagazam(sub);else drawSettings(sub);
 }
 const stat=(n,t)=>el('div',{class:'pstat'},el('b',{text:String(n)}),el('span',{text:t}));
 
@@ -3758,10 +3758,10 @@ async function ymIlanKaldir(l,sonra){
 async function drawYonetim(){
   const area=document.getElementById('ymArea');if(!area)return;area.innerHTML='';
   if(!(await yoneticiKontrol())){area.append(el('div',{class:'card muted',text:'Bu sayfa sadece yöneticiye açık.'}));return;}
-  const sekmeler=[['ozet','📊 Özet'],['kullanici','👥 Kullanıcılar'],['ilan','🃏 İlanlar'],['yorum','⭐ Yorumlar'],['takas','🔁 Takas / Aranan'],['rapor','📣 Haftalık rapor']];
+  const sekmeler=[['ozet','📊 Özet'],['kullanici','👥 Kullanıcılar'],['ilan','🃏 İlanlar'],['yorum','⭐ Yorumlar'],['takas','🔁 Takas / Aranan'],['magaza','🏪 Mağazalar'],['rapor','📣 Haftalık rapor']];
   const t=el('div',{class:'ymtab'});sekmeler.forEach(([k,a])=>t.append(el('button',{type:'button',class:k===_ymSekme?'on':'',onclick:()=>{_ymSekme=k;drawYonetim();},text:a})));
   const ic=el('div',{class:'card'},el('div',{class:'muted',text:'Yükleniyor…'}));area.append(t,ic);
-  try{await ({ozet:ymOzet,kullanici:ymKullanicilar,ilan:ymIlanlar,yorum:ymYorumlar,takas:ymTakas,rapor:async ic=>{ic.innerHTML='';HF=null;await haftalikCiz(null,ic);}}[_ymSekme])(ic);}
+  try{await ({ozet:ymOzet,kullanici:ymKullanicilar,ilan:ymIlanlar,yorum:ymYorumlar,takas:ymTakas,magaza:ymMagazalar,rapor:async ic=>{ic.innerHTML='';HF=null;await haftalikCiz(null,ic);}}[_ymSekme])(ic);}
   catch(e){ic.innerHTML='';ic.append(el('div',{class:'muted',text:'Yüklenemedi: '+((e&&e.message)||e)}));}
 }
 async function ymOzet(ic){
@@ -3831,6 +3831,226 @@ async function ymTakas(ic){
   const _un=window.updateNav;window.updateNav=function(){const r=_un.apply(this,arguments);yoneticiKontrol();return r;};
   const _goYm=window.go;window.go=function(v){const r=_goYm.apply(this,arguments);if(v==='yonetim')drawYonetim();return r;};
   if(typeof USER!=='undefined'&&USER)yoneticiKontrol();
+})();
+</script>
+<style>
+.mgz-paketler{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:10px 0}
+.mgz-paket{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel2);cursor:pointer}
+.mgz-paket.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(255,203,61,.35)}
+.mgz-paket.kapali{cursor:default;opacity:.85}
+.mgz-paket h3{margin:0 0 2px;font-size:18px}.mgz-paket .fiyat{font-size:24px;font-weight:800;color:var(--accent)}
+.mgz-paket ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
+.mgz-rozet{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle;background:#4fd1c5;color:#032;white-space:nowrap}
+.mgz-rozet.pro{background:linear-gradient(135deg,#ffcb3d,#4fd1c5);color:#1a1300}
+.mgz-serit{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;margin-bottom:8px}
+.mgz-kart{flex:0 0 220px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.mgz-kart.pro{border-color:rgba(255,203,61,.6)}
+.mgz-kart:hover{border-color:var(--accent)}
+.mgz-logo{width:48px;height:48px;border-radius:12px;object-fit:cover;background:var(--panel2);flex:0 0 48px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.mgz-bas{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.mgz-bas .mgz-logo{width:84px;height:84px;flex-basis:84px;font-size:38px}
+.mgz-durum{padding:12px 14px;border-radius:12px;margin-bottom:12px;border:1px solid var(--line);background:var(--panel2)}
+.mgz-secim{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.mgz-secim label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+.mgz-secim input{width:auto}
+</style>
+<script>
+/* ---------- Mağaza vitrinleri (2 Aralık 2026) ----------
+   Vitrin 499 TL/ay (yıllık 4.990 TL) · Vitrin Pro 999 TL/ay (yıllık 9.990 TL). Ücretsiz dönem yok.
+   Başvuru → havale/EFT → yönetici "aktif et" → mağaza yayında. Kurallar veritabanında (supabase-magaza.sql). */
+const MGZ_FIYAT={vitrin:{aylik:499,yillik:4990},pro:{aylik:999,yillik:9990}};
+const MGZ_KOMISYON={yok:8,vitrin:6,pro:5};
+const MGZ_PAKET={vitrin:{ad:'Vitrin',ozellik:['Kendi mağaza sayfan, logon ve paylaşılabilir bağlantın','İlanlarında ve profilinde "🏪 Mağaza" rozeti','"Kart Al"daki Mağazalar listesinde yer alma','Sınırsız ilan','Kartla ödeme açılınca %'+MGZ_KOMISYON.vitrin+' komisyon (normal satıcı %'+MGZ_KOMISYON.yok+')']},
+  pro:{ad:'Vitrin Pro',ozellik:['Vitrin\'deki her şey','Ana sayfada "Öne çıkan mağazalar"da yer alma','Kart sattığın set sayfalarında öne çıkma','"✔ Doğrulanmış mağaza" rozeti','Mağaza sayfanın ziyaret istatistiği','Kartla ödeme açılınca %'+MGZ_KOMISYON.pro+' komisyon']}};
+let MAGAZALAR=[],MAGAZAM=null;
+const mgzAktif=m=>!!(m&&m.durum==='aktif'&&m.bitis&&new Date(m.bitis)>new Date());
+const mgzSahip=id=>MAGAZALAR.find(m=>m.owner===id)||null;
+const mgzTutar=(p,d)=>(MGZ_FIYAT[p]||MGZ_FIYAT.vitrin)[d]||0;
+const mgzSlug=s=>String(s||'').toLowerCase().replace(/ç/g,'c').replace(/ğ/g,'g').replace(/\u0307/g,'').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u')
+  .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40).replace(/-+$/,'');
+async function mgzYukle(){
+  if(!SB)return;
+  try{const r=await SB.from('magazalar').select('id,owner,ad,slug,aciklama,logo_url,sehir,adres,instagram,whatsapp,web,paket,donem,durum,bitis,ziyaret,yonetici_notu,created_at');
+    if(!r.error){const l=r.data||[];MAGAZALAR=l.filter(mgzAktif);MAGAZAM=USER?(l.find(m=>m.owner===USER.id)||null):null;}}catch(e){}
+  try{mgzSeritCiz();}catch(e){}
+}
+function mgzRozet(x){const m=x&&typeof x==='object'?x:mgzSahip(x);if(!m||!mgzAktif(m))return null;
+  return el('span',{class:'mgz-rozet'+(m.paket==='pro'?' pro':''),title:m.paket==='pro'?'Doğrulanmış mağaza (Vitrin Pro)':'KartBorsa mağazası',text:m.paket==='pro'?'✔ Doğrulanmış mağaza':'🏪 Mağaza'});}
+function mgzLogo(m){return m.logo_url?el('img',{class:'mgz-logo',src:guvenliUrl(m.logo_url),alt:m.ad,loading:'lazy'}):el('div',{class:'mgz-logo',text:'🏪'});}
+const mgzIlanlar=m=>(LIST||[]).filter(l=>l.owner===m.owner&&l.status==='active'&&l.qty>0);
+const mgzSirala=l=>l.slice().sort((a,b)=>((b.paket==='pro')-(a.paket==='pro'))||(mgzIlanlar(b).length-mgzIlanlar(a).length)||(new Date(a.created_at)-new Date(b.created_at)));
+function mgzKart(m){const n=mgzIlanlar(m).length;
+  return el('div',{class:'mgz-kart'+(m.paket==='pro'?' pro':''),onclick:()=>mgzAc(m.slug)},mgzLogo(m),
+    el('div',{style:'min-width:0'},el('div',{style:'font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis',text:m.ad}),
+      el('div',{class:'muted small',text:[m.sehir,n+' ilan'].filter(Boolean).join(' · ')}),mgzRozet(m)));}
+function mgzSeritCiz(){
+  const al=document.getElementById('alArea');
+  if(al){let s=document.getElementById('mgzAlSerit');if(!s){s=el('div',{id:'mgzAlSerit'});al.parentNode.insertBefore(s,al);}
+    s.innerHTML='';if(MAGAZALAR.length)s.append(el('h3',{style:'font-size:17px;margin:4px 0 8px',text:'🏪 Mağazalar'}),el('div',{class:'mgz-serit'},...mgzSirala(MAGAZALAR).map(mgzKart)));}
+  mgzKatalogSerit();
+}
+function mgzKatalogSerit(){
+  const area=document.getElementById('catArea');const eski=document.getElementById('mgzKatSerit');if(eski)eski.remove();
+  if(!area||!CAT)return;let pro=MAGAZALAR.filter(m=>m.paket==='pro');if(!pro.length)return;
+  const filtre=catSet!==null||$('#cq').value.trim()||$('#cRar').value||$('#cSup').value||$('#cStock').checked;let baslik='⭐ Öne çıkan mağazalar';
+  if(filtre){if(catSet===null)return;
+    const satan=new Set((LIST||[]).filter(l=>l.status==='active'&&l.qty>0&&BYID[l.card_id]!=null&&CAT.cards[BYID[l.card_id]][1]===catSet).map(l=>l.owner));
+    pro=pro.filter(m=>satan.has(m.owner));if(!pro.length)return;baslik='⭐ Bu setten kart satan mağazalar';}
+  area.prepend(el('div',{id:'mgzKatSerit'},el('h3',{style:'font-size:17px;margin:4px 0 8px',text:baslik}),el('div',{class:'mgz-serit'},...mgzSirala(pro).map(mgzKart))));
+}
+async function mgzAc(slug){
+  slug=String(slug||'').toLowerCase();
+  let m=MAGAZALAR.find(x=>x.slug===slug)||(MAGAZAM&&MAGAZAM.slug===slug?MAGAZAM:null);
+  if(!m&&SB){try{const r=await SB.from('magazalar').select('*').eq('slug',slug).maybeSingle();m=r.data||null;}catch(e){}}
+  const b=$('#modalBody');b.innerHTML='';$('#modal').classList.add('on');
+  if(!m){b.append(el('div',{style:'display:flex;justify-content:space-between;gap:10px'},el('h2',{text:'Mağaza bulunamadı'}),el('button',{class:'btn sec',onclick:closeModal},'Kapat')),
+    el('p',{class:'muted',text:'Bu mağaza kapanmış ya da yayın süresi dolmuş olabilir.'}));return;}
+  if(mgzAktif(m)&&!(USER&&m.owner===USER.id)){try{SB.rpc('magaza_ziyaret',{s:m.slug}).then(()=>{},()=>{});}catch(e){}}
+  const act=mgzIlanlar(m),bag='https://www.kartborsa.com/?magaza='+encodeURIComponent(m.slug);
+  b.append(el('div',{style:'display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap'},
+      el('button',{class:'btn sec',onclick:async()=>{try{if(navigator.share)await navigator.share({title:m.ad+' – KartBorsa',url:bag});else{await navigator.clipboard.writeText(bag);toast('Mağaza bağlantısı kopyalandı');}}catch(e){}}},'🔗 Paylaş'),
+      el('button',{class:'btn sec',onclick:closeModal},'Kapat')),
+    !mgzAktif(m)?el('div',{class:'note',style:'margin:10px 0',text:'Bu mağaza henüz yayında değil; şu an sadece sen görüyorsun.'}):null,
+    el('div',{class:'mgz-bas',style:'margin-top:8px'},mgzLogo(m),
+      el('div',{style:'flex:1;min-width:200px'},el('h2',{style:'margin:0'},m.ad,mgzRozet(m)),
+        el('div',{class:'muted small',text:[m.sehir,m.adres].filter(Boolean).join(' · ')}),
+        m.aciklama?el('div',{class:'small',style:'margin-top:6px;white-space:pre-line',text:m.aciklama}):null,
+        el('div',{class:'pstats'},stat(act.length,'aktif ilan'),stat(act.reduce((s,l)=>s+l.qty,0),'satıştaki ürün')),
+        contactBtns({instagram:m.instagram,whatsapp:m.whatsapp,card_name:'',set_name:'',price:null},null),
+        el('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px'},
+          m.web?el('a',{class:'btn sec',href:guvenliUrl(m.web),target:'_blank',rel:'noopener nofollow'},'🌐 Web sitesi'):null,
+          el('button',{class:'btn sec',onclick:()=>openSeller(m.owner)},'👤 Satıcı profili ve yorumlar')))));
+  if(act.length){const g=el('div',{class:'cgrid',style:'margin-top:10px'});
+    act.forEach(l=>{const c=CAT&&CAT.cards[BYID[l.card_id]];if(!c)return;const im=cardImg(c,false,l.photo_url||null);im.append(el('span',{class:'badge',text:tl(l.price)}));
+      g.append(el('div',{class:'ctile',onclick:()=>openListing(l)},im,el('div',{class:'cname',text:l.card_name}),el('div',{class:'cset',text:`${l.set_name||''} · ${l.cond} · ${l.qty} adet`})));});
+    b.append(el('h3',{style:'font-size:17px;margin-top:18px',text:'Satıştaki ürünler'}),g);}
+  else b.append(el('p',{class:'muted',style:'margin-top:14px',text:'Bu mağazanın şu an satışta ürünü yok.'}));
+}
+
+/* --- profil → 🏪 Mağazam --- */
+async function drawMagazam(area){
+  area.innerHTML='';area.append(el('div',{class:'muted',text:'Yükleniyor…'}));
+  await mgzYukle();area.innerHTML='';const m=MAGAZAM,ak=mgzAktif(m),suresiDoldu=m&&m.durum==='aktif'&&!ak;
+  if(m){let renk='var(--line)',metin='';const not=m.yonetici_notu?' Not: '+m.yonetici_notu:'';
+    if(ak){const gun=Math.ceil((new Date(m.bitis)-Date.now())/864e5);renk='var(--ok)';
+      metin=`✅ Mağazan yayında · ${MGZ_PAKET[m.paket].ad} (${m.donem==='yillik'?'yıllık':'aylık'}) · bitiş: ${fmtDay(m.bitis)}`+(gun<=7?` · ${gun} gün kaldı. Süre bitmeden yenilemek için bilgi@kartborsa.com adresine yaz.`:'');}
+    else if(suresiDoldu){renk='#d29922';metin='⏰ Mağazanın süresi doldu, şu an herkese görünmüyor. Aşağıdan paketini seçip "Yenileme talebi gönder"e bas; ödeme bilgileri e-postana gelir.';}
+    else if(m.durum==='beklemede'){renk='#d29922';metin=`⏳ Başvurun alındı (${MGZ_PAKET[m.paket].ad}, ${m.donem==='yillik'?'yıllık '+tl(mgzTutar(m.paket,'yillik')):'aylık '+tl(mgzTutar(m.paket,'aylik'))}). Ödeme bilgileri (havale/EFT) e-posta adresine gönderilecek. Ödemen onaylanınca mağazan yayına girer.`;}
+    else if(m.durum==='askida'){renk='var(--danger)';metin='⛔ Mağazan askıya alındı.'+not+' Soruların için bilgi@kartborsa.com';}
+    else if(m.durum==='reddedildi'){renk='var(--danger)';metin='❌ Başvurun onaylanmadı.'+not+' Bilgileri düzeltip tekrar gönderebilirsin.';}
+    area.append(el('div',{class:'mgz-durum',style:'border-color:'+renk},el('div',{style:'font-weight:600',text:metin}),
+      el('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px'},
+        el('button',{class:'btn sec',onclick:()=>mgzAc(m.slug)},'🏪 Mağaza sayfamı gör'),
+        ak?el('button',{class:'btn sec',onclick:async()=>{try{await navigator.clipboard.writeText('https://www.kartborsa.com/?magaza='+m.slug);toast('Bağlantı kopyalandı');}catch(e){}}},'🔗 Bağlantıyı kopyala'):null),
+      ak?el('div',{class:'pstats',style:'margin-top:8px'},stat(mgzIlanlar(m).length,'aktif ilan'),m.paket==='pro'?stat(m.ziyaret||0,'mağaza ziyareti'):null):null,
+      ak&&m.paket!=='pro'?el('div',{class:'muted small',style:'margin-top:6px',text:'Ziyaret istatistiği ve ana sayfada öne çıkma Vitrin Pro\'da. Pakete geçmek için bilgi@kartborsa.com adresine yaz.'}):null));
+  }else area.append(el('div',{class:'card',style:'margin-bottom:12px'},el('h3',{style:'font-size:18px;margin:0 0 4px',text:'🏪 Dükkanın için KartBorsa mağazası aç'}),
+    el('div',{class:'muted small',text:'Kart dükkanları ve büyük satıcılar için: kendi mağaza sayfan, rozetin ve öne çıkma. Aylık ya da yıllık ödenir; yıllıkta 2 ay bedava.'})));
+  // paket ve dönem
+  let paket=m?m.paket:'vitrin',donem=m?m.donem:'aylik';const kilitli=ak;
+  const paketler=el('div',{class:'mgz-paketler'}),ozet=el('div',{class:'small',style:'margin:6px 0 2px;font-weight:600'});
+  const donemSec=el('div',{class:'mgz-secim'});
+  const ciz=()=>{paketler.innerHTML='';['vitrin','pro'].forEach(k=>{const P=MGZ_PAKET[k];
+      paketler.append(el('div',{class:'mgz-paket'+(paket===k?' on':'')+(kilitli?' kapali':''),onclick:()=>{if(kilitli)return;paket=k;ciz();}},
+        el('h3',{text:(k==='pro'?'⭐ ':'🏪 ')+P.ad}),el('div',{},el('span',{class:'fiyat',text:tl(MGZ_FIYAT[k].aylik)}),el('span',{class:'muted small',text:' / ay'})),
+        el('div',{class:'muted small',text:'ya da yıllık '+tl(MGZ_FIYAT[k].yillik)+' (2 ay bedava)'}),el('ul',{},...P.ozellik.map(o=>el('li',{text:o})))));});
+    donemSec.innerHTML='';[['aylik','Aylık öde'],['yillik','Yıllık öde (2 ay bedava)']].forEach(([k,a])=>{const r=el('input',{type:'radio',name:'mgzDonem',value:k});r.checked=donem===k;if(kilitli)r.disabled=true;
+      r.addEventListener('change',()=>{donem=k;ciz();});donemSec.append(el('label',{},r,a));});
+    ozet.textContent=(kilitli?'Paketin: ':'Ödenecek tutar: ')+MGZ_PAKET[paket].ad+' · '+(donem==='yillik'?tl(mgzTutar(paket,'yillik'))+' / yıl':tl(mgzTutar(paket,'aylik'))+' / ay')+(kilitli?' (paket değişikliği için bilgi@kartborsa.com)':'');};
+  ciz();
+  // form
+  const v=m||{},f={ad:el('input',{maxlength:'60',placeholder:'Örn. Kart Dünyası Kadıköy',value:v.ad||''}),slug:el('input',{maxlength:'40',placeholder:'kart-dunyasi-kadikoy',value:v.slug||''}),
+    aciklama:el('textarea',{maxlength:'600',rows:'3',placeholder:'Dükkanını anlat: hangi oyunlar, kapalı ürünler, kargo, çalışma saatleri…'}),
+    sehir:el('input',{maxlength:'40',value:v.sehir||(PROFILE&&PROFILE.city)||''}),adres:el('input',{maxlength:'200',placeholder:'Dükkanın adresi (isteğe bağlı)',value:v.adres||''}),
+    ig:el('input',{maxlength:'40',placeholder:'@ olmadan',value:v.instagram||(PROFILE&&PROFILE.instagram)||''}),wa:el('input',{maxlength:'20',inputmode:'tel',placeholder:'05xx xxx xx xx',value:v.whatsapp||(PROFILE&&PROFILE.whatsapp)||''}),
+    web:el('input',{maxlength:'200',placeholder:'https://… (isteğe bağlı)',value:v.web||''}),logo:el('input',{type:'file',accept:'image/*'}),onay:el('input',{type:'checkbox',style:'width:auto'})};
+  f.aciklama.value=v.aciklama||'';let slugElle=!!v.slug,logoBlob=null;const slugMsg=el('span',{class:'small muted'}),msg=el('span',{class:'small'});
+  const logoOn=el('div',{style:'margin-top:6px'},m?mgzLogo(m):el('div',{class:'mgz-logo',text:'🏪'}));
+  f.logo.addEventListener('change',async()=>{const x=f.logo.files[0];if(!x)return;try{logoBlob=await shrink(x,400,.85);logoOn.innerHTML='';logoOn.append(el('img',{class:'mgz-logo',src:URL.createObjectURL(logoBlob)}));}catch(e){toast(e.message);}});
+  let zz;const slugKontrol=()=>{clearTimeout(zz);const s=mgzSlug(f.slug.value);slugMsg.textContent=s?'kartborsa.com/?magaza='+s:'';slugMsg.style.color='';
+    if(s.length<3)return;zz=setTimeout(async()=>{try{const r=await SB.rpc('magaza_slug_bos',{s});if(r.data===false){slugMsg.textContent='Bu adres alınmış, başka bir tane yaz.';slugMsg.style.color='var(--danger)';}}catch(e){}},400);};
+  f.ad.addEventListener('input',()=>{if(!slugElle){f.slug.value=mgzSlug(f.ad.value);slugKontrol();}});
+  f.slug.addEventListener('input',()=>{slugElle=true;slugKontrol();});slugKontrol();
+  const yeni=!m||m.durum==='reddedildi'||suresiDoldu;
+  const lbl=(t,x,y)=>el('label',{class:'small',style:'display:block;margin-top:10px'},t,y?el('span',{class:'muted',text:' '+y}):null,x);
+  const btn=el('button',{class:'btn',type:'submit'},!m?'Başvuruyu gönder':(suresiDoldu?'Yenileme talebi gönder':(m.durum==='reddedildi'?'Tekrar başvur':'Bilgileri kaydet')));
+  const form=el('form',{onsubmit:async e=>{e.preventDefault();msg.style.color='var(--danger)';
+      const slug=mgzSlug(f.slug.value),ig=f.ig.value.replace(/^@/,'').trim(),wa=f.wa.value.trim(),web=f.web.value.trim();
+      if(f.ad.value.trim().length<2){msg.textContent='Mağaza adını yaz.';return;}
+      if(slug.length<3){msg.textContent='Mağaza adresi en az 3 harf olmalı.';return;}
+      if(!ig&&!wa){msg.textContent='Instagram ya da WhatsApp\'tan en az birini yaz.';return;}
+      if(web&&!/^https:\/\/[^\s"'<>\\]+$/i.test(web)){msg.textContent='Web sitesi https:// ile başlamalı.';return;}
+      if(yeni&&!f.onay.checked){msg.textContent='Devam etmek için mağaza ve abonelik koşullarını kabul etmelisin.';return;}
+      btn.disabled=true;msg.style.color='';msg.textContent='Kaydediliyor…';
+      try{let logo_url=m?m.logo_url:null;
+        if(logoBlob){const path=`${USER.id}/magaza-${Date.now().toString(36)}.jpg`;const up=await SB.storage.from('photos').upload(path,logoBlob,{contentType:'image/jpeg'});if(up.error)throw up.error;logo_url=SB.storage.from('photos').getPublicUrl(path).data.publicUrl;}
+        const veri={ad:f.ad.value.trim(),slug,aciklama:f.aciklama.value.trim()||null,logo_url,sehir:f.sehir.value.trim()||null,adres:f.adres.value.trim()||null,instagram:ig||null,whatsapp:wa||null,web:web||null};
+        if(!kilitli){veri.paket=paket;veri.donem=donem;}
+        const r=m?await SB.from('magazalar').update(veri).eq('id',m.id).select().single():await SB.from('magazalar').insert(veri).select().single();
+        if(r.error)throw r.error;MAGAZAM=r.data;
+        toast(!m?'Başvurun alındı ✓':(yeni?'Talebin alındı ✓':'Kaydedildi ✓'));await mgzYukle();drawMagazam(area);
+      }catch(err){btn.disabled=false;msg.style.color='var(--danger)';const t=String(err&&err.message||err);
+        msg.textContent=/magazalar_slug_key|duplicate key.*slug/i.test(t)?'Bu mağaza adresi alınmış, başka bir tane yaz.':/magazalar_owner_key/i.test(t)?'Zaten bir mağazan var; sayfayı yenile.':/magaza_iletisim/.test(t)?'Instagram ya da WhatsApp\'tan en az birini yaz.':'Kaydedilemedi: '+t;}
+    }},
+    el('h3',{style:'font-size:17px;margin:0',text:m?'Mağaza bilgilerin':'Mağaza başvurusu'}),
+    el('div',{class:'small muted',style:'margin-top:6px',text:'1. Paketini seç'}),paketler,
+    el('div',{class:'small muted',text:'2. Ödeme dönemi'}),donemSec,ozet,
+    el('div',{class:'small muted',style:'margin-top:12px',text:'3. Mağaza bilgileri (herkese açık görünür)'}),
+    lbl('Mağaza adı *',f.ad),lbl('Mağaza adresi *',f.slug,'(bağlantıda görünür; sadece harf, rakam ve tire)'),slugMsg,
+    lbl('Logo',f.logo,'(kare bir resim önerilir)'),logoOn,lbl('Açıklama',f.aciklama),
+    el('div',{class:'cols',style:'gap:10px'},el('div',{},lbl('Şehir',f.sehir)),el('div',{},lbl('Adres',f.adres))),
+    el('div',{class:'cols',style:'gap:10px'},el('div',{},lbl('Instagram',f.ig)),el('div',{},lbl('WhatsApp',f.wa))),
+    lbl('Web sitesi',f.web),
+    yeni?el('label',{class:'small',style:'display:flex;gap:8px;align-items:flex-start;margin-top:12px'},f.onay,
+      el('span',{},el('a',{href:'kosullar.html#magaza',target:'_blank',rel:'noopener'},'Mağaza ve abonelik koşullarını'),' okudum, kabul ediyorum. Ödeme havale/EFT ile alınır; mağazam ödeme onaylanınca yayına girer.')):null,
+    el('div',{style:'display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px'},btn,msg));
+  area.append(el('div',{class:'card'},form));
+  if(m&&!ak)area.append(el('div',{style:'margin-top:12px'},el('button',{class:'btn sec',onclick:async()=>{
+    if(!confirm('Mağaza başvurun silinsin mi?'))return;const r=await SB.from('magazalar').delete().eq('id',m.id);if(r.error){toast('Silinemedi: '+r.error.message);return;}
+    MAGAZAM=null;toast('Başvuru silindi');await mgzYukle();drawMagazam(area);}},'Başvurumu geri çek')));
+}
+
+/* --- yönetim → 🏪 Mağazalar --- */
+async function ymMagazalar(ic){
+  const[r,o]=await Promise.all([SB.rpc('kb_y_magazalar'),SB.rpc('kb_y_magaza_ozet')]);if(r.error)throw r.error;ic.innerHTML='';const oz=o.data||{};
+  const k=(n,a)=>el('div',{},el('b',{text:n}),el('span',{class:'muted small',text:a}));
+  ic.append(el('div',{class:'ymstat'},k(String(oz.aktif??0),'yayındaki mağaza'),k(String(oz.pro??0),'Vitrin Pro'),k(String(oz.bekleyen??0),'bekleyen başvuru'),k(tl(oz.aylik_gelir||0),'aylık abonelik geliri')));
+  let bilgi='';try{bilgi=localStorage.getItem('kb_odeme_bilgi')||'';}catch(e){}
+  const ta=el('textarea',{rows:'3',placeholder:'Örn. Alıcı: Mustafa Arda Orhan · IBAN: TR.. · Banka: ..'});ta.value=bilgi;
+  ta.addEventListener('change',()=>{try{localStorage.setItem('kb_odeme_bilgi',ta.value);}catch(e){}toast('Kaydedildi (sadece bu cihazda)');});
+  ic.append(el('details',{style:'margin:12px 0'},el('summary',{class:'small',text:'💳 Ödeme bilgilerin (e-postaya eklenir; sadece bu cihazda saklanır)'}),ta));
+  if(!r.data.length){ic.append(el('div',{class:'muted',text:'Henüz mağaza başvurusu yok.'}));return;}
+  const tb=el('tbody');ic.append(el('table',{class:'ymtbl'},el('thead',{},el('tr',{},el('th',{text:'Mağaza'}),el('th',{class:'gizle',text:'Sahip'}),el('th',{text:'Paket'}),el('th',{text:'Durum'}),el('th',{text:''}))),tb));
+  const yen=()=>ymMagazalar(ic).then(()=>mgzYukle());
+  r.data.forEach(m=>{const ak=mgzAktif(m),tutar=mgzTutar(m.paket,m.donem),ay=m.donem==='yillik'?12:1;
+    const konu=`KartBorsa mağaza ödemesi – ${m.ad}`;
+    const govde=`Merhaba ${m.kullanici_adi||''},\n\nKartBorsa mağaza başvurun için teşekkürler.\n\nPaket: ${MGZ_PAKET[m.paket].ad} (${m.donem==='yillik'?'yıllık':'aylık'})\nTutar: ${tl(tutar)}\nAçıklama: KartBorsa ${m.slug}\n\n${(localStorage.getItem('kb_odeme_bilgi')||'[ödeme bilgilerini buraya yaz]')}\n\nÖdemen ulaşınca mağazan yayına girecek ve sana haber vereceğiz.\n\nKartBorsa\nbilgi@kartborsa.com`;
+    const dur={beklemede:['⏳ Bekliyor','#d29922'],aktif:ak?['✅ Yayında','var(--ok)']:['⏰ Süresi doldu','#d29922'],askida:['⛔ Askıda','var(--danger)'],reddedildi:['❌ Reddedildi','var(--danger)']}[m.durum];
+    tb.append(el('tr',{},
+      el('td',{},el('a',{href:'#',onclick:e=>{e.preventDefault();mgzAc(m.slug);},text:m.ad}),el('div',{class:'muted small',text:m.slug+(m.sehir?' · '+m.sehir:'')})),
+      el('td',{class:'gizle small'},el('a',{href:'#',onclick:e=>{e.preventDefault();openSeller(m.owner);},text:m.kullanici_adi||'Kullanıcı'}),el('div',{class:'muted',text:m.eposta||''})),
+      el('td',{class:'small'},el('div',{text:MGZ_PAKET[m.paket].ad}),el('div',{class:'muted',text:(m.donem==='yillik'?'yıllık ':'aylık ')+tl(tutar)})),
+      el('td',{class:'small'},el('div',{style:'color:'+dur[1],text:dur[0]}),m.bitis?el('div',{class:'muted',text:'bitiş '+ymTarih(m.bitis)}):null,m.paket==='pro'?el('div',{class:'muted',text:(m.ziyaret||0)+' ziyaret'}):null,m.yonetici_notu?el('div',{class:'muted',text:'Not: '+m.yonetici_notu}):null),
+      el('td',{},
+        m.eposta&&!ak?el('a',{class:'btn sec',href:'mailto:'+encodeURIComponent(m.eposta)+'?subject='+encodeURIComponent(konu)+'&body='+encodeURIComponent(govde)},'📧 Ödeme bilgisi gönder'):null,
+        !ak?el('button',{class:'btn',onclick:async()=>{if(!confirm(`${m.ad}: ${tl(tutar)} ödemesi alındı mı? Mağaza ${ay} ay yayında olacak.`))return;const x=await ymIslem(()=>SB.rpc('kb_y_magaza_onayla',{m:m.id,ay}),'Mağaza yayında ✓');if(x)yen();}},'✅ Ödeme alındı · aktif et'):null,
+        ak?el('button',{class:'btn sec',onclick:async()=>{if(!confirm(`${m.ad}: süre 1 ay uzatılsın mı? (ödeme alındıysa)`))return;const x=await ymIslem(()=>SB.rpc('kb_y_magaza_onayla',{m:m.id,ay:1}),'1 ay uzatıldı');if(x)yen();}},'+1 ay'):null,
+        ak?el('button',{class:'btn sec',onclick:async()=>{if(!confirm(`${m.ad}: süre 12 ay uzatılsın mı? (ödeme alındıysa)`))return;const x=await ymIslem(()=>SB.rpc('kb_y_magaza_onayla',{m:m.id,ay:12}),'12 ay uzatıldı');if(x)yen();}},'+12 ay'):null,
+        ak?el('button',{class:'btn sec',onclick:async()=>{const n=prompt(m.ad+' askıya alınsın mı? Mağaza hemen gizlenir.\n\nSebep (mağaza sahibi görür):','');if(n===null)return;const x=await ymIslem(()=>SB.rpc('kb_y_magaza_durum',{m:m.id,yeni_durum:'askida',notu:n||null}),'Askıya alındı');if(x)yen();}},'Askıya al'):null,
+        m.durum==='beklemede'?el('button',{class:'btn',style:'background:#ff5c5c;color:#200',onclick:async()=>{const n=prompt(m.ad+' başvurusu reddedilsin mi?\n\nSebep (başvuran görür):','');if(n===null)return;const x=await ymIslem(()=>SB.rpc('kb_y_magaza_durum',{m:m.id,yeni_durum:'reddedildi',notu:n||null}),'Reddedildi');if(x)yen();}},'Reddet'):null,
+        m.durum==='askida'?el('button',{class:'btn sec',onclick:async()=>{const x=await ymIslem(()=>SB.rpc('kb_y_magaza_durum',{m:m.id,yeni_durum:'beklemede',notu:null}),'Beklemeye alındı');if(x)yen();}},'Askıdan çıkar'):null)));});
+}
+
+/* --- mevcut ekranlara bağlama --- */
+(function(){
+  const _dc=window.drawCat;window.drawCat=function(){const r=_dc.apply(this,arguments);try{mgzKatalogSerit();}catch(e){}return r;};
+  const _os=window.openSeller;window.openSeller=async function(id){const r=await _os.apply(this,arguments);
+    try{const m=mgzSahip(id);const b=document.getElementById('modalBody');const h=b&&b.querySelector('h2');
+      if(m&&h&&!h.querySelector('.mgz-rozet')){h.append(mgzRozet(m));h.parentNode.insertBefore(el('button',{class:'btn sec',style:'margin:6px 0',onclick:()=>mgzAc(m.slug)},'🏪 '+m.ad+' mağaza sayfası'),h.nextSibling);}}catch(e){}
+    return r;};
+  let _kim;const _un=window.updateNav;window.updateNav=function(){const r=_un.apply(this,arguments);const k=USER?USER.id:null;if(k!==_kim){_kim=k;mgzYukle();}return r;};
+  (window.__ilan||Promise.resolve()).then(async()=>{await mgzYukle();
+    const q=location.search.match(/[?&]magaza=([A-Za-z0-9-]{3,40})/);if(q){await (window.__katalog||Promise.resolve());mgzAc(q[1]);}});
 })();
 </script>
 </body>

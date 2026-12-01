@@ -407,3 +407,27 @@ Hâlâ açık: Resend anahtarı Vault'ta, PayTR başvurusu, iki hesapla test öd
 - Koşullar: `kosullar.html` yeni **madde 12 (#magaza)** abonelik/ödeme/yenileme (otomatik yenileme yok)/iade (yayına girmeden geri çekerse tam iade)/rozet/askıya alma/komisyon; sonraki maddeler 13–18 oldu. `kvkk.html`'e mağaza verileri eklendi.
 - Güvenlik: 2 Aralık 00:30 TR'de kb_guvenlik_olay'a 4 kayıt (RLS, yeni tablo, fonksiyon, tablo yetkisi) = mağaza kurulumu, **bilinen**.
 - Fiyatlar: 1 Aralık gece elle başlatılan #305 yanlışlıkla iptal edildi (API önbelleği "queued" gösteriyordu; aslında çalışıyordu). Günlüğü: 181 setin hepsi alındı, 137 sette **15.096 kart TCGdex güncel fiyatına geçti**; adı tutmayan 6 set (base1, hgss2–4, fut20, sve) için `tcgdex_set_id` artık aynı kimlikli TCGdex setini, fut20 için `fut2020`'yi kullanıyor (commit d434ce5). #308 elle başlatıldı (2 Aralık ~00:45 TR).
+
+## ⏸ 2 Aralık 2026 (~01:00) – DEVAM NOKTASI
+Arda "devam" yazınca ÖNCE ona aşağıdaki özetin tamamını tekrar göster (kendisi istedi, hepsini okuyacak), sonra ne yapmak istediğini sor.
+
+**1) Detaylı site kontrolü (1 Aralık gece)**
+- 4 oyun ve İngilizce/Japonca'da bütün sekmeler ve kart detayları hatasız; 404 veren dosya yok; Google sayfa listesi (44.578 adres) çalışıyor; dört katalogda adı, seti ya da resmi eksik kart yok; her oyundan rastgele denenen 60 kart resmi açılıyor.
+- **Büyük hata bulundu ve düzeltildi:** İngilizce fiyatların ana kaynağı (Pokémon TCG API) donmuş (TCGplayer 15 Ekim, Cardmarket 1 Temmuz'dan beri). Fiyatlar bir gün eski bir gün yeni gidip geliyordu (ör. Lucario 280 $ ↔ 2.998 $); 13.742 İngilizce kart eski fiyat gösteriyordu. Artık her kartta güncel kaynak (TCGdex) kullanılıyor; deneme çalıştırmasında 15.096 kart güncel fiyata geçti. Adı tutmayan Base Set / HGSS / Futsal setleri de düzeltildi.
+- Küçükler: 36 Japonca kartın resmi artık doğrudan açılıyor; site açıklamalarına Magic eklendi; Unown !/? kartları set sayfasında.
+- Fiyatsız kart: EN 6, JA 1.152, Cyberpunk 26, Magic 1.509 (ücretsiz hiçbir kaynakta fiyatları yok).
+- Not: 1 Aralık gece fiyat işi (#305) yanlışlıkla iptal edildi (GitHub eski bilgi gösterdi); #308 yeniden başlatıldı. Sabah 06:41 güncellemesi de yeni kodla çalışır.
+
+**2) Mağaza vitrinleri (ücretli, ücretsiz dönem yok)**
+- Paketler: Vitrin 499 TL/ay (yıllık 4.990), Vitrin Pro 999 TL/ay (yıllık 9.990). Komisyon (kartla ödeme açılınca): %8 normal, %6 Vitrin, %5 Pro.
+- Profil → 🏪 Mağazam (başvuru), mağaza sayfası kartborsa.com/?magaza=..., Kart Al'da Mağazalar listesi, Pro'lar ana sayfada ve set sayfalarında öne çıkıyor, ilanlarda 🏪 / ✔ Doğrulanmış mağaza rozeti.
+- Yönetim → 🏪 Mağazalar: bekleyenler, aylık gelir, "📧 Ödeme bilgisi gönder", "✅ Ödeme alındı · aktif et", süre uzat, askıya al, reddet. Kimse kendi mağazasını aktif edemez (veritabanı kuralı).
+- Kullanım Koşulları'na madde 12 (abonelik, iade, komisyon), KVKK'ya mağaza bilgileri eklendi.
+- Gerçek hesapla başvuru → onay henüz denenmedi (Arda iPad'den deneyebilir).
+
+**3) Arda'nın yapacakları**
+1. Yönetim → Mağazalar → "💳 Ödeme bilgilerin" kutusuna IBAN ve alıcı adını bir kez yaz.
+2. Pro'yu aktif etmeden önce mağazanın Instagram/WhatsApp'ının gerçekten o dükkanın olduğunu kontrol et.
+3. Para almaya başlamadan önce vergi kaydını bir muhasebeciye sor.
+4. 2 Aralık gecesi gelebilecek güvenlik uyarısı e-postası mağaza tablosunun kurulumundan (bilinen).
+- Hâlâ açık: büyüme işleri (kendi ilanların, arkadaş testi, Instagram'da haftalık Borsi görselleri, "Şikayet et" butonu, toplu koleksiyon ekleme, rehber yazılar), Resend anahtarı Vault'ta, PayTR başvurusu, iki hesapla test ödemesi.

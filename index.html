@@ -506,7 +506,7 @@ body.oyun-cp .logo .dot{background:#fcee0a;color:#000}
   </section>
 </main>
 
-<footer><div class="kbfoot">⚡ KartBorsa · koleksiyoncular için kart pazarı</div>Kart bilgileri ve görselleri Pokémon TCG API (pokemontcg.io), TCGdex, Scrydex, Pokellector ve Bulbapedia'dan; piyasa fiyatları TCGplayer ve Cardmarket'ten gelir. Pokémon ve kart görselleri The Pokémon Company, Nintendo, Creatures ve GAME FREAK'e aittir. Cyberpunk TCG kart bilgileri, görselleri ve fiyatları TCGplayer'dan (tcgcsv.com) gelir; Cyberpunk ve kart görselleri CD PROJEKT RED ve WeirdCo'ya aittir. Bu site resmi değildir. İlanlar kullanıcılar tarafından açılır; alışverişte ödeme ve kargo alıcı ile satıcı arasındadır. · <a href="gizlilik.html">Gizlilik</a></footer>
+<footer><div class="kbfoot">⚡ KartBorsa · koleksiyoncular için kart pazarı</div>Kart bilgileri ve görselleri Pokémon TCG API (pokemontcg.io), TCGdex, Scrydex, Pokellector ve Bulbapedia'dan; piyasa fiyatları TCGplayer ve Cardmarket'ten gelir. Pokémon ve kart görselleri The Pokémon Company, Nintendo, Creatures ve GAME FREAK'e aittir. Cyberpunk TCG kart bilgileri, görselleri ve fiyatları TCGplayer'dan (tcgcsv.com) gelir; Cyberpunk ve kart görselleri CD PROJEKT RED ve WeirdCo'ya aittir. Bu site resmi değildir. İlanlar kullanıcılar tarafından açılır; alışverişte ödeme ve kargo alıcı ile satıcı arasındadır. · <a href="gizlilik.html">Gizlilik</a> · <a href="kosullar.html">Kullanım Koşulları</a> · <a href="kvkk.html">KVKK</a></footer>
 
 <div class="modal" id="modal"><div class="card" id="modalBody"></div></div>
 <div class="toast" id="toast"></div>
@@ -1939,7 +1939,7 @@ function authForm(area){
         }catch(err){msg.style.color='var(--danger)';const m=err.message||String(err);
           if(/Invalid login/i.test(m)){fails++;fbox.style.display='block';}
           msg.textContent=/Invalid login/i.test(m)?'E-posta ya da şifre hatalı.':/not confirmed/i.test(m)?'E-postanı henüz onaylamadın. Gelen kutundaki onay bağlantısına tıkla.':m;}};
-      card.append(el('h2',{style:'margin-bottom:4px',text:'Hesabına giriş yap'}),el('p',{class:'muted small',style:'margin-top:0',text:'Kayıtlı e-postan ve şifrenle ya da Google hesabınla giriş yap.'}),gbox,
+      card.append(el('h2',{style:'margin-bottom:4px',text:'Hesabına giriş yap'}),el('p',{class:'muted small',style:'margin-top:0',text:'Kayıtlı e-postan ve şifrenle ya da Google hesabınla giriş yap.'}),gbox,el('div',{class:'muted small',style:'text-align:center;margin:8px 0 0'},'Google ile devam edersen ',el('a',{href:'kosullar.html',target:'_blank'},'Kullanım Koşulları'),'’nı kabul etmiş olursun. ',el('a',{href:'kvkk.html',target:'_blank'},'KVKK Aydınlatma Metni')),
         el('div',{class:'muted small',style:'text-align:center;margin:10px 0 0',text:'— veya e-postayla —'}),
         el('form',{onsubmit:submit},el('label',{},'E-posta'),email,el('label',{},'Şifre'),pw,goster,
           el('button',{class:'btn',type:'submit',style:'width:100%;margin-top:14px'},'Giriş yap'),msg),fbox,
@@ -1960,7 +1960,7 @@ function authForm(area){
       if(K.length<3)return msg.textContent='Kullanıcı adı en az 3 karakter olmalı.';if(!/^[\p{L}\p{N}_. -]+$/u.test(K))return msg.textContent='Kullanıcı adında sadece harf, rakam, boşluk, nokta, - ve _ olabilir.';
       if(!E.includes('@'))return msg.textContent='Geçerli bir e-posta yaz.';
       if(zayifSifre(pw.value))return msg.textContent=zayifSifre(pw.value);if(pw.value!==pw2.value)return msg.textContent='Şifreler aynı değil.';
-      if(!onay.checked)return msg.textContent='Devam etmek için gizlilik politikasını kabul etmelisin.';
+      if(!onay.checked)return msg.textContent='Devam etmek için Kullanım Koşulları’nı kabul etmelisin.';
       msg.style.color='';msg.textContent='Hesap oluşturuluyor…';
       try{const v=await SB.from('profiles').select('id').ilike('display_name',K.replace(/[%_\\]/g,m=>'\\'+m)).limit(1);if(v.data&&v.data.length)throw new Error('Bu kullanıcı adı alınmış, başka bir tane seç.');
         await temizle();
@@ -1971,7 +1971,7 @@ function authForm(area){
         USER=r.data.session.user;ME=USER.id;await profilTamamla();await loadMine();updateNav();refreshAll();toast('Hoş geldin '+A+'! 🎉');profTab='ayarlar';drawProfil();
       }catch(err){msg.style.color='var(--danger)';const m=err.message||String(err);msg.textContent=/already registered|already exists/i.test(m)?'Bu e-postayla zaten bir hesap var. "Giriş Yap"ı seç.':m;}};
     card.append(el('h2',{style:'margin-bottom:4px',text:'Yeni hesap oluştur'}),el('p',{class:'muted small',style:'margin-top:0',text:'Hesabınla ilan verebilir, koleksiyonunu ve takip listeni her cihazdan görebilir, arkadaş ekleyebilirsin.'}),
-      gbox,el('div',{class:'muted small',style:'text-align:center;margin:10px 0 0',text:'— veya bilgilerinle kayıt ol —'}),
+      gbox,el('div',{class:'muted small',style:'text-align:center;margin:8px 0 0'},'Google ile devam edersen ',el('a',{href:'kosullar.html',target:'_blank'},'Kullanım Koşulları'),'’nı kabul etmiş olursun. ',el('a',{href:'kvkk.html',target:'_blank'},'KVKK Aydınlatma Metni')),el('div',{class:'muted small',style:'text-align:center;margin:10px 0 0',text:'— veya bilgilerinle kayıt ol —'}),
       el('form',{onsubmit:submit},
         el('div',{class:'row'},el('div',{},el('label',{},'Ad *'),ad),el('div',{},el('label',{},'Soyad *'),soyad)),
         el('div',{class:'muted small',style:'margin-top:4px',text:'🔒 Adın ve soyadın kimseye gösterilmez.'}),
@@ -1979,7 +1979,7 @@ function authForm(area){
         el('label',{},'Şehir'),sehir,
         el('label',{},'E-posta *'),email,el('div',{class:'muted small',style:'margin-top:4px',text:'🔒 E-postan kimseye gösterilmez.'}),
         el('div',{class:'row'},el('div',{},el('label',{},'Şifre *'),pw),el('div',{},el('label',{},'Şifre tekrar *'),pw2)),goster,
-        el('label',{style:'display:flex;gap:8px;align-items:flex-start;margin-top:12px;color:var(--text);cursor:pointer'},onay,el('span',{class:'small'},el('a',{href:'gizlilik.html',target:'_blank'},'Gizlilik politikasını'),' okudum ve kabul ediyorum. *')),
+        el('label',{style:'display:flex;gap:8px;align-items:flex-start;margin-top:12px;color:var(--text);cursor:pointer'},onay,el('span',{class:'small'},el('a',{href:'kosullar.html',target:'_blank'},'Kullanım Koşulları'),'’nı okudum ve kabul ediyorum; ',el('a',{href:'kvkk.html',target:'_blank'},'KVKK Aydınlatma Metni'),'’ni okudum. *')),
         el('button',{class:'btn',type:'submit',style:'width:100%;margin-top:14px'},'✨ Kayıt ol'),msg),
       el('p',{class:'muted small',style:'text-align:center;margin-bottom:0'},'Zaten hesabın var mı? ',el('a',{href:'#',onclick:e=>{e.preventDefault();mode='giris';draw();}},'Giriş yap →')));
   };
@@ -3617,7 +3617,7 @@ function basla(){temaUygula();dugmeler();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',basla);else basla();
 })();
 </script>
-<footer style="max-width:980px;margin:30px auto 20px;padding:0 18px;color:#9aa1c3;font-size:13px;text-align:center"><a href="/setler/" style="color:#9aa1c3">Tüm setler ve kart fiyatları</a> · <a href="/gizlilik.html" style="color:#9aa1c3">Gizlilik</a></footer>
+<footer style="max-width:980px;margin:30px auto 20px;padding:0 18px;color:#9aa1c3;font-size:13px;text-align:center"><a href="/setler/" style="color:#9aa1c3">Tüm setler ve kart fiyatları</a> · <a href="/gizlilik.html" style="color:#9aa1c3">Gizlilik</a> · <a href="/kosullar.html" style="color:#9aa1c3">Kullanım Koşulları</a> · <a href="/kvkk.html" style="color:#9aa1c3">KVKK</a></footer>
 <script src="/magic-deste.js?v=1" defer></script>
 
 <style>

@@ -112,7 +112,7 @@ def sayfa(baslik, aciklama, yol, govde, gorsel=None, ld=None):
 <link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/s.css">
 {('<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + '</script>') if ld else ''}
 </head><body><header><a href="/"><img class="ejlogo" src="/img/logo-128.png" width="36" height="36" alt="">KartBorsa</a></header><main>{govde}</main>
-<footer>KartBorsa — Pokémon ve Cyberpunk TCG kart fiyatları, ilanlar ve koleksiyon takibi. <a href="/setler/">Tüm setler</a> · <a href="/gizlilik.html">Gizlilik</a> · <a href="/kosullar.html">Kullanım Koşulları</a> · <a href="/kvkk.html">KVKK</a><br>
+<footer>KartBorsa — Pokémon, Cyberpunk TCG ve Magic: The Gathering kart fiyatları, ilanlar ve koleksiyon takibi. <a href="/setler/">Tüm setler</a> · <a href="/gizlilik.html">Gizlilik</a> · <a href="/kosullar.html">Kullanım Koşulları</a> · <a href="/kvkk.html">KVKK</a><br>
 Fiyatlar TCGplayer ve Cardmarket piyasa verilerinden günlük kurla TL'ye çevrilir; bilgi amaçlıdır.<br>
 Pokémon ve kart görselleri The Pokémon Company, Nintendo, Creatures ve GAME FREAK'e; Cyberpunk ve kart görselleri CD PROJEKT RED ve WeirdCo'ya aittir. Bu site resmi değildir.</footer></body></html>"""
 
@@ -154,6 +154,12 @@ url_listesi = {"set": [], "en": [], "ja": [], "cp": [], "mg": []}
 setler_ozet = []
 toplam = 0
 
+
+def kyol(c):
+    cid = str(c[14])
+    return f"/kart/{cid}/" if GUVENLI_ID.match(cid) else f"/?kart={urllib.parse.quote(cid)}"
+
+
 for dosya, dil in (("cards.json", "en"), ("cards_ja.json", "ja"), ("cards_cp.json", "cp"), ("cards_mg.json", "mg")):
     kat = oku(dosya)
     if not kat:
@@ -165,8 +171,6 @@ for dosya, dil in (("cards.json", "en"), ("cards_ja.json", "ja"), ("cards_cp.jso
         if dil != "cp" and len(c) > 4 and c[4] == "Energy":
             continue
         cid = str(c[14])
-        if not GUVENLI_ID.match(cid):
-            continue
         kartlar_set.setdefault(c[1], []).append(c)
     oyun, lisan = OYUN[dil]
     for si, kartlar in kartlar_set.items():
@@ -183,7 +187,8 @@ for dosya, dil in (("cards.json", "en"), ("cards_ja.json", "ja"), ("cards_cp.jso
         for i, c in enumerate(kartlar):
             cid = str(c[14])
             ad = c[0]
-            k_yol = f"/kart/{cid}/" if dil != "mg" else f"/?kart={urllib.parse.quote(cid)}"
+            sayfali = dil != "mg" and bool(GUVENLI_ID.match(cid))   # "!" "?" gibi karakterli kimlikler (ör. Unown ex10-!) sayfa yerine siteye bağlanır
+            k_yol = f"/kart/{cid}/" if sayfali else f"/?kart={urllib.parse.quote(cid)}"
             v, kaynak = fiyat(cid)
             if v:
                 deger += v
@@ -191,7 +196,7 @@ for dosya, dil in (("cards.json", "en"), ("cards_ja.json", "ja"), ("cards_cp.jso
             kucuk = wsrv(resim(c, sid, pfx, False), 220)
             lis.append(f'<li><a href="{k_yol}">{f"<img src={chr(34)}{e(kucuk)}{chr(34)} alt={chr(34)}{e(ad)}{chr(34)} loading=lazy>" if kucuk else ""}'
                        f'<div>{e(ad)}</div><div class="k">#{e(c[2])}{" · " + e(tl(v)) if v else ""}</div></a></li>')
-            if dil == "mg":
+            if not sayfali:
                 continue   # Magic: kart başına sayfa üretilmez (111 bin sayfa Pages boyut sınırını zorlar); set sayfası kartları siteye bağlar
             onceki = kartlar[i - 1] if i > 0 else None
             sonraki = kartlar[i + 1] if i + 1 < len(kartlar) else None
@@ -205,8 +210,8 @@ for dosya, dil in (("cards.json", "en"), ("cards_ja.json", "ja"), ("cards_cp.jso
                         ("Çizer", e(c[8] if len(c) > 8 and isinstance(c[8], str) else "")), ("Çıkış", e(tarih))]
             tablo = "".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in satirlar if b)
             gezinme = " ".join(x for x in [
-                f'<a href="/kart/{onceki[14]}/">‹ {e(onceki[0])}</a>' if onceki else "",
-                f'<a href="/kart/{sonraki[14]}/">{e(sonraki[0])} ›</a>' if sonraki else ""] if x)
+                f'<a href="{kyol(onceki)}">‹ {e(onceki[0])}</a>' if onceki else "",
+                f'<a href="{kyol(sonraki)}">{e(sonraki[0])} ›</a>' if sonraki else ""] if x)
             govde = (f'<div class="yol"><a href="/">Ana sayfa</a> › <a href="/setler/">Setler</a> › <a href="{set_yol}">{e(sad)}</a> › {e(ad)}</div>'
                      f'<h1>{e(ad)} <span class="k">{e(sad)} #{e(c[2])}</span></h1><div class="kart">'
                      + (f'<img src="{e(wsrv(gorsel, 600))}" alt="{e(ad)} – {e(sad)}" width="300">' if gorsel else "")
@@ -272,7 +277,7 @@ yaz("/404.html", sayfa("Sayfa bulunamadı | KartBorsa", "Aradığın sayfa bulun
 with open(os.path.join(SITE, "manifest.webmanifest"), "w", encoding="utf-8") as f:
     json.dump({"name": "KartBorsa", "short_name": "KartBorsa", "lang": "tr", "start_url": "/", "scope": "/", "display": "standalone",
                "background_color": "#0f1220", "theme_color": "#0f1220",
-               "description": "Pokémon ve Cyberpunk TCG kart fiyatları, ilanlar ve koleksiyon takibi",
+               "description": "Pokémon, Cyberpunk TCG ve Magic: The Gathering kart fiyatları, ilanlar ve koleksiyon takibi",
                "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
                          {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"},
                          {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}, f, ensure_ascii=False)
@@ -316,7 +321,7 @@ try:
         d.rounded_rectangle([90, 170, 250, 330], radius=34, fill="#ffcb3d")
         d.text((170, 250), "K", fill="#1a1300", font=yazi_tipi(110), anchor="mm")
     d.text((285, 250), "KartBorsa", fill="#eef0fa", font=yazi_tipi(104), anchor="lm")
-    d.text((92, 400), "Pokémon ve Cyberpunk TCG kart fiyatları", fill="#ffcb3d", font=yazi_tipi(44))
+    d.text((92, 400), "Pokémon, Cyberpunk ve Magic kart fiyatları", fill="#ffcb3d", font=yazi_tipi(42))
     d.text((92, 462), "Fiyat geçmişi · İlanlar · Koleksiyon · Kart tarama", fill="#c9cde6", font=yazi_tipi(34, False))
     d.text((92, 540), "www.kartborsa.com", fill="#9aa1c3", font=yazi_tipi(30, False))
     og.save(os.path.join(SITE, "og.png"), optimize=True)

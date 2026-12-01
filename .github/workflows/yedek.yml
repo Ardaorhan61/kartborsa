@@ -28,12 +28,46 @@ jobs:
             || (mkdir yedek && cd yedek && git init -q -b yedek && git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git")
       - name: İlanları ve fotoğrafları indir
         run: python3 kod/.github/scripts/yedekle.py yedek
-      - name: Kaydet
+      - name: 30 günden eski yedekleri temizle (KVKK)
+        run: |
+          python3 - <<'PY'
+          import os, re, json, datetime
+          kok = 'yedek'
+          sinir = (datetime.datetime.utcnow() + datetime.timedelta(hours=3)).date() - datetime.timedelta(days=30)
+          tut = set()
+          for d in ('ilanlar', 'profiller', 'degerlendirmeler'):
+              yol = os.path.join(kok, d)
+              if not os.path.isdir(yol):
+                  continue
+              for f in sorted(os.listdir(yol)):
+                  m = re.match(r'(\d{4}-\d{2}-\d{2})\.json$', f)
+                  if m and datetime.date.fromisoformat(m.group(1)) < sinir:
+                      os.remove(os.path.join(yol, f))
+                      print('Silindi:', d, f)
+                      continue
+                  try:
+                      veri = json.load(open(os.path.join(yol, f), encoding='utf-8'))
+                  except Exception:
+                      continue
+                  for r in (veri if isinstance(veri, list) else []):
+                      for k in ('photo_url', 'avatar_url'):
+                          u = (r or {}).get(k) or ''
+                          if '/photos/' in u:
+                              tut.add(u.split('/photos/', 1)[1].replace('/', '_'))
+          fy = os.path.join(kok, 'fotograflar')
+          if os.path.isdir(fy):
+              for f in os.listdir(fy):
+                  if f not in tut:
+                      os.remove(os.path.join(fy, f))
+                      print('Artık kullanılmayan fotoğraf silindi:', f)
+          PY
+      - name: Kaydet (geçmişsiz; eski yedekler GitHub geçmişinde birikmez)
         run: |
           cd yedek
+          rm -rf .git
+          git init -q -b yedek
           git config user.name "KartBorsa yedek"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          if git diff --cached --quiet; then echo "Değişiklik yok"; exit 0; fi
           git commit -qm "Yedek $(TZ=Europe/Istanbul date '+%d.%m.%Y %H:%M')"
-          git push -q origin yedek
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" yedek

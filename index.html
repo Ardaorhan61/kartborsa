@@ -3200,11 +3200,6 @@ try{const f=document.querySelector('footer');if(f&&!f.querySelector('.mgfoot')){
 .kbkutla .btn{margin:14px 4px 0}
 @keyframes kbzipla{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 
-/* kış teması: logoda bere */
-body.kis .logo .dot{position:relative;overflow:visible}
-body.kis .logo .dot::before{content:'';position:absolute;left:5px;top:-12px;width:24px;height:15px;background:linear-gradient(#e8323b,#b8222a);border-radius:16px 16px 3px 3px;transform:rotate(-16deg);box-shadow:inset 0 -4px 0 #fff;z-index:1}
-body.kis .logo .dot::after{content:'';position:absolute;left:24px;top:-15px;width:8px;height:8px;border-radius:50%;background:#fff;z-index:2;box-shadow:0 0 4px rgba(255,255,255,.8)}
-
 /* Cyberpunk neon görünümü (koyu modda) */
 body.oyun-cp:not(.acik){--bg:#0a0b14;background:
   repeating-linear-gradient(0deg,rgba(0,229,255,.03) 0 1px,transparent 1px 4px),
@@ -3300,7 +3295,7 @@ function dugmeler(){const bar=document.querySelector('header .bar');if(!bar||doc
     s.onclick=()=>{if(kar){kar.dur();sakla('kb_kar','0');}else{sakla('kb_kar','1');karBaslat();}g();};g();k.append(s);}
   bar.append(k);temaUygula();}
 function basla(){temaUygula();dugmeler();
-  if(kisMi){document.body.classList.add('kis');karBaslat();dugmeler();const s=document.querySelector('.kbtemalar .kbtema+.kbtema');if(s)s.style.opacity=kar?'1':'.45';}
+  if(kisMi){document.body.classList.add('kis');document.querySelectorAll('.ejlogo').forEach(i=>{i.onerror=function(){this.onerror=null;this.src='img/logo-128.png'};i.src='img/logo-kis.svg';});karBaslat();dugmeler();const s=document.querySelector('.kbtemalar .kbtema+.kbtema');if(s)s.style.opacity=kar?'1':'.45';}
   if(yilbasiMi){const anahtar='kb_yilbasi_'+simdi.getFullYear()+'_'+ay+'_'+gun;if(!sakla(anahtar)||zorla){sakla(anahtar,'1');setTimeout(()=>{konfeti(3500);if(window.toast)toast('🎉 Mutlu yıllar! Yeni yılda bol şans ve nadir kartlar!');},1200);}}
   tara(document.body);gozcu.observe(document.body,{childList:true,subtree:true});modalTemizle();
   let n=0;const sar=()=>{rozetSar();detaySar();koleksiyonSar();if(++n<40&&!(window.addToCollection&&window.addToCollection._dekor&&window.openCardNow&&window.openCardNow._dekor&&window.tileFor&&window.tileFor._dekor))setTimeout(sar,250);};sar();}
@@ -3319,10 +3314,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .borsi-zipla{display:inline-block;width:96px;height:96px;vertical-align:middle;animation:borsiZipla .9s ease-in-out infinite alternate}
 @keyframes borsiNefes{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-3deg)}}
 @keyframes borsiZipla{from{transform:translateY(0)}to{transform:translateY(-10px) rotate(-4deg)}}
-/* kış: bere artık Borsi'nin başında */
-body.kis .logo{position:relative}
-body.kis .logo::before{content:'';position:absolute;left:18px;top:-1px;width:18px;height:10px;background:linear-gradient(#e8323b,#b8222a);border-radius:12px 12px 3px 3px;transform:rotate(-10deg);box-shadow:inset 0 -3px 0 #fff;z-index:2;pointer-events:none}
-body.kis .logo::after{content:'';position:absolute;left:15px;top:5px;width:6px;height:6px;border-radius:50%;background:#fff;z-index:3;box-shadow:0 0 4px rgba(255,255,255,.8);pointer-events:none}
+/* kış: şapka artık Borsi'nin resminde (img/logo-kis.svg) */
 /* haftalık rapor */
 .hf{margin-bottom:14px}
 .hf-bas{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}

@@ -160,21 +160,27 @@ def tcgdex_to_ptcg(site_id, sid, card):
 
 
 _tcgdex_sets = None
+_tcgdex_ids = set()
+# adı TCGdex'te farklı olan ve kimliği de tutmayan setler
+TCGDEX_ID = {"fut20": "fut2020"}
 
 
 def tcgdex_set_id(sid, set_name):
-    global _tcgdex_sets
+    global _tcgdex_sets, _tcgdex_ids
     if sid in TCGDEX_SETS:
         return TCGDEX_SETS[sid]
     if sid in TCGDEX_EK:
         return TCGDEX_EK[sid]
     if _tcgdex_sets is None:
         try:
-            _tcgdex_sets = {nn(s["name"]): s["id"] for s in fetch(f"{TCGDEX}/sets", tries=3)}
+            _liste = fetch(f"{TCGDEX}/sets", tries=3)
+            _tcgdex_sets = {nn(s["name"]): s["id"] for s in _liste}
+            _tcgdex_ids = {s["id"] for s in _liste}
         except Exception as e:
             print("  TCGdex set listesi alınamadı:", e)
             _tcgdex_sets = {}
-    return _tcgdex_sets.get(nn(set_name))
+    # adıyla (ör. "Base" ≠ "Base Set", "HS—Unleashed" ≠ "Unleashed") bulunamazsa aynı kimlikli TCGdex seti
+    return _tcgdex_sets.get(nn(set_name)) or (sid if sid in _tcgdex_ids else None) or TCGDEX_ID.get(sid)
 
 
 def fetch_tcgdex(sid, set_name, site_cards, sadece_tam=None):

@@ -5,10 +5,10 @@
 <script>/* güvenlik: site başka bir sitenin içine gömülemez (tıklama tuzağı koruması) */if(window.top!==window.self){try{window.top.location.replace(window.self.location.href);}catch(e){document.documentElement.style.display='none';}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KartBorsa – Pokémon Kartları</title>
-<meta name="description" content="Pokémon (İngilizce ve Japonca) ve Cyberpunk TCG kartlarının güncel TL fiyatları, fiyat geçmişi, satış ilanları, takas ve koleksiyon takibi. Kartını tara, değerini gör, güvenle al-sat.">
+<meta name="description" content="Pokémon (İngilizce ve Japonca), Cyberpunk TCG ve Magic: The Gathering kartlarının güncel TL fiyatları, fiyat geçmişi, satış ilanları, takas ve koleksiyon takibi. Kartını tara, değerini gör, güvenle al-sat.">
 <link rel="canonical" href="https://www.kartborsa.com/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="KartBorsa"><meta property="og:locale" content="tr_TR">
-<meta property="og:title" content="KartBorsa – Pokémon ve Cyberpunk kart fiyatları">
+<meta property="og:title" content="KartBorsa – Pokémon, Cyberpunk ve Magic kart fiyatları">
 <meta property="og:description" content="Kartlarının güncel TL değerini gör, koleksiyonunu takip et, ilan ver, takas yap.">
 <meta property="og:url" content="https://www.kartborsa.com/"><meta property="og:image" content="https://www.kartborsa.com/og.png">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0f1220">
@@ -542,7 +542,7 @@ function go(v){document.querySelectorAll('nav button').forEach(b=>b.classList.to
 /* ---------- images ---------- */
 const setOf=c=>CAT.sets[c[1]];
 function imgSmall(c){return c[13]||(String(c[14]).startsWith('ja-')?'data:,':`https://images.pokemontcg.io/${setOf(c)[0]}/${c[2]}.png`);}
-function imgLarge(c){const s=imgSmall(c);if(s.includes('pokellector.com'))return s;if(s.includes('assets.tcgdex.net'))return s.replace(/\/low\.webp$/,'/high.webp');return s.includes('scrydex.com')?s.replace(/\/small$/,'/large'):s.replace(/\.png$/,'_hires.png');}
+function imgLarge(c){const s=imgSmall(c);if(s.includes('pokellector.com'))return s;if(s.includes('assets.tcgdex.net'))return s.replace(/\/low\.webp$/,'/high.webp');return s.includes('scrydex.com')?s.replace(/\/small$/,'/large'):s.includes('images.pokemontcg.io')?s.replace(/\.png$/,'_hires.png'):s;}
 /* kalite + hız: resimler wsrv.nl üzerinden ekrana uygun boyutta WebP olarak gelir (2x keskin, ~4x küçük); olmazsa orijinal */
 function px(u,w,q){if(!u||typeof u!=='string'||/^data:/.test(u)||/wsrv\.nl/.test(u))return u;if(!/^https?:/.test(u))u='https://www.kartborsa.com/'+u.replace(/^\//,'');
   /* 24 Kasım 2026: wsrv.nl Bulbagarden (403) ve TCGplayer resimlerini açamıyor. Bulbagarden → orijinal (küçük resimleri çoğu dosyada yok);

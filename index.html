@@ -3973,7 +3973,7 @@ async function mgzAc(slug){
   const bilgi=[m.calisma_saatleri?'🕒 '+m.calisma_saatleri:'',m.elden_teslim?'🤝 Dükkandan elden teslim':'',m.kargo_bilgi?'📦 '+m.kargo_bilgi:''].filter(Boolean);
   kutu.append(el('div',{class:'mgz-bas',style:'margin-top:10px'},mgzLogo(m),
     el('div',{style:'flex:1;min-width:200px'},el('h2',{style:'margin:0'},m.ad,mgzRozet(m)),
-      el('div',{class:'muted small',text:[m.sehir,m.adres].filter(Boolean).join(' · ')}),
+      (m.sehir||m.adres)?el('div',{class:'muted small',text:[m.sehir,m.adres].filter(Boolean).join(' · ')}):null,
       rv.n?el('div',{class:'small',style:'margin-top:4px'},window.yildiz(rv.ort),' ',rv.ort.toLocaleString('tr-TR',{maximumFractionDigits:1}),el('span',{class:'muted',text:' ('+rv.n+' yorum)'})):el('div',{class:'muted small',style:'margin-top:4px',text:'Henüz yorum yok'}),
       m.aciklama?el('div',{class:'small',style:'margin-top:6px;white-space:pre-line',text:m.aciklama}):null,
       bilgi.length?el('div',{class:'mgz-bilgi'},...bilgi.map(t=>el('span',{text:t}))):null,

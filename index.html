@@ -14,7 +14,6 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0f1220">
 <link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="KartBorsa">
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <script>
 /* hız: veriler sürüm numarasıyla istenir (her yayında değişir), tarayıcı ve service worker önbelleğe alır */
 window.SURUM='__SURUM__';
@@ -24,15 +23,11 @@ window.veriYolu=u=>u+'?v='+(window.VERI_SURUMLERI[u]||window.SURUM);
 </script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://nhftbsguwnpknksqmqni.supabase.co" crossorigin>
+<link rel="preconnect" href="https://wsrv.nl">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://fonts.googleapis.com"><link rel="dns-prefetch" href="https://images.scrydex.com"><link rel="dns-prefetch" href="https://assets.tcgdex.net"><link rel="dns-prefetch" href="https://images.pokemontcg.io">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="preconnect" href="https://images.scrydex.com">
-<link rel="preconnect" href="https://wsrv.nl">
-<link rel="preconnect" href="https://assets.tcgdex.net">
-<link rel="preconnect" href="https://den-cards.pokellector.com">
-<link rel="preconnect" href="https://archives.bulbagarden.net">
-<link rel="dns-prefetch" href="https://images.pokemontcg.io">
-<link rel="dns-prefetch" href="https://den-media.pokellector.com">
 <style>
 :root{--bg:#0f1220;--panel:#171b2e;--panel2:#1f2440;--line:#2a3052;--text:#eef0fa;--muted:#9aa1c3;--accent:#ffcb3d;--accent2:#4fd1c5;--danger:#ff6b6b;--ok:#5ee08a;--r:14px}
 *{box-sizing:border-box}
@@ -282,10 +277,6 @@ footer{background:linear-gradient(180deg,transparent,rgba(176,108,224,.06))}
 .logo:hover .ejlogo{transform:rotate(-6deg) scale(1.08)}
 @media (prefers-reduced-motion:reduce){.logo .ejlogo{transition:none}}
 </style>
-<link rel="preconnect" href="https://nhftbsguwnpknksqmqni.supabase.co" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preconnect" href="https://images.pokemontcg.io">
-<link rel="preconnect" href="https://images.scrydex.com">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style id="akici">
 /* Akıcılık (21.11.2026): kaydırırken tüm ekranın yeniden boyanmasını önleyen ayarlar */
@@ -3519,8 +3510,8 @@ const yilbasiMi=zorla==='yilbasi'||(ay===11&&gun===31)||(ay===0&&gun===1);
 let kar=null;
 function karBaslat(){if(kar||azHareket()||sakla('kb_kar')==='0')return;const cv=document.createElement('canvas');cv.id='kbKar';document.body.append(cv);const x=cv.getContext('2d');
   let W,H;const boy=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;};boy();addEventListener('resize',boy);
-  const n=innerWidth<700?24:46,tane=[];for(let i=0;i<n;i++)tane.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,v:.35+Math.random()*.9,s:Math.random()*6});
-  let son=0,id=0;const ciz=t=>{id=requestAnimationFrame(ciz);if(document.hidden||t-son<33)return;son=t;x.clearRect(0,0,W,H);x.fillStyle=document.body.classList.contains('acik')?'rgba(150,170,210,.75)':'rgba(255,255,255,.8)';
+  const dok=matchMedia('(pointer: coarse)').matches,n=innerWidth<700?14:dok?24:40,tane=[];let kayiyor=0;addEventListener('scroll',()=>{kayiyor=performance.now();},{passive:true});for(let i=0;i<n;i++)tane.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,v:.35+Math.random()*.9,s:Math.random()*6});
+  let son=0,id=0;const ciz=t=>{id=requestAnimationFrame(ciz);if(document.hidden||t-son<42||t-kayiyor<350)return;son=t;x.clearRect(0,0,W,H);x.fillStyle=document.body.classList.contains('acik')?'rgba(150,170,210,.75)':'rgba(255,255,255,.8)';
     for(const f of tane){f.y+=f.v;f.s+=.02;f.x+=Math.sin(f.s)*.4;if(f.y>H+5){f.y=-5;f.x=Math.random()*W;}x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill();}};
   id=requestAnimationFrame(ciz);kar={dur(){cancelAnimationFrame(id);cv.remove();removeEventListener('resize',boy);kar=null;}};}
 function konfeti(sure){if(azHareket())return;let cv=document.getElementById('kbKonfeti');if(!cv){cv=document.createElement('canvas');cv.id='kbKonfeti';document.body.append(cv);}
@@ -4243,8 +4234,9 @@ function topluBaslat(){if(!USER){needLogin('Koleksiyona eklemek için giriş yap
   toast('Kartlara dokunarak seç, sonra alttaki düğmeyle ekle');}
 window.topluBaslat=topluBaslat;
 const _tf=window.tileFor;
-window.tileFor=function(i){const t=_tf.apply(this,arguments);try{const id=CAT.cards[i][14];t.dataset.kid=id;if(TOPLU.sec.has(id))t.classList.add('tsecili');
-  t.append(el('div',{class:'tsec',onclick:e=>{e.stopPropagation();e.preventDefault();if(TOPLU.sec.has(id))TOPLU.sec.delete(id);else TOPLU.sec.add(id);t.classList.toggle('tsecili',TOPLU.sec.has(id));topluBarCiz();}},el('span',{text:'✓'})));}catch(e){}return t;};
+window.tileFor=function(i){const t=_tf.apply(this,arguments);try{const id=CAT.cards[i][14];t.dataset.kid=id;if(TOPLU.sec.has(id))t.classList.add('tsecili');}catch(e){}return t;};
+document.addEventListener('click',e=>{if(!TOPLU.on)return;const t=e.target.closest&&e.target.closest('#catArea .ctile[data-kid]');if(!t)return;
+  e.preventDefault();e.stopPropagation();const id=t.dataset.kid;if(TOPLU.sec.has(id))TOPLU.sec.delete(id);else TOPLU.sec.add(id);t.classList.toggle('tsecili',TOPLU.sec.has(id));topluBarCiz();},true);
 const _cr=window.crumb;
 window.crumb=function(){const r=_cr.apply(this,arguments);try{if(catSet===null||!CAT)return r;const b=$('#catCrumb');if(!b||b.querySelector('.toplubtn'))return r;
   const kutu=el('div',{class:'toplubtn topluvurgu'},el('span',{class:'small',text:'Bu setten kartların mı var?'}),
@@ -4253,11 +4245,12 @@ window.crumb=function(){const r=_cr.apply(this,arguments);try{if(catSet===null||
 /* set seçici: her yerden "setten toplu ekle" */
 function setSecici(){if(!USER){needLogin('Koleksiyona eklemek için giriş yapmalısın');return;}
   const b=$('#modalBody');b.innerHTML='';$('#modal').classList.add('on');
-  const liste=CAT.sets.map((s,i)=>({s,i})).filter(x=>setDil(x.s)===DIL&&CAT.cards.some(c=>c[1]===x.i)).sort((a,b2)=>String(b2.s[3]||'').localeCompare(String(a.s[3]||'')));
+  const say=new Array(CAT.sets.length).fill(0);for(const c of CAT.cards)say[c[1]]++;
+  const liste=CAT.sets.map((s,i)=>({s,i})).filter(x=>setDil(x.s)===DIL&&say[x.i]>0).sort((a,b2)=>String(b2.s[3]||'').localeCompare(String(a.s[3]||'')));
   const ara=el('input',{placeholder:'Set ara (örn. Paldean Fates, 151, Base Set)',style:'width:100%'}),kutu=el('div',{class:'setsec'});
   const bende={};COLL.forEach(x=>{const i=BYID[x.card_id];if(i!=null){const k=CAT.cards[i][1];bende[k]=(bende[k]||new Set()).add(x.card_id);}});
   const ciz=()=>{const q=norm(ara.value);kutu.innerHTML='';const g=liste.filter(x=>!q||norm(x.s[1]+' '+x.s[2]).includes(q)).slice(0,80);
-    g.forEach(({s:st,i})=>{const top=CAT.cards.filter(c=>c[1]===i).length,n=bende[i]?bende[i].size:0;
+    g.forEach(({s:st,i})=>{const top=say[i],n=bende[i]?bende[i].size:0;
       kutu.append(el('button',{type:'button',class:'setsecbtn',onclick:async()=>{closeModal();openSet(i);await bekle(500);topluBaslat();}},
         st[5]?pxImg(st[5],160,40,{alt:'',style:'height:30px;width:70px;object-fit:contain;flex:none'}):el('span',{style:'width:70px;flex:none;text-align:center',text:'🃏'}),
         el('span',{style:'flex:1;min-width:0;text-align:left'},el('b',{style:'display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis',text:st[1]}),el('span',{class:'muted small',text:`${st[2]||''} · ${top} kart`+(n?` · sende ${n}`:'')}))));});
@@ -4282,10 +4275,12 @@ const norm=s=>String(s||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[�
 function satirCoz(satir){let s=satir.trim();if(!s)return null;let qty=1;const m=s.match(/^(\d{1,3})\s*[x×]?\s+(.+)$/i);if(m){qty=Math.max(1,Math.min(99,+m[1]));s=m[2];}
   let no=null;const n=s.match(/(?:#|no\.?\s*)?(\d{1,4}[a-z]?)(?:\s*\/\s*\d{1,4})?\s*$/i);if(n&&n.index>0){no=n[1].replace(/^0+(?=\d)/,'');s=s.slice(0,n.index).trim();}
   return{ham:satir.trim(),ad:norm(s),no,qty};}
-function adaylar(x){const out=[];const kume=catSet!==null?catRes:CAT.cards.map((_,i)=>i);
-  for(const i of kume){const c=CAT.cards[i];const ad=norm(c[0]);if(ad!==x.ad&&!(x.ad.length>=4&&ad.startsWith(x.ad)))continue;
+let _normAd=null,_normN=0;
+function normAd(i){if(!_normAd||_normN!==CAT.cards.length){_normAd=new Array(CAT.cards.length);_normN=CAT.cards.length;}return _normAd[i]??(_normAd[i]=norm(CAT.cards[i][0]));}
+function adaylar(x){const out=[];const kume=catSet!==null?catRes:CAT.cards.map((_,i)=>i).filter(i=>dilOf(CAT.cards[i])===DIL);
+  for(const i of kume){const c=CAT.cards[i];const ad=normAd(i);if(ad!==x.ad&&!(x.ad.length>=4&&ad.startsWith(x.ad)))continue;
     if(x.no&&String(c[2]).replace(/^0+(?=\d)/,'').toLowerCase()!==x.no.toLowerCase())continue;out.push(i);if(out.length>=40)break;}
-  return out.sort((a,b)=>(norm(CAT.cards[b][0])===x.ad)-(norm(CAT.cards[a][0])===x.ad));}
+  return out.sort((a,b)=>(normAd(b)===x.ad)-(normAd(a)===x.ad));}
 function listedenEkle(){if(!USER){needLogin('Koleksiyona eklemek için giriş yapmalısın');return;}
   const b=$('#modalBody');b.innerHTML='';$('#modal').classList.add('on');
   const ta=el('textarea',{rows:'8',placeholder:'Her satıra bir kart yaz. Örnekler:\nCharizard ex 199\n2x Pikachu #25\nUmbreon VMAX 215/203'}),sonuc=el('div',{style:'margin-top:12px'});
@@ -4387,11 +4382,11 @@ window.updateNav=function(){const r=_un.apply(this,arguments);try{if(USER)setTim
 .skyt select,.skyt textarea{width:100%}
 .ucuzrozet{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;background:#facc15;color:#221a00;vertical-align:middle}
 .ucuzuyari{margin-top:12px;border-color:#facc15!important;background:rgba(250,204,21,.08)}
-.ctile{position:relative}.tsec{display:none}
-body.topluAcik .tsec{display:flex;position:absolute;inset:0;z-index:3;cursor:pointer;border-radius:10px;align-items:flex-start;justify-content:flex-end;padding:6px}
-body.topluAcik .tsec span{width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.45);color:transparent;display:flex;align-items:center;justify-content:center;font-weight:900}
-body.topluAcik .ctile.tsecili .tsec{box-shadow:0 0 0 3px var(--accent) inset;background:rgba(255,203,61,.12)}
-body.topluAcik .ctile.tsecili .tsec span{background:var(--accent);border-color:var(--accent);color:#1a1300}
+.ctile{position:relative}
+body.topluAcik #catArea .ctile[data-kid]{cursor:pointer}
+body.topluAcik #catArea .ctile[data-kid]::after{content:'';position:absolute;top:6px;right:6px;z-index:3;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.45);box-sizing:border-box}
+body.topluAcik #catArea .ctile.tsecili::after{content:'✓';background:var(--accent);border-color:var(--accent);color:#1a1300;font:900 14px/20px Inter,sans-serif;text-align:center}
+body.topluAcik #catArea .ctile.tsecili{outline:3px solid var(--accent);outline-offset:2px;border-radius:10px}
 .topluvurgu{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 4px;padding:10px 12px;border:1px dashed var(--accent);border-radius:12px;background:rgba(255,203,61,.06)}
 .hizliekle{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 0;border-color:rgba(255,203,61,.45)}
 .setsec{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:60vh;overflow:auto}

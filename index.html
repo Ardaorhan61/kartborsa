@@ -4220,13 +4220,22 @@ function topluBarCiz(){if(!topluBar){topluBar=el('div',{id:'topluBar'});document
     COLL.unshift(...eklenen);if(eklenen.length)toast(`${eklenen.length} kart koleksiyona eklendi ✓`);
     TOPLU.on=false;TOPLU.sec.clear();topluBarCiz();try{drawCat();}catch(e){}}},`📥 ${TOPLU.sec.size} kartı koleksiyona ekle`);
   const gorunen=()=>[...document.querySelectorAll('#catArea .ctile[data-kid]')].map(t=>t.dataset.kid);
+  const silinecek=COLL.filter(x=>TOPLU.sec.has(x.card_id));
+  const sil=el('button',{class:'btn',style:'background:#ff5c5c;color:#200',disabled:silinecek.length?null:'disabled',title:silinecek.length?'':'Seçtiklerinin hiçbiri koleksiyonunda yok',onclick:async()=>{
+    const kart=new Set(silinecek.map(x=>x.card_id)).size,adet=silinecek.reduce((t,x)=>t+(x.qty||1),0);
+    if(!confirm(`Seçtiğin kartlardan koleksiyonunda olan ${kart} kart (toplam ${adet} adet) koleksiyonundan silinsin mi?\n\nBu geri alınamaz.`))return;
+    sil.disabled=true;sil.textContent='Siliniyor…';const ids=silinecek.map(x=>x.id);let silinen=0;
+    for(let i=0;i<ids.length;i+=200){const r=await SB.from('collection').delete().in('id',ids.slice(i,i+200)).eq('owner',USER.id);if(r.error){toast('Silinemedi: '+r.error.message);break;}silinen+=Math.min(200,ids.length-i);}
+    const gid=new Set(ids.slice(0,silinen));COLL=COLL.filter(x=>!gid.has(x.id));if(silinen)toast(`${kart} kart koleksiyonundan silindi`);
+    TOPLU.on=false;TOPLU.sec.clear();topluBarCiz();try{drawCat();}catch(e){}}},`🗑️ ${silinecek.length?new Set(silinecek.map(x=>x.card_id)).size+' kartı':'Seçilenleri'} koleksiyondan sil`);
   topluBar.append(el('div',{class:'tb-ic'},
-    el('b',{text:`📚 Toplu ekle · ${TOPLU.sec.size} seçili`}),
+    el('b',{text:`📚 Toplu ekle / sil · ${TOPLU.sec.size} seçili`}),
     el('div',{class:'tb-sat'},
       el('button',{class:'btn sec',onclick:()=>{(catSet!==null?catRes.map(i=>CAT.cards[i][14]):gorunen()).forEach(id=>TOPLU.sec.add(id));topluYenile();}},catSet!==null?'Setteki hepsini seç':'Görünenleri seç'),
       USER?el('button',{class:'btn sec',onclick:()=>{const bende=new Set(COLL.map(x=>x.card_id));(catSet!==null?catRes.map(i=>CAT.cards[i][14]):gorunen()).forEach(id=>{if(!bende.has(id))TOPLU.sec.add(id);});topluYenile();}},'Eksiklerimi seç'):null,
-      el('button',{class:'btn sec',onclick:()=>{TOPLU.sec.clear();topluYenile();}},'Seçimi temizle')),
-    el('div',{class:'tb-sat'},el('label',{class:'small'},'Durum ',cond),el('label',{class:'small'},'Adet ',qty),ekle,
+      USER?el('button',{class:'btn sec',onclick:()=>{const bende=new Set(COLL.map(x=>x.card_id));(catSet!==null?catRes.map(i=>CAT.cards[i][14]):gorunen()).forEach(id=>{if(bende.has(id))TOPLU.sec.add(id);});topluYenile();}},'Bende olanları seç'):null,
+      el('button',{class:'btn sec',onclick:()=>{TOPLU.sec.clear();topluYenile();}},'❌ Seçimi kaldır')),
+    el('div',{class:'tb-sat'},el('label',{class:'small'},'Durum ',cond),el('label',{class:'small'},'Adet ',qty),ekle,sil,
       el('button',{class:'btn sec',onclick:()=>{TOPLU.on=false;TOPLU.sec.clear();topluBarCiz();topluYenile();}},'Kapat'))));}
 function topluYenile(){document.querySelectorAll('#catArea .ctile[data-kid]').forEach(t=>t.classList.toggle('tsecili',TOPLU.sec.has(t.dataset.kid)));
   document.body.classList.toggle('topluAcik',TOPLU.on);topluBarCiz();}
@@ -4239,7 +4248,7 @@ window.tileFor=function(i){const t=_tf.apply(this,arguments);try{const id=CAT.ca
 const _cr=window.crumb;
 window.crumb=function(){const r=_cr.apply(this,arguments);try{if(catSet===null||!CAT)return r;const b=$('#catCrumb');if(!b||b.querySelector('.toplubtn'))return r;
   const kutu=el('div',{class:'toplubtn topluvurgu'},el('span',{class:'small',text:'Bu setten kartların mı var?'}),
-    el('button',{class:'btn',onclick:topluBaslat},'📚 Koleksiyona toplu ekle'),el('button',{class:'btn sec',onclick:listedenEkle},'📋 Listeden ekle'));
+    el('button',{class:'btn',onclick:topluBaslat},'📚 Toplu ekle / sil'),el('button',{class:'btn sec',onclick:listedenEkle},'📋 Listeden ekle'));
   const ilk=b.firstElementChild;if(ilk)ilk.after(kutu);else b.append(kutu);}catch(e){}return r;};
 /* set seçici: her yerden "setten toplu ekle" */
 function setSecici(){if(!USER){needLogin('Koleksiyona eklemek için giriş yapmalısın');return;}

@@ -130,6 +130,25 @@ def kart_yap(sid, tid):
             (d.get('effect') or '') if kat != 'Pokémon' else '', d.get('evolveFrom') or '', resim, f'{sid}-{no}']
 
 
+def set_al(tid):
+    """TCGdex set bilgisi; geçici hatada 3 tur yeniden dener. Alınamazsa False (betik durmaz, diğer setler eklenir)."""
+    for tur in range(3):
+        try:
+            return get(f'{TCGDEX}/sets/{tid}')
+        except Exception as e:
+            print(f'  {tid}: {e} — 30 sn sonra yeniden denenecek', flush=True)
+            time.sleep(30)
+    return False
+
+
+def kart_yap_g(sid, tid):
+    try:
+        return kart_yap(sid, tid)
+    except Exception as e:
+        print(f'  UYARI kart alınamadı: {tid} ({e})', flush=True)
+        return None
+
+
 kat = json.load(open(YOL, encoding='utf-8'))
 gr = [[s, []] for s in kat['sets']]
 for c in kat['cards']:
@@ -146,8 +165,13 @@ for c in kat['cards']:
 print('Nadirlik düzeltilen:', nd, flush=True)
 
 eklenen = 0
+hatali = []  # TCGdex geçici hatası yüzünden eklenemeyen setler (2 Aralık 2026: tek hata tüm betiği durduruyordu)
 for sid, (tid, ad, seri, tarih) in EK_SETLER.items():
-    ts = get(f'{TCGDEX}/sets/{tid}')
+    ts = set_al(tid)
+    if ts is False:
+        print(f'UYARI {sid}: TCGdex şu an yanıt vermiyor, bu set bu yayında eklenemedi', flush=True)
+        hatali.append(sid)
+        continue
     if not ts:
         print(sid, ': TCGdex seti yok')
         continue
@@ -160,7 +184,7 @@ for sid, (tid, ad, seri, tarih) in EK_SETLER.items():
     var = {sade(c[2]) for c in g[1]}
     eksik = [c['id'] for c in ts.get('cards') or [] if sade(c.get('localId', '')) not in var]
     with ThreadPoolExecutor(max_workers=6) as ex:
-        yeni = [k for k in ex.map(lambda t: kart_yap(sid, t), eksik) if k]
+        yeni = [k for k in ex.map(lambda t: kart_yap_g(sid, t), eksik) if k]
     g[1].extend(yeni)
     g[1].sort(key=lambda c: nk(c[2]))
     if sid not in sidx:
@@ -179,3 +203,5 @@ for n, i in enumerate(sira):
 kat['built'] = time.strftime('%Y-%m-%d')
 json.dump(kat, open(YOL, 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False)
 print(f'Toplam eklenen kart: {eklenen}; {len(kat["sets"])} set, {len(kat["cards"])} kart', flush=True)
+if hatali:
+    print('UYARI: TCGdex hatası yüzünden eklenemeyen setler:', ', '.join(hatali), flush=True)

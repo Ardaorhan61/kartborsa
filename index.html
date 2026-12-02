@@ -506,7 +506,7 @@ body.oyun-cp .logo .dot{background:#fcee0a;color:#000}
   </section>
 </main>
 
-<footer><div class="kbfoot">⚡ KartBorsa · koleksiyoncular için kart pazarı</div>Kart bilgileri ve görselleri Pokémon TCG API (pokemontcg.io), TCGdex, Scrydex, Pokellector ve Bulbapedia'dan; piyasa fiyatları TCGplayer ve Cardmarket'ten gelir. Pokémon ve kart görselleri The Pokémon Company, Nintendo, Creatures ve GAME FREAK'e aittir. Cyberpunk TCG kart bilgileri, görselleri ve fiyatları TCGplayer'dan (tcgcsv.com) gelir; Cyberpunk ve kart görselleri CD PROJEKT RED ve WeirdCo'ya aittir. Bu site resmi değildir. İlanlar kullanıcılar tarafından açılır; alışverişte ödeme ve kargo alıcı ile satıcı arasındadır. · <a href="gizlilik.html">Gizlilik</a> · <a href="kosullar.html">Kullanım Koşulları</a> · <a href="kvkk.html">KVKK</a></footer>
+<footer><div class="kbfoot">⚡ KartBorsa · koleksiyoncular için kart pazarı</div>Kart bilgileri ve görselleri Pokémon TCG API (pokemontcg.io), TCGdex, Scrydex, Pokellector ve Bulbapedia'dan; piyasa fiyatları TCGplayer ve Cardmarket'ten gelir. Pokémon ve kart görselleri The Pokémon Company, Nintendo, Creatures ve GAME FREAK'e aittir. Cyberpunk TCG kart bilgileri, görselleri ve fiyatları TCGplayer'dan (tcgcsv.com) gelir; Cyberpunk ve kart görselleri CD PROJEKT RED ve WeirdCo'ya aittir. Bu site resmi değildir. İlanlar kullanıcılar tarafından açılır; alışverişte ödeme ve kargo alıcı ile satıcı arasındadır. · <a href="#" onclick="mgzBasvuruAc();return false">🏪 Mağaza aç</a> · <a href="gizlilik.html">Gizlilik</a> · <a href="kosullar.html">Kullanım Koşulları</a> · <a href="kvkk.html">KVKK</a></footer>
 
 <div class="modal" id="modal"><div class="card" id="modalBody"></div></div>
 <div class="toast" id="toast"></div>
@@ -1935,7 +1935,7 @@ function authForm(area){
         if(pw.value.length<6)return msg.textContent='Şifre en az 6 karakter olmalı.';
         msg.style.color='';msg.textContent='Giriş yapılıyor…';
         try{await temizle();const r=await SB.auth.signInWithPassword({email:email.value.trim(),password:pw.value});if(r.error)throw r.error;
-          USER=r.data.session.user;ME=USER.id;await loadMine();await profilTamamla();updateNav();refreshAll();toast('Giriş yapıldı ✓');profTab='ilanlar';drawProfil();
+          USER=r.data.session.user;ME=USER.id;await loadMine();await profilTamamla();updateNav();refreshAll();toast('Giriş yapıldı ✓');profTab=window._sonraTab||'ilanlar';window._sonraTab=null;drawProfil();
         }catch(err){msg.style.color='var(--danger)';const m=err.message||String(err);
           if(/Invalid login/i.test(m)){fails++;fbox.style.display='block';}
           msg.textContent=/Invalid login/i.test(m)?'E-posta ya da şifre hatalı.':/not confirmed/i.test(m)?'E-postanı henüz onaylamadın. Gelen kutundaki onay bağlantısına tıkla.':m;}};
@@ -3883,10 +3883,18 @@ function mgzKart(m){const n=mgzIlanlar(m).length;
   return el('div',{class:'mgz-kart'+(m.paket==='pro'?' pro':''),onclick:()=>mgzAc(m.slug)},mgzLogo(m),
     el('div',{style:'min-width:0'},el('div',{style:'font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis',text:m.ad}),
       el('div',{class:'muted small',text:[m.sehir,n+' ilan'].filter(Boolean).join(' · ')}),mgzRozet(m)));}
+function mgzBasvuruAc(){profTab='magaza';go('profil');
+  if(!USER){window._sonraTab='magaza';toast('Mağaza açmak için önce giriş yap ya da kayıt ol');}
+  drawProfil();}
 function mgzSeritCiz(){
   const al=document.getElementById('alArea');
   if(al){let s=document.getElementById('mgzAlSerit');if(!s){s=el('div',{id:'mgzAlSerit'});al.parentNode.insertBefore(s,al);}
-    s.innerHTML='';if(MAGAZALAR.length)s.append(el('h3',{style:'font-size:17px;margin:4px 0 8px',text:'🏪 Mağazalar'}),el('div',{class:'mgz-serit'},...mgzSirala(MAGAZALAR).map(mgzKart)));}
+    s.innerHTML='';const benim=MAGAZAM&&mgzAktif(MAGAZAM);
+    s.append(el('div',{style:'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 8px'},
+      el('h3',{style:'font-size:17px;margin:0',text:'🏪 Mağazalar'}),
+      el('button',{class:'btn'+(benim?' sec':''),onclick:mgzBasvuruAc},benim?'🏪 Mağazamı yönet':'🏪 Mağazanı aç')));
+    if(MAGAZALAR.length)s.append(el('div',{class:'mgz-serit'},...mgzSirala(MAGAZALAR).map(mgzKart)));
+    else s.append(el('div',{class:'card muted small',style:'margin-bottom:12px',text:'Henüz yayında mağaza yok. Kart dükkanın varsa ilk mağaza sen ol: kendi sayfan, logon ve "🏪 Mağaza" rozetin olsun (Vitrin 499 TL/ay, Vitrin Pro 999 TL/ay).'}));}
   mgzKatalogSerit();
 }
 function mgzKatalogSerit(){

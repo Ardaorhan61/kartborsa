@@ -247,6 +247,64 @@ yaz("/setler/", sayfa("Tüm Pokémon, Cyberpunk TCG ve Magic: The Gathering Setl
                       "/setler/", '<h1>Tüm setler</h1>' + "".join(bolumler)))
 url_listesi["set"].insert(0, "/setler/")
 
+# rehber yazıları (index.html içindeki rehber-veri bloğundan): /rehber/ ve /rehber/<id>/
+try:
+    import re as _re
+    _html = open(os.path.join(SITE, "index.html"), encoding="utf-8").read()
+    _m = _re.search(r'<script type="application/json" id="rehber-veri">(.*?)</script>', _html, _re.S)
+    REHBER = json.loads(_m.group(1).replace("<\\/", "</")) if _m else []
+except Exception as _h:
+    print("rehber okunamadı:", _h)
+    REHBER = []
+
+def _rehber_govde(parcalar):
+    out, sss = [], []
+    for p in parcalar:
+        if p[0] == "p":
+            out.append(f"<p>{e(p[1])}</p>")
+        elif p[0] == "l":
+            li = []
+            for x in p[1]:
+                i = x.find(": ")
+                li.append(f"<li><b>{e(x[:i + 1])}</b> {e(x[i + 2:])}</li>" if 0 < i < 30 else f"<li>{e(x)}</li>")
+            out.append("<ul>" + "".join(li) + "</ul>")
+        elif p[0] == "t":
+            bas, *sat = p[1]
+            out.append('<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%"><thead><tr>'
+                       + "".join(f'<th style="text-align:left;border-bottom:1px solid #262c48;padding:6px">{e(x)}</th>' for x in bas) + "</tr></thead><tbody>"
+                       + "".join("<tr>" + "".join(f'<td style="border-bottom:1px solid #262c48;padding:6px;vertical-align:top">{e(x)}</td>' for x in r) + "</tr>" for r in sat)
+                       + "</tbody></table></div>")
+        elif p[0] == "q":
+            out.append(f"<h3>{e(p[1])}</h3><p>{e(p[2])}</p>")
+            sss.append({"@type": "Question", "name": p[1], "acceptedAnswer": {"@type": "Answer", "text": p[2]}})
+    return "".join(out), sss
+
+def _duz(t):
+    return _re.sub(r"^[^\wÇĞİÖŞÜçğıöşü]+", "", t).strip()
+
+if REHBER:
+    url_listesi["rehber"] = ["/rehber/"]
+    liste = []
+    for rid, baslik, parcalar in REHBER:
+        govde, sss = _rehber_govde(parcalar)
+        duz = _duz(baslik)
+        ilk = next((p[1] for p in parcalar if p[0] == "p"), None) or next((p[1][0] for p in parcalar if p[0] == "l"), "")
+        aciklama = (ilk[:150] + "…") if len(ilk) > 150 else ilk
+        yol = f"/rehber/{rid}/"
+        digerleri = " · ".join(f'<a href="/rehber/{x[0]}/">{e(_duz(x[1]))}</a>' for x in REHBER if x[0] != rid)
+        ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": sss} if sss else \
+             {"@context": "https://schema.org", "@type": "Article", "headline": duz, "inLanguage": "tr", "publisher": {"@type": "Organization", "name": "KartBorsa", "url": ALAN}}
+        yaz(yol, sayfa(f"{duz} | KartBorsa Rehber", aciklama, yol,
+                       f'<div class="yol"><a href="/">Ana sayfa</a> › <a href="/rehber/">Rehber</a> › {e(duz)}</div><h1>{e(baslik)}</h1>{govde}'
+                       f'<p><a class="btn" href="/?rehber={rid}">KartBorsa\'da aç</a> <a class="btn ikinci" href="/setler/">Kart fiyatlarına bak</a></p>'
+                       f'<h2>Diğer rehberler</h2><p>{digerleri}</p>', None, ld))
+        url_listesi["rehber"].append(yol)
+        liste.append(f'<li style="background:#1a1f35;border-radius:12px;padding:12px;list-style:none;margin:8px 0"><a href="{yol}" style="color:#ffcb3d;font-weight:700;text-decoration:none">{e(baslik)}</a><div class="k">{e(aciklama)}</div></li>')
+    yaz("/rehber/", sayfa("Pokémon ve TCG Kart Rehberi: Durum, Sahte Kart, Satış, Saklama | KartBorsa",
+                          "Kart durumu, derecelendirme, sahte kart anlama, kart satma, saklama, fiyatlar, Japonca kartlar ve sık sorulan sorular.",
+                          "/rehber/", '<div class="yol"><a href="/">Ana sayfa</a> › Rehber</div><h1>Kart rehberi</h1><ul style="padding:0">' + "".join(liste) + "</ul>"))
+    print("rehber sayfaları:", len(REHBER))
+
 with open(os.path.join(SITE, "s.css"), "w", encoding="utf-8") as f:
     f.write(CSS)
 

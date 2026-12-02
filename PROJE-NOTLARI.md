@@ -459,3 +459,26 @@ Arda "devam" yazınca ÖNCE ona aşağıdaki özetin tamamını tekrar göster (
 - 🤝 Arkadaşını davet et: profil sayfasında davet kutusu (bağlantı: ?davet=<kullanıcı adı>), kayıttan sonra davet_kaydet() (hesap ≤7 gün, bir kez), davet_sayisi() sadece e-postası onaylı üyeleri sayar; rozetler 1 🤝 Davetçi, 5 🌟 Topluluk elçisi, 20 🏆 KartBorsa elçisi; davet edene bildirim.
 - Testler: form kontrolleri, mağaza sayfası, şikayet (RLS, tekrar, kendini şikayet, yönetici bildirimi) ve davet akışı kendini geri alan SQL testleriyle denendi; geride test kaydı yok. Gerçek hesapla denenmedi: şikayet gönderme, toplu ekleme kaydı, davetle yeni kayıt.
 - 2 Aralık gece (son): toplu ekleme daha görünür (Kartlar ana sayfasında "📚 Kartlarını koleksiyonuna hızlıca ekle" kutusu: Setten seç / Listeden ekle / Tarayarak ekle; set seçici; set sayfasında "📚 Toplu ekle / sil"), toplu çubuğa "Bende olanları seç" ve "🗑️ Seçilenleri koleksiyondan sil" (onaylı). Hız: preconnect 12 → 4 (+dns-prefetch), kar efekti kaydırırken durur ve dokunmatikte az tane / ~24 fps, toplu seçim kart başına katman yerine tek tıklama dinleyicisi, set seçici sayımları tek geçişte (3 ms), listeden eklemede adlar bir kez normalize.
+
+## ⏸ 2 Aralık 2026 (~23:55) – DEVAM NOKTASI
+Arda "devam" yazınca ÖNCE ona aşağıdaki özetin tamamını tekrar göster (kendisi istedi), sonra ne yapmak istediğini sor.
+
+**Bu akşam yapılanlar (2 Aralık, 20:40–23:55)**
+1. Mağaza: Kart Al'da her zaman görünen "🏪 Mağazanı aç" + alt bilgide bağlantı. Paketler diğer sitelere (TCGplayer, Etsy Plus, Cardmarket, eBay) bakılarak detaylandı. Vitrin: kendi sayfa, logo + kapak, mağaza içi arama, yorum puanı, rozet, çalışma saatleri/kargo/elden teslim, takip, tatil modu, sınırsız ilan, %6. Vitrin Pro: + öne çıkma, doğrulanmış rozet, 6 öne çıkan kart, renk, kampanya bandı, alım listesi, takipçilere bildirim, istatistik, öncelikli destek, %5.
+2. Mağaza sadece fiziksel dükkanı olanlara: adres + tabelalı dükkan fotoğrafı zorunlu; vergi levhası, tabela önünde "KartBorsa + tarih" kağıtlı fotoğraf, dükkan içi fotoğraf, Google Haritalar bağlantısı bilgi@kartborsa.com'a; Yönetim'de onay kontrol listesi ve haritada kontrol düğmesi.
+3. 🚩 Şikayet et (ilan, satıcı, mağaza) + Yönetim → 🚩 Şikayetler.
+4. ⚠️ Çok ucuz ilan uyarısı (sahte kart / dolandırıcılık riski).
+5. 📚 Toplu koleksiyon: Kartlar ana sayfasında "Kartlarını koleksiyonuna hızlıca ekle" kutusu (Setten seç / Listeden ekle / Tarayarak ekle); set sayfasında "📚 Toplu ekle / sil"; çubukta Setteki hepsini seç, Eksiklerimi seç, Bende olanları seç, Seçimi kaldır, Koleksiyona ekle, Koleksiyondan sil.
+6. 📲 Uygulamayı yükle (alt bilgide; iPad'de Safari adımları).
+7. 📖 Rehber: 5 yeni yazı (sat, sakla, fiyat, dil, başlangıç), SSS'ye 3 soru; 12 yazının Google'da bulunan sayfaları (/rehber/...).
+8. 🤝 Arkadaşını davet et: profilde davet bağlantısı, rozetler 1 🤝 / 5 🌟 / 20 🏆.
+9. Hız ve hata düzeltmeleri: kar efekti kaydırırken durur, bağlantı ipuçları 12 → 4, set seçici ve liste eşleştirme hızlandı, toplu seçim hafifledi ve daha belirgin.
+10. Testler: hepsi sahte oturumla ve kendini geri alan veritabanı testleriyle denendi, hata yok; test tablosu "KartBorsa – Mağaza özellikleri test sonuçları" (Sheets).
+
+**Arda'nın yapacakları**
+- iPad'den kendi hesabıyla dene: bir seti "📚 Setten seç" ile ekle, Profil'deki davet kutusu, sahte dükkan adıyla mağaza başvurusu → Yönetim'den reddet.
+- iPad'de "📲 Uygulamayı yükle".
+- Kendi kartlarından 5–10 ilan, 3–5 arkadaşa davet bağlantısı.
+- Yönetim → Mağazalar → IBAN; muhasebeciye vergi kaydı; Resend anahtarı Vault'a; PayTR başvurusu.
+- Bu gece gelebilecek güvenlik uyarısı e-postaları (21:20 ve ~22:45) bizim veritabanı eklerimizden (bilinen).
+- Teklif: kar efekti iPad'de varsayılan kapalı yapılabilir (cevap bekliyor).

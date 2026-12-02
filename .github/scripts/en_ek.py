@@ -8,13 +8,15 @@ Kullanım: python3 en_ek.py cards.json
   3) Kaynakta doğrulanmış nadirlik düzeltmeleri (NADIR) uygulanır.
 Sadece kaynakta birebir bulunan bilgi yazılır; tahmin yapılmaz.
 """
-import json, re, sys, time, urllib.request
+import json, os, re, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 YOL = sys.argv[1] if len(sys.argv) > 1 else 'cards.json'
 TCGDEX = 'https://api.tcgdex.net/v2/en'
 SCRY = 'https://images.scrydex.com/pokemon/'
 UA = {'User-Agent': 'KartBorsa-katalog/1.0 (kartborsa.com)'}
+# Son başarılı TCGdex sonuçları (fiyat-verisi dalında saklanır); TCGdex o an yanıt vermezse setler buradan eklenir
+ONBELLEK = os.environ.get('EN_EK_ONBELLEK', 'veri/en_ek_onbellek.json')
 
 # site set kodu -> (TCGdex set kodu, set adı, seri, çıkış tarihi)  — set katalogda varsa sadece eksik kartlar eklenir
 EK_SETLER = {
@@ -130,14 +132,22 @@ def kart_yap(sid, tid):
             (d.get('effect') or '') if kat != 'Pokémon' else '', d.get('evolveFrom') or '', resim, f'{sid}-{no}']
 
 
+TCGDEX_KAPALI = False
+
+
 def set_al(tid):
-    """TCGdex set bilgisi; geçici hatada 3 tur yeniden dener. Alınamazsa False (betik durmaz, diğer setler eklenir)."""
-    for tur in range(3):
+    """TCGdex set bilgisi; geçici hatada 2 tur yeniden dener. Alınamazsa False (betik durmaz).
+    Bir set hiç alınamazsa TCGdex o an kapalı sayılır; kalan setler de önbellekten gelir (yayın uzamasın)."""
+    global TCGDEX_KAPALI
+    if TCGDEX_KAPALI:
+        return False
+    for tur in range(2):
         try:
             return get(f'{TCGDEX}/sets/{tid}')
         except Exception as e:
-            print(f'  {tid}: {e} — 30 sn sonra yeniden denenecek', flush=True)
-            time.sleep(30)
+            print(f'  {tid}: {e} — 20 sn sonra yeniden denenecek', flush=True)
+            time.sleep(20)
+    TCGDEX_KAPALI = True
     return False
 
 
@@ -154,6 +164,11 @@ gr = [[s, []] for s in kat['sets']]
 for c in kat['cards']:
     gr[c[1]][1].append(c)
 sidx = {s[0]: i for i, s in enumerate(kat['sets'])}
+try:
+    onb = json.load(open(ONBELLEK, encoding='utf-8'))
+except Exception:
+    onb = {}
+onb_degisti = False
 
 # nadirlik düzeltmeleri
 nd = 0
@@ -169,8 +184,26 @@ hatali = []  # TCGdex geçici hatası yüzünden eklenemeyen setler (2 Aralık 2
 for sid, (tid, ad, seri, tarih) in EK_SETLER.items():
     ts = set_al(tid)
     if ts is False:
-        print(f'UYARI {sid}: TCGdex şu an yanıt vermiyor, bu set bu yayında eklenemedi', flush=True)
         hatali.append(sid)
+        o = onb.get(sid)
+        if not o or not o.get('kartlar'):
+            print(f'UYARI {sid}: TCGdex şu an yanıt vermiyor ve önbellek yok, bu set bu yayında eklenemedi', flush=True)
+            continue
+        if sid in sidx:
+            g = gr[sidx[sid]]
+        elif o.get('set'):
+            g = [list(o['set']), []]
+            gr.append(g)
+        else:
+            continue
+        var = {sade(c[2]) for c in g[1]}
+        yeni = [list(c) for c in o['kartlar'] if sade(c[2]) not in var]
+        g[1].extend(yeni)
+        g[1].sort(key=lambda c: nk(c[2]))
+        if sid not in sidx:
+            g[0][4] = len(g[1])
+        eklenen += len(yeni)
+        print(f'UYARI {sid}: TCGdex şu an yanıt vermiyor; önbellekten {len(yeni)} kart eklendi (önbellek tarihi {o.get("tarih", "?")})', flush=True)
         continue
     if not ts:
         print(sid, ': TCGdex seti yok')
@@ -191,6 +224,15 @@ for sid, (tid, ad, seri, tarih) in EK_SETLER.items():
         g[0][4] = len(g[1])
     eklenen += len(yeni)
     print(f'{sid}: TCGdex {len(ts.get("cards") or [])} kart, eksik {len(eksik)}, eklenen {len(yeni)}', flush=True)
+    # önbellek: TCGdex'ten gelen kartlar (eski kayıtlar korunur, yenileri üzerine yazılır)
+    eski = {sade(c[2]): c for c in (onb.get(sid) or {}).get('kartlar', [])}
+    for c in yeni:
+        eski[sade(c[2])] = json.loads(json.dumps(c))
+    kayit = {'tarih': time.strftime('%Y-%m-%d'), 'set': None if sid in sidx else json.loads(json.dumps(g[0])),
+             'kartlar': sorted(eski.values(), key=lambda c: nk(c[2]))}
+    if (onb.get(sid) or {}).get('kartlar') != kayit['kartlar'] or (onb.get(sid) or {}).get('set') != kayit['set']:
+        onb[sid] = kayit
+        onb_degisti = True
 
 gr = [g for g in gr if g[1] or g[0][0] in sidx]  # boş kalan yeni set eklenmez
 sira = sorted(range(len(gr)), key=lambda i: (gr[i][0][3] or '9999', i))
@@ -204,4 +246,7 @@ kat['built'] = time.strftime('%Y-%m-%d')
 json.dump(kat, open(YOL, 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False)
 print(f'Toplam eklenen kart: {eklenen}; {len(kat["sets"])} set, {len(kat["cards"])} kart', flush=True)
 if hatali:
-    print('UYARI: TCGdex hatası yüzünden eklenemeyen setler:', ', '.join(hatali), flush=True)
+    print('UYARI: TCGdex hatası yüzünden canlı alınamayan setler:', ', '.join(hatali), flush=True)
+if onb_degisti and os.path.isdir(os.path.dirname(ONBELLEK) or '.'):
+    json.dump(onb, open(ONBELLEK, 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False)
+    print('Önbellek güncellendi:', ONBELLEK, flush=True)

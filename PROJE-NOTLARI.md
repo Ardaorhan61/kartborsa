@@ -448,3 +448,13 @@ Arda "devam" yazınca ÖNCE ona aşağıdaki özetin tamamını tekrar göster (
 - Veritabanı: supabase-magaza2.sql (magazalar'a 8 sütun, magaza_takip tablosu, magaza_takipci() ve magaza_yeni_ilan tetikleyicisi) Arda'nın onayıyla çalıştırıldı.
 - Kullanım Koşulları'na mağaza metinleri/kampanya maddesi, KVKK'ya kapak görseli ve takip eklendi.
 - Denenmedi: gerçek hesapla Mağazam formunda yeni alanları kaydetmek (kapak yükleme, öne çıkan seçimi).
+
+## 2 Aralık 2026 (gece) – 6 yeni özellik
+- Mağaza sadece fiziksel dükkanı olanlara: adres + tabelalı dükkan fotoğrafı zorunlu, "fiziksel dükkanım var" onayı; vergi levhası, tabela önünde "KartBorsa + tarih" kağıtlı fotoğraf, dükkan içi fotoğraf ve Google Haritalar bağlantısı bilgi@kartborsa.com'a; Yönetim'de onay öncesi kontrol listesi + "📍 Haritada kontrol et" (sadece yönetici).
+- 🚩 Şikayet et: ilan, satıcı profili ve mağaza sayfasında. supabase-sikayet-davet.sql → sikayetler tablosu (günde 15 sınır, aynı hedefe tek açık şikayet, kendini şikayet yok, yöneticiye site içi bildirim). Yönetim → "🚩 Şikayetler" sekmesi (kapat, ilanı kaldır, engelle).
+- ⚠️ Çok ucuz uyarısı: piyasa değeri 300 TL üstü kartlarda fiyat < %40 (Excellent %35, Good %30, Played %20, Hasarlı %15) ise ilan satırında rozet + ilan detayında uyarı.
+- 📚 Toplu ekle (set sayfasında seçerek, "Setteki hepsini / Eksiklerimi seç") ve 📋 Listeden ekle (her satır "2x Kart adı 123"), Koleksiyonum'da da düğmeler.
+- 📲 Uygulamayı yükle: alt bilgide düğme, Android/Chrome'da gerçek yükleme penceresi, iPhone/iPad'de Safari adımları; telefonda 2. ziyaretten sonra bir kez bant.
+- 📖 Rehber: veriler index.html'deki rehber-veri JSON bloğunda (tek kaynak); 5 yeni yazı (sat, sakla, fiyat, dil, baslangic) + SSS'ye 3 soru; seo.py /rehber/ ve /rehber/<id>/ statik sayfalarını ve sitemap-rehber-1.xml'i üretir; ?rehber=<id> siteyi o yazıda açar.
+- 🤝 Arkadaşını davet et: profil sayfasında davet kutusu (bağlantı: ?davet=<kullanıcı adı>), kayıttan sonra davet_kaydet() (hesap ≤7 gün, bir kez), davet_sayisi() sadece e-postası onaylı üyeleri sayar; rozetler 1 🤝 Davetçi, 5 🌟 Topluluk elçisi, 20 🏆 KartBorsa elçisi; davet edene bildirim.
+- Testler: form kontrolleri, mağaza sayfası, şikayet (RLS, tekrar, kendini şikayet, yönetici bildirimi) ve davet akışı kendini geri alan SQL testleriyle denendi; geride test kaydı yok. Gerçek hesapla denenmedi: şikayet gönderme, toplu ekleme kaydı, davetle yeni kayıt.

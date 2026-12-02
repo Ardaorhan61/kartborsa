@@ -3850,6 +3850,7 @@ async function ymTakas(ic){
 .mgz-logo{width:48px;height:48px;border-radius:12px;object-fit:cover;background:var(--panel2);flex:0 0 48px;display:flex;align-items:center;justify-content:center;font-size:22px}
 .mgz-bas{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .mgz-sayfa{--mgz:var(--accent)}
+.mgz-kanit{margin-top:12px;padding:12px;border:1px solid rgba(79,209,197,.5);border-radius:12px;background:rgba(79,209,197,.06)}
 .mgz-pro-ayar{margin-top:14px;padding:12px;border:1px dashed rgba(255,203,61,.6);border-radius:12px;background:rgba(255,203,61,.05)}
 .mgz-oc{display:flex;flex-direction:column;gap:4px;max-height:200px;overflow:auto;margin-top:6px}.mgz-oc label{display:flex;gap:6px;align-items:center}
 .mgz-sayfa h2{color:var(--mgz)}
@@ -3886,7 +3887,7 @@ const MGZ_PAKET={vitrin:{ad:'Vitrin',ozellik:[
   '✅ Vitrin paketindeki tüm özellikler, artı:',
   '🏆 Ana sayfadaki "Öne çıkan mağazalar" bölümünde yer alma',
   '📚 Kart sattığın set sayfalarının en üstünde gösterilme',
-  '✔ "Doğrulanmış mağaza" rozeti (dükkanın gerçekten sana ait olduğu kontrol edilir)',
+  '✔ "Doğrulanmış mağaza" rozeti',
   '📌 Mağaza sayfanın en üstüne 6 öne çıkan kart sabitleme',
   '🎨 Mağaza sayfan için kendi renk teman',
   '🏷 Kampanya bandı: "Bu hafta tüm kartlarda %10 indirim" gibi bir duyuru mağazanın en üstünde',
@@ -3966,7 +3967,8 @@ async function mgzAc(slug){
   kutu.append(el('div',{style:'display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap'},
       el('button',{class:'btn sec',onclick:async()=>{try{if(navigator.share)await navigator.share({title:m.ad+' – KartBorsa',url:bag});else{await navigator.clipboard.writeText(bag);toast('Mağaza bağlantısı kopyalandı');}}catch(e){}}},'🔗 Paylaş'),
       el('button',{class:'btn sec',onclick:closeModal},'Kapat')));
-  if(!mgzAktif(m))kutu.append(el('div',{class:'note',style:'margin:10px 0',text:'Bu mağaza henüz yayında değil; şu an sadece sen görüyorsun.'}));
+  if(!mgzAktif(m))kutu.append(el('div',{class:'note',style:'margin:10px 0',text:benim?'Bu mağaza henüz yayında değil; şu an sadece sen görüyorsun.':'Bu mağaza henüz yayında değil (yönetici görünümü).'}));
+  if(!benim&&typeof YONETICI!=='undefined'&&YONETICI&&(m.adres||m.sehir))kutu.append(el('a',{class:'btn sec',style:'margin:4px 0;display:inline-block',target:'_blank',rel:'noopener',href:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([m.ad,m.adres,m.sehir].filter(Boolean).join(' '))},'📍 Adresi Google Haritalar\'da kontrol et'));
   if(pro&&m.kampanya)kutu.append(el('div',{class:'mgz-kampanya',text:'🏷 '+m.kampanya}));
   if(m.kapak_url)kutu.append(el('img',{class:'mgz-kapak',src:guvenliUrl(m.kapak_url),alt:'',loading:'lazy'}));
   if(m.tatil)kutu.append(el('div',{class:'note',style:'margin:10px 0;border-color:#d29922',text:'🏖 Bu mağaza şu an tatilde. Ürünlere bakabilirsin ama cevap gecikebilir.'}));
@@ -4009,6 +4011,17 @@ async function mgzAc(slug){
 }
 
 /* --- profil → 🏪 Mağazam --- */
+function mgzKanitKutu(m){const konu='Mağaza belgeleri – '+(m&&m.ad?m.ad:'')+(m&&m.slug?' ('+m.slug+')':'');
+  const govde='Merhaba,\n\nKartBorsa mağaza başvurum için belgeler ektedir.\n\nMağaza: '+(m&&m.ad||'')+'\nTicari unvan: \nDükkan adresi: '+(m&&m.adres||'')+'\nGoogle Haritalar bağlantısı: \n\nEkler:\n1) Vergi levhası\n2) Dükkanın tabelası önünde, üzerinde "KartBorsa" ve bugünün tarihi yazan bir kağıtla çekilmiş fotoğraf\n3) Dükkanın içinden kart rafı / vitrin fotoğrafı\n';
+  return el('div',{class:'mgz-kanit'},el('div',{style:'font-weight:700',text:'🧾 Gerçek dükkan kanıtı'}),
+    el('div',{class:'small',style:'margin-top:4px',text:'KartBorsa mağazaları sadece fiziksel kart dükkanı olan işletmelere açık. Başvurun, aşağıdakiler bilgi@kartborsa.com adresine gelip kontrol edilmeden onaylanmaz:'}),
+    el('ol',{class:'small',style:'margin:6px 0 0;padding-left:20px'},
+      el('li',{text:'Vergi levhası (dükkanın adına ya da sahibinin adına)'}),
+      el('li',{text:'Dükkanın tabelası önünde, üzerinde "KartBorsa" ve bugünün tarihi yazan bir kağıtla çekilmiş fotoğraf'}),
+      el('li',{text:'Dükkanın içinden kart rafı ya da vitrin fotoğrafı'}),
+      el('li',{text:'Dükkanın Google Haritalar bağlantısı (varsa)'})),
+    el('div',{class:'muted small',style:'margin-top:6px',text:'Belgeler sitede yayınlanmaz, sadece kontrol için kullanılır. Gerekirse kısa bir görüntülü görüşme de isteyebiliriz.'}),
+    el('a',{class:'btn sec',style:'margin-top:8px;display:inline-block',href:'mailto:bilgi@kartborsa.com?subject='+encodeURIComponent(konu)+'&body='+encodeURIComponent(govde)},'📧 Belgeleri e-postayla gönder'));}
 async function drawMagazam(area){
   area.innerHTML='';area.append(el('div',{class:'muted',text:'Yükleniyor…'}));
   await mgzYukle();area.innerHTML='';const m=MAGAZAM,ak=mgzAktif(m),suresiDoldu=m&&m.durum==='aktif'&&!ak;
@@ -4016,7 +4029,7 @@ async function drawMagazam(area){
     if(ak){const gun=Math.ceil((new Date(m.bitis)-Date.now())/864e5);renk='var(--ok)';
       metin=`✅ Mağazan yayında · ${MGZ_PAKET[m.paket].ad} (${m.donem==='yillik'?'yıllık':'aylık'}) · bitiş: ${fmtDay(m.bitis)}`+(gun<=7?` · ${gun} gün kaldı. Süre bitmeden yenilemek için bilgi@kartborsa.com adresine yaz.`:'');}
     else if(suresiDoldu){renk='#d29922';metin='⏰ Mağazanın süresi doldu, şu an herkese görünmüyor. Aşağıdan paketini seçip "Yenileme talebi gönder"e bas; ödeme bilgileri e-postana gelir.';}
-    else if(m.durum==='beklemede'){renk='#d29922';metin=`⏳ Başvurun alındı (${MGZ_PAKET[m.paket].ad}, ${m.donem==='yillik'?'yıllık '+tl(mgzTutar(m.paket,'yillik')):'aylık '+tl(mgzTutar(m.paket,'aylik'))}). Ödeme bilgileri (havale/EFT) e-posta adresine gönderilecek. Ödemen onaylanınca mağazan yayına girer.`;}
+    else if(m.durum==='beklemede'){renk='#d29922';metin=`⏳ Başvurun alındı (${MGZ_PAKET[m.paket].ad}, ${m.donem==='yillik'?'yıllık '+tl(mgzTutar(m.paket,'yillik')):'aylık '+tl(mgzTutar(m.paket,'aylik'))}). Önce aşağıdaki dükkan belgelerini e-postayla gönder; kontrol edilince ödeme bilgileri (havale/EFT) e-posta adresine gelir. Ödemen onaylanınca mağazan yayına girer.`;}
     else if(m.durum==='askida'){renk='var(--danger)';metin='⛔ Mağazan askıya alındı.'+not+' Soruların için bilgi@kartborsa.com';}
     else if(m.durum==='reddedildi'){renk='var(--danger)';metin='❌ Başvurun onaylanmadı.'+not+' Bilgileri düzeltip tekrar gönderebilirsin.';}
     area.append(el('div',{class:'mgz-durum',style:'border-color:'+renk},el('div',{style:'font-weight:600',text:metin}),
@@ -4025,9 +4038,11 @@ async function drawMagazam(area){
         ak?el('button',{class:'btn sec',onclick:async()=>{try{await navigator.clipboard.writeText('https://www.kartborsa.com/?magaza='+m.slug);toast('Bağlantı kopyalandı');}catch(e){}}},'🔗 Bağlantıyı kopyala'):null),
       ak?(()=>{const ts=el('span');SB.rpc('magaza_takipci',{m:m.id}).then(r=>{if(!r.error)ts.append(stat(r.data,'takipçi'));},()=>{});
         return el('div',{class:'pstats',style:'margin-top:8px'},stat(mgzIlanlar(m).length,'aktif ilan'),m.paket==='pro'?stat(m.ziyaret||0,'mağaza ziyareti'):null,m.paket==='pro'?ts:null);})():null,
-      ak&&m.paket!=='pro'?el('div',{class:'muted small',style:'margin-top:6px',text:'Ziyaret istatistiği ve ana sayfada öne çıkma Vitrin Pro\'da. Pakete geçmek için bilgi@kartborsa.com adresine yaz.'}):null));
+      ak&&m.paket!=='pro'?el('div',{class:'muted small',style:'margin-top:6px',text:'Ziyaret istatistiği ve ana sayfada öne çıkma Vitrin Pro\'da. Pakete geçmek için bilgi@kartborsa.com adresine yaz.'}):null,
+      (m.durum==='beklemede'||m.durum==='reddedildi')?mgzKanitKutu(m):null));
   }else area.append(el('div',{class:'card',style:'margin-bottom:12px'},el('h3',{style:'font-size:18px;margin:0 0 4px',text:'🏪 Dükkanın için KartBorsa mağazası aç'}),
-    el('div',{class:'muted small',text:'Kart dükkanları ve büyük satıcılar için: kendi mağaza sayfan, rozetin ve öne çıkma. Aylık ya da yıllık ödenir; yıllıkta 2 ay bedava.'})));
+    el('div',{class:'muted small',text:'Sadece fiziksel kart dükkanı olan işletmeler için: kendi mağaza sayfan, rozetin ve öne çıkma. Aylık ya da yıllık ödenir; yıllıkta 2 ay bedava. Dükkanın yoksa kartlarını normal ilan vererek satmaya devam edebilirsin.'}),
+    mgzKanitKutu(null)));
   // paket ve dönem
   let paket=m?m.paket:'vitrin',donem=m?m.donem:'aylik';const kilitli=ak;
   const paketler=el('div',{class:'mgz-paketler'}),ozet=el('div',{class:'small',style:'margin:6px 0 2px;font-weight:600'});
@@ -4043,7 +4058,7 @@ async function drawMagazam(area){
   // form
   const v=m||{},f={ad:el('input',{maxlength:'60',placeholder:'Örn. Kart Dünyası Kadıköy',value:v.ad||''}),slug:el('input',{maxlength:'40',placeholder:'kart-dunyasi-kadikoy',value:v.slug||''}),
     aciklama:el('textarea',{maxlength:'600',rows:'3',placeholder:'Dükkanını anlat: hangi oyunlar, kapalı ürünler, kargo, çalışma saatleri…'}),
-    sehir:el('input',{maxlength:'40',value:v.sehir||(PROFILE&&PROFILE.city)||''}),adres:el('input',{maxlength:'200',placeholder:'Dükkanın adresi (isteğe bağlı)',value:v.adres||''}),
+    sehir:el('input',{maxlength:'40',value:v.sehir||(PROFILE&&PROFILE.city)||''}),adres:el('input',{maxlength:'200',placeholder:'Dükkanın açık adresi (mahalle, sokak, no)',value:v.adres||''}),dukkan:el('input',{type:'checkbox',style:'width:auto'}),
     ig:el('input',{maxlength:'40',placeholder:'@ olmadan',value:v.instagram||(PROFILE&&PROFILE.instagram)||''}),wa:el('input',{maxlength:'20',inputmode:'tel',placeholder:'05xx xxx xx xx',value:v.whatsapp||(PROFILE&&PROFILE.whatsapp)||''}),
     web:el('input',{maxlength:'200',placeholder:'https://… (isteğe bağlı)',value:v.web||''}),logo:el('input',{type:'file',accept:'image/*'}),
     kapak:el('input',{type:'file',accept:'image/*'}),saat:el('input',{maxlength:'120',placeholder:'Örn. Hafta içi 11:00–20:00, Pazar kapalı',value:v.calisma_saatleri||''}),
@@ -4077,6 +4092,9 @@ async function drawMagazam(area){
       if(slug.length<3){msg.textContent='Mağaza adresi en az 3 harf olmalı.';return;}
       if(!ig&&!wa){msg.textContent='Instagram ya da WhatsApp\'tan en az birini yaz.';return;}
       if(web&&!/^https:\/\/[^\s"'<>\\]+$/i.test(web)){msg.textContent='Web sitesi https:// ile başlamalı.';return;}
+      if(f.sehir.value.trim().length<2||f.adres.value.trim().length<10){msg.textContent='Dükkanının şehrini ve açık adresini yaz.';return;}
+      if(yeni&&!f.dukkan.checked){msg.textContent='Mağaza sadece fiziksel kart dükkanı olan işletmelere açık; onay kutusunu işaretle.';return;}
+      if(yeni&&!kapakBlob&&!(m&&m.kapak_url)){msg.textContent='Dükkanının dışarıdan, tabelası görünen bir fotoğrafını kapak görseli olarak ekle.';return;}
       if(yeni&&!f.onay.checked){msg.textContent='Devam etmek için mağaza ve abonelik koşullarını kabul etmelisin.';return;}
       btn.disabled=true;msg.style.color='';msg.textContent='Kaydediliyor…';
       try{let logo_url=m?m.logo_url:null;
@@ -4101,10 +4119,10 @@ async function drawMagazam(area){
     el('div',{class:'small muted',style:'margin-top:12px',text:'3. Mağaza bilgileri (herkese açık görünür)'}),
     lbl('Mağaza adı *',f.ad),lbl('Mağaza adresi *',f.slug,'(bağlantıda görünür; sadece harf, rakam ve tire)'),slugMsg,
     lbl('Logo',f.logo,'(kare bir resim önerilir)'),logoOn,lbl('Açıklama',f.aciklama),
-    el('div',{class:'cols',style:'gap:10px'},el('div',{},lbl('Şehir',f.sehir)),el('div',{},lbl('Adres',f.adres))),
+    el('div',{class:'cols',style:'gap:10px'},el('div',{},lbl('Şehir *',f.sehir)),el('div',{},lbl('Dükkan adresi *',f.adres))),
     el('div',{class:'cols',style:'gap:10px'},el('div',{},lbl('Instagram',f.ig)),el('div',{},lbl('WhatsApp',f.wa))),
     lbl('Web sitesi',f.web),
-    lbl('Kapak görseli',f.kapak,'(mağaza sayfanın üstünde geniş görünür; yatay bir dükkan ya da vitrin fotoğrafı iyi olur)'),kapakOn,
+    lbl('Dükkan fotoğrafı (kapak görseli) *',f.kapak,'(dükkanının dışarıdan, tabelası görünen yatay bir fotoğrafı; mağaza sayfanın üstünde görünür)'),kapakOn,
     lbl('Çalışma saatleri',f.saat),lbl('Kargo bilgisi',f.kargo),
     el('label',{class:'small',style:'display:flex;gap:8px;align-items:center;margin-top:10px'},f.elden,'🤝 Dükkandan elden teslim yapıyorum'),
     el('label',{class:'small',style:'display:flex;gap:8px;align-items:center;margin-top:6px'},f.tatil,'🏖 Tatil modu (mağazanda "Tatilde" yazar)'),
@@ -4114,7 +4132,9 @@ async function drawMagazam(area){
       lbl('🏷 Kampanya bandı',f.kampanya,'(mağazanın en üstünde duyuru olarak görünür; boş bırakırsan görünmez)'),
       el('div',{class:'small',style:'margin-top:10px'},'📌 Öne çıkan kartlar ',ocSay),ocKutu,
       el('div',{class:'muted small',style:'margin-top:8px',text:'🛒 Alım listesi için Kart Al → Arıyorum bölümünden aradığın kartları ekle; mağazanda "Bu kartları alıyoruz" diye çıkar.'})),
-    yeni?el('label',{class:'small',style:'display:flex;gap:8px;align-items:flex-start;margin-top:12px'},f.onay,
+    yeni?el('label',{class:'small',style:'display:flex;gap:8px;align-items:flex-start;margin-top:12px'},f.dukkan,
+      el('span',{},'Fiziksel bir kart dükkanım var. Vergi levhamı ve dükkan fotoğraflarımı bilgi@kartborsa.com adresine göndereceğim; belgeler kontrol edilmeden mağazamın açılmayacağını biliyorum.')):null,
+    yeni?el('label',{class:'small',style:'display:flex;gap:8px;align-items:flex-start;margin-top:8px'},f.onay,
       el('span',{},el('a',{href:'kosullar.html#magaza',target:'_blank',rel:'noopener'},'Mağaza ve abonelik koşullarını'),' okudum, kabul ediyorum. Ödeme havale/EFT ile alınır; mağazam ödeme onaylanınca yayına girer.')):null,
     el('div',{style:'display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px'},btn,msg));
   area.append(el('div',{class:'card'},form));
@@ -4146,7 +4166,7 @@ async function ymMagazalar(ic){
       el('td',{class:'small'},el('div',{style:'color:'+dur[1],text:dur[0]}),m.bitis?el('div',{class:'muted',text:'bitiş '+ymTarih(m.bitis)}):null,m.paket==='pro'?el('div',{class:'muted',text:(m.ziyaret||0)+' ziyaret'}):null,m.yonetici_notu?el('div',{class:'muted',text:'Not: '+m.yonetici_notu}):null),
       el('td',{},
         m.eposta&&!ak?el('a',{class:'btn sec',href:'mailto:'+encodeURIComponent(m.eposta)+'?subject='+encodeURIComponent(konu)+'&body='+encodeURIComponent(govde)},'📧 Ödeme bilgisi gönder'):null,
-        !ak?el('button',{class:'btn',onclick:async()=>{if(!confirm(`${m.ad}: ${tl(tutar)} ödemesi alındı mı? Mağaza ${ay} ay yayında olacak.`))return;const x=await ymIslem(()=>SB.rpc('kb_y_magaza_onayla',{m:m.id,ay}),'Mağaza yayında ✓');if(x)yen();}},'✅ Ödeme alındı · aktif et'):null,
+        !ak?el('button',{class:'btn',onclick:async()=>{if(!confirm(`${m.ad}: onaylamadan önce kontrol et:\n\n✔ Vergi levhası e-postayla geldi ve adı tutuyor\n✔ Tabela önünde "KartBorsa + tarih" kağıtlı fotoğraf geldi\n✔ Adres Google Haritalar'da gerçekten bir dükkan\n✔ ${tl(tutar)} ödemesi hesabına geçti\n\nHepsi tamamsa mağaza ${ay} ay yayında olacak. Onaylıyor musun?`))return;const x=await ymIslem(()=>SB.rpc('kb_y_magaza_onayla',{m:m.id,ay}),'Mağaza yayında ✓');if(x)yen();}},'✅ Ödeme alındı · aktif et'):null,
         ak?el('button',{class:'btn sec',onclick:async()=>{if(!confirm(`${m.ad}: süre 1 ay uzatılsın mı? (ödeme alındıysa)`))return;const x=await ymIslem(()=>SB.rpc('kb_y_magaza_onayla',{m:m.id,ay:1}),'1 ay uzatıldı');if(x)yen();}},'+1 ay'):null,
         ak?el('button',{class:'btn sec',onclick:async()=>{if(!confirm(`${m.ad}: süre 12 ay uzatılsın mı? (ödeme alındıysa)`))return;const x=await ymIslem(()=>SB.rpc('kb_y_magaza_onayla',{m:m.id,ay:12}),'12 ay uzatıldı');if(x)yen();}},'+12 ay'):null,
         ak?el('button',{class:'btn sec',onclick:async()=>{const n=prompt(m.ad+' askıya alınsın mı? Mağaza hemen gizlenir.\n\nSebep (mağaza sahibi görür):','');if(n===null)return;const x=await ymIslem(()=>SB.rpc('kb_y_magaza_durum',{m:m.id,yeni_durum:'askida',notu:n||null}),'Askıya alındı');if(x)yen();}},'Askıya al'):null,

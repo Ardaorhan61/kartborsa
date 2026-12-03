@@ -178,13 +178,18 @@ header::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px
 .kbara button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:99px;padding:5px 12px;font:600 13px Inter;cursor:pointer;transition:.15s}
 .kbara button:hover{border-color:var(--accent);color:var(--accent)}
 .kbfan{position:relative;height:250px}
-.kbfan .ctile{position:absolute;width:138px;top:10px;left:50%;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.kbfan .ctile{position:absolute;width:clamp(84px,26%,124px);top:14px;left:50%;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .kbfan .ctile .cname,.kbfan .ctile .cset,.kbfan .ctile .cval{display:none}
-.kbfan .ctile:nth-child(1){transform:translateX(-115%) rotate(-11deg) translateY(18px)}
-.kbfan .ctile:nth-child(2){transform:translateX(-50%) rotate(0);z-index:2}
-.kbfan .ctile:nth-child(3){transform:translateX(15%) rotate(11deg) translateY(18px)}
-.kbfan:hover .ctile:nth-child(1){transform:translateX(-125%) rotate(-15deg) translateY(10px)}
-.kbfan:hover .ctile:nth-child(3){transform:translateX(25%) rotate(15deg) translateY(10px)}
+/* 5 kartlık yelpaze (4 Aralık 2026) */
+.kbfan .ctile.f0{transform:translateX(-50%) rotate(0);z-index:3}
+.kbfan .ctile.f1{left:31%;transform:translateX(-50%) rotate(-8deg) translateY(12px);z-index:2}
+.kbfan .ctile.f2{left:69%;transform:translateX(-50%) rotate(8deg) translateY(12px);z-index:2}
+.kbfan .ctile.f3{left:14%;transform:translateX(-50%) rotate(-16deg) translateY(32px);z-index:1}
+.kbfan .ctile.f4{left:86%;transform:translateX(-50%) rotate(16deg) translateY(32px);z-index:1}
+.kbfan:hover .ctile.f1{transform:translateX(-56%) rotate(-10deg) translateY(8px)}
+.kbfan:hover .ctile.f2{transform:translateX(-44%) rotate(10deg) translateY(8px)}
+.kbfan:hover .ctile.f3{transform:translateX(-62%) rotate(-19deg) translateY(26px)}
+.kbfan:hover .ctile.f4{transform:translateX(-38%) rotate(19deg) translateY(26px)}
 .kbfan .ctile:hover{z-index:4}
 .kbfan .lbl{position:absolute;bottom:-4px;left:0;right:0;text-align:center;font-size:12px;color:var(--muted)}
 .kbrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;margin:14px 0 4px}
@@ -199,7 +204,7 @@ header::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px
 .kbtop img{width:34px;height:47px;object-fit:cover;border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .kbtop .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:14px}
 .kbtop .v{font-size:12px;color:var(--muted);text-align:right}
-@media(max-width:760px){.kbhero{grid-template-columns:1fr;padding:18px}.kbhero h2{font-size:23px}.kbfan{height:215px}.kbfan .ctile{width:122px}.kbrow{grid-template-columns:1fr}}
+@media(max-width:760px){.kbhero{grid-template-columns:1fr;padding:18px}.kbhero h2{font-size:23px}.kbfan{height:200px}.kbrow{grid-template-columns:1fr}}
 footer{border-top:1px solid var(--line);margin-top:30px;position:relative}
 footer .kbfoot{display:flex;align-items:center;gap:8px;font:700 14px "Space Grotesk",Inter;color:var(--text);margin-bottom:8px}
 @media (prefers-reduced-motion:reduce){.logo .dot::after,.kbgun .cimg{animation:none}.kbfan .ctile,.ctile .cimg::after{transition:none}}
@@ -607,9 +612,9 @@ function vitrinVeri(){
   const sirayaEkle=(liste,kayit,sinir)=>{if(liste.length===sinir&&kayit[0]<=liste.at(-1)[0])return;
     const i=liste.findIndex(x=>x[0]<kayit[0]);if(i===-1)liste.push(kayit);else liste.splice(i,0,kayit);if(liste.length>sinir)liste.pop();};
   for(let i=0;i<CAT.cards.length;i++){const c=CAT.cards[i];if(dilOf(c)!==DIL)continue;n++;
-    const mv=OZET?mainValue(OZET.c[c[14]]):null;if(!mv||!c[13])continue;sirayaEkle(kart,[mv.tl,i],9);const p=pct(mv.tl,mv.prev);if(p!=null&&p>0.5&&mv.tl>=50)sirayaEkle(yuk,[p,i,mv.tl],6);}
-  const g=gunKarti();let one=kart.slice(0,3).map(x=>x[1]);
-  if(one.length<3){one=[];for(let i=CAT.cards.length-1;i>=0&&one.length<3;i--){const c=CAT.cards[i];if(dilOf(c)===DIL&&c[13]&&rarSeviye(c[3])>=3&&i!==g)one.push(i);}}
+    const mv=OZET?mainValue(OZET.c[c[14]]):null;if(!mv||!c[13])continue;sirayaEkle(kart,[mv.tl,i],11);const p=pct(mv.tl,mv.prev);if(p!=null&&p>0.5&&mv.tl>=50)sirayaEkle(yuk,[p,i,mv.tl],6);}
+  const g=gunKarti();let one=kart.slice(0,5).map(x=>x[1]);
+  if(one.length<5){for(let i=CAT.cards.length-1;i>=0&&one.length<5;i--){const c=CAT.cards[i];if(dilOf(c)===DIL&&c[13]&&rarSeviye(c[3])>=3&&i!==g&&!one.includes(i))one.push(i);}}
   const v={kart,yuk,g,one,n,uzunluk:CAT.cards.length,ozet:OZET,magic:OZET?.__mg,gun:bugun};VITRIN_VERI.set(DIL,v);return v;
 }
 function vitrin(){
@@ -617,7 +622,7 @@ function vitrin(){
   const ss=CAT.sets.filter(x=>setDil(x)===DIL).length,il=active().filter(l=>BYID[l.card_id]!=null&&dilOf(CAT.cards[BYID[l.card_id]])===DIL).length;
   const ara=q=>{const once=$('#cq').value;$('#cq').value=q;runCat();if(!once){try{history.pushState(Object.assign({},history.state||{kb:1},{q,v:'katalog',card:null,y:0}),'');}catch(e){}}window.scrollTo({top:$('#cq').getBoundingClientRect().top+scrollY-90,behavior:'smooth'});};
   const oneri=DIL==='mg'?['Black Lotus','Lightning Bolt','Sol Ring','Counterspell','The One Ring','Ragavan']:DIL==='cp'?['Johnny Silverhand','Judy','Panam','Adam Smasher','Lucy','Mantis Blades']:DIL==='ja'?['リザードン','ピカチュウ','ミュウツー','ブラッキー','ゲンガー','イーブイ']:['Charizard','Pikachu','Mewtwo','Umbreon','Gengar','Eevee'];
-  const fan=el('div',{class:'kbfan'});[one[1],one[0],one[2]].filter(x=>x!=null).forEach(i=>fan.append(tileFor(i,true)));
+  const fan=el('div',{class:'kbfan'});[3,1,0,2,4].forEach(k=>{if(one[k]==null)return;const t=tileFor(one[k],true);t.classList.add('f'+k);fan.append(t);});
   fan.append(el('div',{class:'lbl',text:kart.length?'💎 Katalogun en değerli kartları':'✨ Öne çıkan kartlar'}));
   const hero=el('div',{class:'kbhero'},
     el('div',{},el('h2',{},'Kartını bul, ',el('em',{},'değerini gör'),', güvenle al-sat.'),
@@ -634,7 +639,7 @@ function vitrin(){
         mv?el('div',{class:'price',style:'margin-top:6px',text:'≈ '+tlx(mv.tl)}):null,el('div',{class:'muted small',style:'margin-top:4px'},'Her gün yeni bir kart seçilir.')))));}
   const top=el('div',{class:'kbtop'});
   yuk.slice(0,6).forEach(([p,i,v])=>{const c=CAT.cards[i];top.append(el('div',{onclick:()=>openCard(i)},pxImg(imgLarge(c),96,80,{alt:''}),el('span',{class:'n',text:c[0]}),el('span',{class:'v'},tlx(v),el('br'),chg(p))));});
-  if(!yuk.length){kart.slice(3,9).forEach(([v,i])=>{const c=CAT.cards[i];top.append(el('div',{onclick:()=>openCard(i)},pxImg(imgLarge(c),96,80,{alt:''}),el('span',{class:'n',text:c[0]}),el('span',{class:'v',text:tlx(v)})));});
+  if(!yuk.length){kart.slice(5,11).forEach(([v,i])=>{const c=CAT.cards[i];top.append(el('div',{onclick:()=>openCard(i)},pxImg(imgLarge(c),96,80,{alt:''}),el('span',{class:'n',text:c[0]}),el('span',{class:'v',text:tlx(v)})));});
     if(!kart.length)top.append(el('div',{class:'muted small',style:'cursor:default',text:OZET?'Fiyat bilgisi yok.':'Fiyatlar yükleniyor…'}));}
   row.append(el('div',{class:'kbbox'},el('h3',{},yuk.length?'🔥 Bugün yükselenler':'💎 En değerli kartlar'),top,OZET?el('div',{style:'margin-top:8px'},el('a',{href:'#',class:'small',onclick:e=>{e.preventDefault();go('piyasa');}},'Tüm piyasa →')):null));
   return el('div',{},hero,row);}
@@ -4856,6 +4861,13 @@ body.t3 .kbfan .ctile{position:absolute;display:block;background:none;border:0;p
 body.t3 .kbfan .ctile .cname,body.t3 .kbfan .ctile .cset,body.t3 .kbfan .ctile .cval{display:none!important}
 body.t3 .kbfan .ctile .cimg{overflow:hidden}
 body.t3 .kbfan .ctile::after{display:none}
+/* 5 kartlık yelpaze Albüm tasarımında da yelpaze dursun (4 Aralık 2026) */
+body.t3 .kbfan .ctile.f0{transform:translateX(-50%)!important}
+body.t3 .kbfan .ctile.f1{transform:translateX(-50%) rotate(-8deg) translateY(12px)!important}
+body.t3 .kbfan .ctile.f2{transform:translateX(-50%) rotate(8deg) translateY(12px)!important}
+body.t3 .kbfan .ctile.f3{transform:translateX(-50%) rotate(-16deg) translateY(32px)!important}
+body.t3 .kbfan .ctile.f4{transform:translateX(-50%) rotate(16deg) translateY(32px)!important}
+body.t3 .kbfan .ctile:hover{z-index:4}
 body.t3 .kbfan .cgrid,body.t3 .kbfan{background:none;border:0;padding:0}
 
 /* --- ana sayfa blokları --- */

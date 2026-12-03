@@ -1,0 +1,68 @@
+
+/* ===== 3 Aralık 2026 (2. tur): yan menü düzeni (pkmn.gg / Collectr / borsa uygulamaları gibi) + yeni yazı tipi. Sadece görünüm. ===== */
+body,input,select,textarea,button{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
+h1,h2,h3,.series,.setname,.cname{font-family:"Plus Jakarta Sans",Inter,sans-serif}
+h1,h2{font-weight:800}
+/* menü simgeleri (her boyutta) */
+header nav button::before{content:'•';font-size:18px;line-height:1;width:24px;text-align:center;flex:0 0 auto;filter:grayscale(.4);opacity:.85;transition:filter .15s,opacity .15s,transform .15s}
+header nav button[data-v=katalog]::before{content:'🃏'}header nav button[data-v=piyasa]::before{content:'📈'}
+header nav button[data-v=al]::before{content:'🛒'}header nav button[data-v=ver]::before{content:'➕'}
+header nav button[data-v=rehber]::before{content:'📖'}header nav button[data-v=takas]::before{content:'🔁'}
+header nav button[data-v=deste]::before{content:'🗂️'}header nav button[data-v=yonetim]::before{content:'🛡️'}
+header nav button[data-v=profil]::before{content:'👤'}
+header nav button.on::before,header nav button:hover::before{filter:none;opacity:1}
+header nav button:hover::before{transform:scale(1.12)}
+header nav button[style*="none"]{display:none!important}
+
+@media (min-width:761px){
+  body{padding-left:var(--yan)}
+  header{position:fixed!important;top:0;left:0;bottom:0;width:var(--yan);z-index:30;border-bottom:0!important;border-right:1px solid var(--kenar);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 7%,var(--panel)),var(--panel) 220px)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  header::-webkit-scrollbar{display:none}
+  header::after{left:auto!important;right:-1px;top:0;bottom:0!important;width:2px;height:auto!important;opacity:.8!important;
+    background:linear-gradient(180deg,var(--t-Grass),var(--t-Fire),var(--t-Water),var(--t-Lightning),var(--t-Psychic))!important}
+  header .bar{flex-direction:column;flex-wrap:nowrap;align-items:stretch;min-height:100%;max-width:none;padding:18px 14px 16px;gap:14px}
+  header .logo{padding:2px 6px 6px}
+  #oyunSec{flex-direction:column;border-radius:16px;margin:0!important;padding:4px;gap:3px}
+  #oyunSec button{text-align:left;border-radius:12px;padding:9px 12px;font-size:14px}
+  #dilSec{border-radius:14px;margin:0!important}
+  #dilSec button{flex:1;border-radius:10px}
+  header nav{order:0!important;flex-direction:column;width:auto;margin:4px 0 0!important;gap:3px;overflow:visible;flex:1}
+  header nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-radius:12px!important;padding:10px 12px!important;font-size:15px;color:var(--muted)}
+  header nav button:hover{background:var(--yuz)!important;color:var(--text)}
+  header nav button.on{background:color-mix(in srgb,var(--accent) 15%,transparent)!important;color:var(--text)!important}
+  header nav button::after{left:-14px!important;right:auto!important;top:9px;bottom:9px!important;width:4px;height:auto!important;border-radius:0 4px 4px 0!important;transform:scaleY(0)!important}
+  header nav button.on::after{transform:scaleY(1)!important;display:block!important}
+  header nav #navProfil,header nav #navProfil:not(.on){margin:auto 0 0!important;padding:11px 12px!important;border:1px solid var(--kenar)!important;background:var(--panel2)!important;color:var(--text)}
+  header nav #navProfil.on{background:color-mix(in srgb,var(--accent) 15%,transparent)!important}
+  header nav #navProfil::after{display:none!important}
+  .kbtemalar{margin:0!important;position:static!important;justify-content:flex-start}
+  main{max-width:1440px;padding:30px 32px 90px}
+  footer{max-width:1440px;padding-left:32px;padding-right:32px}
+  .modal{z-index:60}.toast{z-index:70}
+}
+@media (min-width:1100px){body{--yan:252px}}
+/* iPad dikey / küçük ekran: sadece simgeli dar menü */
+@media (min-width:761px) and (max-width:1099px){
+  body{--yan:92px}
+  header .bar{padding:14px 8px;gap:10px;align-items:center}
+  header .logo h1{display:none}
+  header .logo{padding:0}
+  #oyunSec,#dilSec{width:100%}
+  #oyunSec button{text-align:center;padding:7px 2px;font-size:11px;line-height:1.25;white-space:normal}
+  #dilSec{flex-direction:column}
+  #dilSec button{font-size:0!important;padding:6px 0}
+  #dilSec button[data-d=en]::before{content:'EN';font-size:12px}
+  #dilSec button[data-d=ja]::before{content:'JP';font-size:12px}
+  header nav{width:100%}
+  header nav button{flex-direction:column;gap:3px;padding:8px 2px!important;font-size:11px;text-align:center;line-height:1.2}
+  header nav button::before{font-size:20px;width:auto}
+  header nav button::after{left:-8px!important}
+  header nav #navProfil,header nav #navProfil:not(.on){padding:8px 2px!important}
+  .kbtemalar{flex-direction:column;align-items:center}
+  main{padding:24px 20px 90px}
+}
+/* telefon: alt menüde simge üstte, yazı altta */
+@media (max-width:760px){
+  header nav button::before{width:auto;font-size:19px}
+}

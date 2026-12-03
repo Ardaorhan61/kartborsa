@@ -200,3 +200,6 @@ body.acik .modal{background:rgba(17,19,27,.45)}
 @keyframes kbalt{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 @media (min-width:761px) and (max-width:1100px){.cgrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
 @media (prefers-reduced-motion:reduce){.ctile,.settile,.btn,.modal.on>.card{transition:none!important;animation:none!important}}
+
+/* düzeltme: set seçici kutusunun kaydırma kuralı katalogdaki set sayfasına da sızıyordu (kartlar küçük bir kutuda kayıyordu) */
+#catArea .setsec{display:block;max-height:none;overflow:visible;margin-top:0}

@@ -219,3 +219,6 @@ body.acik .modal{background:rgba(17,19,27,.45)}
 .kbbasfiyat{display:inline-flex;align-items:baseline;gap:8px;margin-top:6px;padding:6px 12px;border-radius:11px;background:var(--panel2);border:1px solid var(--kenar);cursor:pointer;font-size:13px;color:var(--muted);transition:border-color .15s}
 .kbbasfiyat:hover{border-color:var(--accent)}
 .kbbasfiyat b{font:700 20px "Space Grotesk",Inter,sans-serif;color:var(--accent);letter-spacing:-.02em}
+
+/* ilan kutularında fiyat: resmin altında büyük etiket (pazar sitelerindeki gibi) */
+.ctile .cimg>.badge:not(.qtyb){top:auto;bottom:8px;left:8px;font:700 15px "Space Grotesk",Inter,sans-serif;padding:5px 10px;border-radius:10px;box-shadow:0 6px 16px -4px rgba(0,0,0,.6)}

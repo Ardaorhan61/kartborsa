@@ -121,7 +121,9 @@ body.t3 .ctile .cimg{overflow:visible}
 body.t3 .ctile .cimg>img,body.t3 .ctile .cimg>.fb{border-radius:4.6% / 3.3%;overflow:hidden}
 body.t3 .badge.qtyb{border-radius:3px}
 /* ana sayfadaki kart yelpazesi cep olmasın */
-body.t3 .kbfan .ctile{background:none;border:0;padding:0}
+body.t3 .kbfan .ctile{position:absolute;display:block;background:none;border:0;padding:0}
+body.t3 .kbfan .ctile .cname,body.t3 .kbfan .ctile .cset,body.t3 .kbfan .ctile .cval{display:none!important}
+body.t3 .kbfan .ctile .cimg{overflow:hidden}
 body.t3 .kbfan .ctile::after{display:none}
 body.t3 .kbfan .cgrid,body.t3 .kbfan{background:none;border:0;padding:0}
 

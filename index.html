@@ -4727,5 +4727,288 @@ header nav button[style*="none"]{display:none!important}
   header nav button::before{width:auto;font-size:19px}
 }
 </style>
+<style id="tasarim-3" media="not all">
+/* ===== KartBorsa tasarım 3 — "Albüm" (3 Aralık 2026). Sadece görünüm.
+   Fikir: koleksiyoncunun dünyası — albüm (binder) kapağı lacivert, kart kutuları albüm cebi (şeffaf kılıf),
+   fiyatlar dükkândaki gibi sarı fiyat etiketi, kart detayında kart toploader içinde. Geri kalan her şey sade.
+   Yazı: Bricolage Grotesque (başlık + fiyat etiketi, dar genişlik), Figtree (metin). ===== */
+
+/* --- renkler --- */
+body.t3{--etiket:#FFD23F;--murekkep:#13203A;--r:10px;--cep-k:rgba(255,255,255,.10);--cep-p:rgba(255,255,255,.18);--cep-z:rgba(255,255,255,.035)}
+body.t3:not(.acik){--bg:#0F1E36;--panel:#16294A;--panel2:#1D3560;--line:#2C4A7C;--text:#F3EFE4;--muted:#9FB2CF;--ok:#5BE49B;--danger:#FF7A85;--kenar:#2C4A7C;--yuz:rgba(255,255,255,.04);--golge:none}
+body.t3.acik{--bg:#E7EDF5;--panel:#FFFFFF;--panel2:#F1F5FA;--line:#C9D5E5;--text:#13203A;--muted:#566683;--ok:#12814A;--danger:#C4283A;--kenar:#C9D5E5;--yuz:rgba(19,32,58,.03);--golge:none;
+  --cep-k:rgba(19,32,58,.12);--cep-p:rgba(19,32,58,.22);--cep-z:rgba(19,32,58,.025)}
+body.t3:not(.oyun-cp):not(.oyun-mg):not(.acik){--accent:#FFD23F;--accent2:#7FD8F0}
+body.t3.acik:not(.oyun-cp):not(.oyun-mg){--accent:#A57700;--accent2:#0E7C9A}
+body.t3:not(.acik):not(.oyun-cp){background:var(--bg)!important}
+body.t3.acik{background:var(--bg)!important}
+
+/* --- yazı --- */
+body.t3,body.t3 input,body.t3 select,body.t3 textarea,body.t3 button{font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
+body.t3{font-size:15.5px;line-height:1.55;letter-spacing:0;color:var(--text)}
+body.t3 h1,body.t3 h2,body.t3 h3{font-family:"Bricolage Grotesque",Figtree,sans-serif;letter-spacing:-.01em;font-variation-settings:"wdth" 90}
+body.t3 .hero h2,body.t3 #v-ver>h2{font-size:40px;line-height:1.05;font-weight:800;letter-spacing:-.025em}
+body.t3 .hero .muted.small{font-size:14px;margin-top:8px}
+body.t3 .muted{color:var(--muted)}
+body.t3 a{color:var(--accent2);text-underline-offset:3px}
+body.t3 :focus-visible{outline:3px solid var(--etiket);outline-offset:2px;border-radius:4px}
+
+/* --- üst çubuk: logo, sekmeler, tema; altında oyun seçimi albüm ayraç sekmeleri gibi çizgiye oturur --- */
+body.t3 header{position:sticky!important;top:0;left:auto;bottom:auto;width:auto;background:var(--bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:2px solid var(--line)!important;border-right:0;box-shadow:none;overflow:visible}
+body.t3 header::after{display:none!important}
+body.t3 header .bar{max-width:1320px;margin:0 auto;padding:12px 24px 0;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 18px;min-height:0}
+body.t3 header .bar::after{content:'';order:3;flex-basis:100%;height:0}
+body.t3 header .logo{order:1;gap:10px;padding:0}
+body.t3 header .logo h1{display:block;font:800 24px/1 "Bricolage Grotesque",sans-serif!important;letter-spacing:-.03em;font-variation-settings:"wdth" 80}
+body.t3 header .ejlogo{width:38px;height:38px;filter:none}
+body.t3 header nav{order:2;flex:1;display:flex;flex-direction:row;flex-wrap:nowrap;gap:2px;margin:0 0 0 12px;width:auto;overflow-x:auto;scrollbar-width:none;position:static;background:none;border:0;box-shadow:none;padding:0}
+body.t3 header nav::-webkit-scrollbar{display:none}
+body.t3 header nav button{display:inline-flex;flex-direction:row;align-items:center;gap:0;width:auto;flex:0 0 auto;border:0!important;background:none!important;border-radius:6px!important;padding:8px 12px!important;color:var(--muted);font:600 15px Figtree,sans-serif;text-align:left;white-space:nowrap}
+body.t3 header nav button::before{display:none}
+body.t3 header nav button::after{display:none!important}
+body.t3 header nav button:hover{color:var(--text);background:var(--yuz)!important}
+body.t3 header nav button.on{color:var(--text)!important;background:var(--panel2)!important;box-shadow:inset 0 -3px 0 var(--accent)}
+body.t3 header nav #navProfil,body.t3 header nav #navProfil:not(.on){margin:0 0 0 auto!important;border:2px solid var(--line)!important;background:none!important;color:var(--text);padding:6px 14px!important;border-radius:8px!important}
+body.t3 header nav #navProfil.on{background:var(--panel2)!important;box-shadow:none}
+body.t3 .kbtemalar{order:2;margin:0!important;position:static!important;flex-direction:row;gap:6px}
+body.t3 .kbtema{width:34px;height:34px;border-radius:8px;background:none;border:2px solid var(--line)}
+/* oyun seçimi = albüm ayraç sekmeleri */
+body.t3 #oyunSec{order:4;align-self:flex-end;display:flex;flex-direction:row;gap:4px;margin:6px 0 -2px!important;padding:0;background:none;border:0;border-radius:0;width:auto}
+body.t3 #oyunSec button{position:relative;padding:9px 18px 8px;border-radius:10px 10px 0 0;font:700 14.5px Figtree,sans-serif;color:var(--muted);background:var(--panel);border:2px solid var(--line);border-bottom-color:var(--line);box-shadow:none;text-align:center;white-space:nowrap;transform:translateY(3px);transition:transform .15s}
+body.t3 #oyunSec button:hover{transform:translateY(0);color:var(--text)}
+body.t3 #oyunSec button.on{transform:none;color:var(--murekkep);border-bottom-color:transparent;z-index:1}
+body.t3 #oyunSec button[data-o=pk].on{background:#FFD23F;border-color:#FFD23F}
+body.t3 #oyunSec button[data-o=cp].on{background:#F3EE3A;border-color:#F3EE3A;box-shadow:none}
+body.t3 #oyunSec button[data-o=mg].on{background:#F0A848;border-color:#F0A848}
+body.t3 #dilSec{order:5;align-self:center;margin:4px 0 6px 8px!important;background:none;border:2px solid var(--line);border-radius:8px;padding:2px;gap:2px;flex-direction:row;width:auto}
+body.t3 #dilSec button{border-radius:5px;padding:4px 10px;font:600 13px Figtree,sans-serif;flex:0 0 auto;box-shadow:none}
+body.t3 #dilSec button.on{background:var(--text);color:var(--bg);box-shadow:none}
+
+/* --- sayfa --- */
+body.t3{padding-left:0!important}
+body.t3 main{max-width:1320px;padding:34px 24px 96px}
+body.t3 footer{max-width:1320px;padding:28px 24px 48px;border-top:2px solid var(--line)}
+body.t3 .card{background:var(--panel);border:2px solid var(--line);border-radius:12px;box-shadow:none}
+body.t3 .hero{margin-bottom:22px}
+
+/* --- düğmeler ve alanlar --- */
+body.t3 .btn{border-radius:8px;padding:10px 16px;font:700 15px Figtree,sans-serif;box-shadow:none;background:var(--etiket);color:var(--murekkep);transition:background .12s,transform .08s}
+body.t3 .btn:hover:not(:disabled){filter:none;transform:none;background:#FFDD66}
+body.t3 .btn:active:not(:disabled){transform:translateY(1px)}
+body.t3 .btn.sec{background:transparent;color:var(--text);border:2px solid var(--line);font-weight:600}
+body.t3 .btn.sec:hover:not(:disabled){background:var(--panel2);border-color:var(--line)}
+body.t3 .btn.danger{background:transparent;color:var(--danger);border:2px solid var(--danger)}
+body.t3 .btn.wa{background:#25d366;color:#04230f}
+body.t3 input,body.t3 select,body.t3 textarea{background:var(--bg);border:2px solid var(--line);border-radius:8px;color:var(--text);box-shadow:none}
+body.t3.acik input,body.t3.acik select,body.t3.acik textarea{background:#fff}
+body.t3 input:focus,body.t3 select:focus,body.t3 textarea:focus{border-color:var(--accent2);box-shadow:none;outline:none}
+body.t3 #v-katalog>.card:first-of-type{background:var(--panel);padding:16px}
+body.t3 #cq{font-size:18px!important;padding-top:15px!important;padding-bottom:15px!important}
+
+/* --- seri başlıkları ve set kutuları (albüm ayraçları) --- */
+body.t3 .series{display:block;text-transform:none;letter-spacing:-.01em;font:800 26px/1.1 "Bricolage Grotesque",sans-serif;font-variation-settings:"wdth" 85;color:var(--text);margin:42px 0 16px}
+body.t3 .series::after,body.t3 .series::before{display:none}
+body.t3 .sets{gap:16px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+body.t3 .settile{position:relative;overflow:visible;background:var(--panel);border:2px solid var(--line);border-radius:4px 12px 12px 12px;padding:12px;gap:10px;box-shadow:none;transform:none;margin-top:14px;transition:border-color .12s}
+body.t3 .settile::before{content:'';position:absolute;left:-2px;top:-16px;width:46%;height:16px;background:var(--panel);border:2px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0}
+body.t3 .settile:hover{transform:none;box-shadow:none;border-color:var(--accent)}
+body.t3 .settile:hover::before{border-color:var(--accent)}
+body.t3 .setlogo{height:96px;background:var(--panel2);border-radius:6px}
+body.t3.acik .setlogo{background:#EEF3F9}
+body.t3 .setlogo img{transform:none!important}
+body.t3 .setname{font:700 15.5px/1.3 Figtree,sans-serif}
+body.t3 .prog{background:var(--bg);height:8px;border-radius:2px}
+body.t3 .prog i{background:var(--etiket);border-radius:2px}
+
+/* --- KARTLAR: albüm sayfası + şeffaf cepler + sarı fiyat etiketi (sitenin imzası) --- */
+body.t3 .cgrid{gap:14px;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));background:var(--panel);border:2px solid var(--line);border-radius:6px 14px 14px 6px;padding:16px 16px 16px 40px;position:relative}
+/* albüm halkalarının delikleri */
+body.t3 .cgrid::before{content:'';position:absolute;left:12px;top:22px;bottom:22px;width:12px;
+  background:radial-gradient(circle at 6px 6px,var(--bg) 5px,rgba(0,0,0,0) 6px) 0 0/12px 120px repeat-y}
+body.t3 .ctile{position:relative;display:flex;flex-direction:column;background:var(--cep-z);border:1px solid var(--cep-k);border-top:3px solid var(--cep-p);border-radius:3px;padding:9px 9px 11px;box-shadow:none;transform:none!important;transition:border-color .12s}
+body.t3 .ctile::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;border-radius:2px;
+  background:linear-gradient(118deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,0) 26%,rgba(255,255,255,0) 64%,rgba(255,255,255,.06) 82%,rgba(255,255,255,0) 100%) 0 0/220% 100%;transition:background-position .45s ease-out}
+body.t3 .ctile:hover{border-color:var(--cep-p);box-shadow:none}
+body.t3 .ctile:hover::after{background-position:60% 0}
+body.t3 .ctile .cimg{order:0;border-radius:4.6% / 3.3%;box-shadow:0 1px 3px rgba(0,0,0,.35);background:var(--panel2)}
+body.t3 .ctile .cimg img{transform:none!important}
+body.t3 .ctile .cval{order:1;position:relative;z-index:4;align-self:flex-end;display:flex;align-items:center;gap:6px;margin:-30px -4px 0 0;padding:0;border:0;background:none;flex-wrap:nowrap;font:inherit}
+body.t3 .ctile .cname{order:2;margin-top:8px;padding:0 2px;font:700 14.5px/1.25 Figtree,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.t3 .ctile .cname::before{display:none}
+body.t3 .ctile .cset{order:3;padding:0 2px;font-size:12.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* fiyat etiketi */
+body.t3 .cval>span:first-child{display:inline-flex;flex-direction:column;align-items:flex-start;background:var(--etiket);color:var(--murekkep);padding:4px 9px 5px;border-radius:2px;transform:rotate(-3deg);box-shadow:0 2px 0 rgba(0,0,0,.28);
+  font:800 17px/1 "Bricolage Grotesque",sans-serif;font-variation-settings:"wdth" 75;letter-spacing:-.01em;white-space:nowrap;
+  -webkit-mask:radial-gradient(circle at 0 50%,transparent 3px,#000 3.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 3px,#000 3.5px) right/51% 100% no-repeat;
+  mask:radial-gradient(circle at 0 50%,transparent 3px,#000 3.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 3px,#000 3.5px) right/51% 100% no-repeat}
+body.t3 .cval .kbetk{font:700 9.5px/1.1 Figtree,sans-serif;opacity:.75;letter-spacing:.01em;margin-bottom:1px}
+body.t3 .cval .chg{order:-1;font:700 11.5px Figtree,sans-serif;padding:2px 6px;border-radius:3px;background:var(--bg);border:1px solid var(--line)}
+body.t3 .cval .chg.up{color:var(--ok)}body.t3 .cval .chg.down{color:var(--danger)}body.t3 .cval .chg.flat{display:none}
+body.t3 .rar{z-index:5;background:var(--murekkep);color:#fff;border-radius:3px;box-shadow:none;backdrop-filter:none}
+/* ilan kutularında satış fiyatı da etiket */
+body.t3 .ctile .cimg>.badge:not(.qtyb){top:auto;bottom:-10px;left:auto;right:-6px;z-index:4;background:var(--etiket);color:var(--murekkep);border-radius:2px;padding:5px 10px;transform:rotate(-3deg);box-shadow:0 2px 0 rgba(0,0,0,.28);font:800 18px/1 "Bricolage Grotesque",sans-serif;font-variation-settings:"wdth" 75}
+body.t3 .ctile .cimg{overflow:visible}
+body.t3 .ctile .cimg>img,body.t3 .ctile .cimg>.fb{border-radius:4.6% / 3.3%;overflow:hidden}
+body.t3 .badge.qtyb{border-radius:3px}
+/* ana sayfadaki kart yelpazesi cep olmasın */
+body.t3 .kbfan .ctile{position:absolute;display:block;background:none;border:0;padding:0}
+body.t3 .kbfan .ctile .cname,body.t3 .kbfan .ctile .cset,body.t3 .kbfan .ctile .cval{display:none!important}
+body.t3 .kbfan .ctile .cimg{overflow:hidden}
+body.t3 .kbfan .ctile::after{display:none}
+body.t3 .kbfan .cgrid,body.t3 .kbfan{background:none;border:0;padding:0}
+
+/* --- ana sayfa blokları --- */
+body.t3 .kbhero{background:var(--panel)!important;border:2px solid var(--line)!important;border-radius:12px;box-shadow:none}
+body.t3 .kbhero::before{display:none}
+body.t3 .kbhero h2{font-size:42px;line-height:1.02;font-weight:800;letter-spacing:-.03em;font-variation-settings:"wdth" 85}
+body.t3 .kbhero h2 em{background:none!important;-webkit-text-fill-color:currentColor!important;color:inherit!important;font-style:normal}
+body.t3 .kbchip{background:var(--bg)!important;border:2px solid var(--line)!important;border-radius:8px;font:600 14px Figtree,sans-serif}
+body.t3 .kbchip b{font-family:"Bricolage Grotesque",sans-serif;color:var(--text)}
+body.t3 .kbara button{background:none;border:2px solid var(--line)!important;border-radius:8px;font:600 14px Figtree,sans-serif}
+body.t3 .kbara button:hover{border-color:var(--accent)!important;color:var(--text)}
+body.t3 .kbbox{background:var(--panel)!important;border:2px solid var(--line)!important;border-radius:12px;box-shadow:none}
+body.t3 .kbbox h3{font-size:19px}
+
+/* --- tablolar --- */
+body.t3 th{text-transform:none;letter-spacing:0;font:600 13px Figtree,sans-serif;color:var(--muted);background:none;border-bottom:2px solid var(--line)}
+body.t3 td{border-bottom:1px solid var(--line)}
+body.t3 tr.click:hover td{background:var(--panel2)}
+body.t3 .tag{border-radius:4px;border:1px solid var(--line);background:var(--bg)}
+body.t3 .buybox,body.t3 .mtile,body.t3 .spark{background:var(--bg);border:2px solid var(--line);border-radius:10px}
+body.t3 .mtile .big{font:800 32px/1.05 "Bricolage Grotesque",sans-serif;font-variation-settings:"wdth" 80;color:var(--text)}
+body.t3 .toast{background:var(--text);color:var(--bg);border:0;border-radius:8px;font-weight:700}
+body.t3 .sug{background:var(--panel);border:2px solid var(--line);border-radius:10px;box-shadow:0 18px 40px -18px rgba(0,0,0,.6)}
+body.t3 .note{border-radius:8px}
+
+/* --- kart detayı: kart toploader içinde --- */
+body.t3 .modal{background:rgba(8,16,30,.78);backdrop-filter:none;-webkit-backdrop-filter:none;z-index:60}
+body.t3.acik .modal{background:rgba(19,32,58,.5)}
+body.t3 .modal>.card{max-width:1080px;border-radius:14px;border:2px solid var(--line);padding:26px 28px;box-shadow:none;animation:none}
+body.t3 .modal>.card[data-tip]{background:var(--panel)!important}
+body.t3 #modalBody>div:first-child h2{font:800 34px/1.05 "Bricolage Grotesque",sans-serif;letter-spacing:-.025em;font-variation-settings:"wdth" 85}
+body.t3 .detail{grid-template-columns:minmax(0,380px) 1fr;gap:30px}
+body.t3 .detail>div:first-child{position:sticky;top:0;align-self:start}
+body.t3 .detail>div:first-child .cimg{padding:24px 12px 12px;border-radius:8px;background-color:rgba(255,255,255,.05);background-origin:content-box;background-clip:content-box;
+  border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 18px 40px -20px rgba(0,0,0,.8)}
+body.t3.acik .detail>div:first-child .cimg{border-color:rgba(19,32,58,.25);background-color:rgba(19,32,58,.03)}
+body.t3 .detail>div:first-child .cimg::before{content:'';position:absolute;left:30%;right:30%;top:9px;height:5px;border-radius:3px;background:rgba(255,255,255,.18);z-index:2}
+body.t3 .detail>div:first-child .cimg img{object-fit:contain;border-radius:4.6% / 3.3%}
+body.t3 .detail>div:first-child .cimg>.fb{inset:24px 12px 12px}
+body.t3 .kv{background:none;border:0;border-radius:0;gap:0}
+body.t3 .kv dt,body.t3 .kv dd{padding:9px 0;border-bottom:1px solid var(--line)}
+body.t3 .kv dt{padding-right:18px}
+body.t3 .kbbasfiyat{display:inline-flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;padding:0;background:none;border:0;cursor:pointer;color:var(--muted);font-size:13px}
+body.t3 .kbbasfiyat b{white-space:nowrap;background:var(--etiket);color:var(--murekkep);padding:6px 12px 7px;border-radius:2px;transform:rotate(-2deg);box-shadow:0 2px 0 rgba(0,0,0,.28);font:800 24px/1 "Bricolage Grotesque",sans-serif;font-variation-settings:"wdth" 75}
+body.t3 .kbbasfiyat:hover b{background:#FFDD66}
+body.t3 .market{border-top:2px solid var(--line)}
+body.t3 .market h3{font-size:24px}
+
+/* --- iPad dikey --- */
+@media (max-width:1024px){
+  body.t3 .detail{grid-template-columns:minmax(0,300px) 1fr;gap:22px}
+  body.t3 header .bar{padding:10px 18px 0}
+  body.t3 main{padding:28px 18px 96px}
+}
+/* --- telefon: alt menü, iki sütun --- */
+@media (max-width:760px){
+  body.t3 header{position:relative!important}
+  body.t3 header .bar{padding:10px 12px 0;gap:8px}
+  body.t3 header .logo h1{font-size:21px!important}
+  body.t3 header .ejlogo{width:32px;height:32px}
+  body.t3 .kbtemalar{margin-left:auto!important}
+  body.t3 #oyunSec button{padding:8px 12px 7px;font-size:13px}
+  body.t3 #dilSec{margin:2px 0 6px auto!important}
+  body.t3 #dilSec button{font-size:0!important;padding:4px 9px}
+  body.t3 #dilSec button[data-d=en]::before{content:'EN';font-size:12.5px}
+  body.t3 #dilSec button[data-d=ja]::before{content:'JP';font-size:12.5px}
+  body.t3 header nav{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:0;background:var(--bg);border-top:2px solid var(--line);order:9;flex:none}
+  body.t3 header nav button{flex:1 0 66px;flex-direction:column;gap:2px;padding:6px 2px!important;font-size:11px;border-radius:8px!important;justify-content:center;text-align:center}
+  body.t3 header nav button::before{display:block;font-size:20px;line-height:1.1;filter:grayscale(.5);opacity:.8}
+  body.t3 header nav button.on{box-shadow:none;background:var(--panel2)!important}
+  body.t3 header nav button.on::before{filter:none;opacity:1}
+  body.t3 header nav #navProfil,body.t3 header nav #navProfil:not(.on){margin:0!important;border:0!important;padding:6px 2px!important;color:var(--muted)}
+  body.t3 header nav #navProfil.on{background:var(--panel2)!important;color:var(--text)}
+  body.t3 #kurBant{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+  body.t3 .toast{bottom:92px}
+  body.t3 main{padding:20px 12px 110px}
+  body.t3 footer{padding-bottom:110px}
+  body.t3 .hero h2,body.t3 #v-ver>h2{font-size:30px}
+  body.t3 .kbhero h2{font-size:30px}
+  body.t3 .series{font-size:22px;margin:32px 0 12px}
+  body.t3 .sets{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  body.t3 .setlogo{height:72px}
+  body.t3 .cgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px 10px 10px 26px}
+  body.t3 .cgrid::before{left:7px;width:10px;background-size:10px 90px;background-image:radial-gradient(circle at 5px 5px,var(--bg) 4px,rgba(0,0,0,0) 5px)}
+  body.t3 .ctile{padding:6px 6px 9px}
+  body.t3 .cval>span:first-child{font-size:15px}
+  body.t3 .modal{padding:0;place-items:end center}
+  body.t3 .modal>.card{max-height:94vh;border-radius:14px 14px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));border-bottom:0}
+  body.t3 #modalBody>div:first-child h2{font-size:27px}
+  body.t3 .detail{grid-template-columns:1fr}
+  body.t3 .detail>div:first-child{position:static;max-width:250px;width:100%;margin:0 auto}
+}
+@media (prefers-reduced-motion:reduce){body.t3 .ctile::after,body.t3 #oyunSec button{transition:none}}
+
+/* önizleme şeridi */
+#t3serit{position:fixed;right:14px;bottom:14px;z-index:50;display:flex;gap:8px;align-items:center;background:var(--murekkep);color:#F3EFE4;border:2px solid var(--etiket);border-radius:10px;padding:8px 8px 8px 12px;font:600 13px Figtree,sans-serif;box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}
+#t3serit button{background:var(--etiket);color:var(--murekkep);border:0;border-radius:6px;padding:6px 10px;font:700 13px Figtree,sans-serif;cursor:pointer}
+@media (max-width:760px){#t3serit{right:8px;left:8px;bottom:calc(84px + env(safe-area-inset-bottom));justify-content:space-between}}
+
+/* round-1 düzeltmesi burada da: set sayfasında kartlar kaydırma kutusuna sıkışmasın */
+body.t3 #catArea .setsec{display:block;max-height:none;overflow:visible;margin-top:0}
+/* telefondaki alt menü simgeleri */
+body.t3 header nav button[data-v=katalog]::before{content:'🃏'}body.t3 header nav button[data-v=piyasa]::before{content:'📈'}
+body.t3 header nav button[data-v=al]::before{content:'🛒'}body.t3 header nav button[data-v=ver]::before{content:'➕'}
+body.t3 header nav button[data-v=rehber]::before{content:'📖'}body.t3 header nav button[data-v=takas]::before{content:'🔁'}
+body.t3 header nav button[data-v=deste]::before{content:'🗂️'}body.t3 header nav button[data-v=yonetim]::before{content:'🛡️'}
+body.t3 header nav button[data-v=profil]::before{content:'👤'}
+body.t3 header nav button[style*="none"]{display:none!important}
+@media (max-width:760px){
+  body.t3 header nav button[data-v=katalog]{order:1}body.t3 header nav button[data-v=piyasa]{order:2}body.t3 header nav button[data-v=al]{order:3}
+  body.t3 header nav button[data-v=ver]{order:4}body.t3 header nav button[data-v=profil]{order:5}body.t3 header nav button[data-v=takas]{order:6}
+  body.t3 header nav button[data-v=deste]{order:7}body.t3 header nav button[data-v=rehber]{order:8}body.t3 header nav button[data-v=yonetim]{order:9}
+}
+body.t3 #modalBody>div:first-child{align-items:flex-start}
+
+</style>
+<script id="tasarim-3-js">
+/* KartBorsa tasarım 3 önizlemesi: sadece ?tasarim=yeni ile açan tarayıcıda görünür (?tasarim=eski kapatır).
+   Site verisine ve işleyişine dokunmaz; yalnızca stil bloklarını açıp kapatır ve fiyat etiketinin yazısını düzenler. */
+(function(){
+  var acik=false;
+  try{var q=new URLSearchParams(location.search).get('tasarim');
+    if(q==='yeni')localStorage.setItem('kb_t3','1');
+    if(q==='eski')localStorage.removeItem('kb_t3');
+    acik=localStorage.getItem('kb_t3')==='1';}catch(e){acik=false;}
+  if(!acik)return;
+  var st=document.getElementById('tasarim-3');if(!st)return;
+  st.media='all';
+  ['tasarim-2026','tasarim-2026b'].forEach(function(i){var x=document.getElementById(i);if(x)x.media='not all';});
+  document.body.classList.add('t3');
+  var l=document.createElement('link');l.rel='stylesheet';
+  l.href='https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&family=Figtree:wght@400;500;600;700;800&display=swap';
+  document.head.appendChild(l);
+  /* fiyat etiketi: "Piyasa ≈ 6,61 ₺" → küçük "Piyasa" + büyük "≈ 6,61 ₺" */
+  function etiket(kok){
+    var ls=(kok||document).querySelectorAll('.ctile .cval>span:first-child:not([data-t3])');
+    for(var i=0;i<ls.length;i++){var s=ls[i];s.setAttribute('data-t3','1');var t=s.textContent||'';var k=t.indexOf(' ≈ ');
+      if(k<1)continue;var a=t.slice(0,k).trim(),b='≈ '+t.slice(k+3).trim();
+      var e=document.createElement('span');e.className='kbetk';e.textContent=a;
+      s.textContent='';s.appendChild(e);s.appendChild(document.createTextNode(b));s.title=a+' değeri';}
+  }
+  function serit(){if(document.getElementById('t3serit'))return;
+    var d=document.createElement('div');d.id='t3serit';
+    var y=document.createElement('span');y.textContent='Yeni tasarım önizlemesi';
+    var b=document.createElement('button');b.type='button';b.textContent='Eski tasarıma dön';
+    b.addEventListener('click',function(){try{localStorage.removeItem('kb_t3');}catch(e){}location.href=location.pathname+location.hash;});
+    var x=document.createElement('button');x.type='button';x.textContent='✕';x.title='Şeridi gizle';x.style.background='transparent';x.style.color='inherit';
+    x.addEventListener('click',function(){d.remove();});
+    d.appendChild(y);d.appendChild(b);d.appendChild(x);document.body.appendChild(d);}
+  serit();etiket();
+  var bekle=0;new MutationObserver(function(){if(bekle)return;bekle=1;requestAnimationFrame(function(){bekle=0;try{etiket();}catch(e){}});})
+    .observe(document.querySelector('main')||document.body,{childList:true,subtree:true});
+})();
+
+</script>
 </body>
 </html>

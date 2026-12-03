@@ -520,3 +520,16 @@ Arda: "şimdilik burda kal, devam yazınca devam ederiz". Bu akşam yapılanlar 
 4. **Emojiler yerine Lucide çizgi ikonlar** (site genelinde, alt menü dahil).
 5. Eski hata düzeltildi: set sayfasında kartlar küçük kaydırma kutusuna sıkışıyordu. sw.js sayfayı hep en yeni hâliyle alıyor.
 Sonraki adım için öneri: Arda iPad'den yeni tasarımı gezip beğenmediği yerleri söylesin. Açık işler aynı: kendi hesabıyla denemeler (bilgisayardaki tarayıcıda bir kez giriş), ilanlar, IBAN/Resend anahtarı/PayTR TC no (kendisi girecek). GitHub'da silinemeyen "tasarim-onizleme" dalı var (zararsız, Arda isterse siler).
+
+## 🔐 3 Aralık 2026 (gece) – Saldırgan gözüyle güvenlik testi
+Ziyaretçi (giriş yapmamış) ve kötü niyetli üye gözüyle denendi. Zaten sağlam olanlar: gizli tablolar/yedekler kapalı, yönetici işlemleri korumalı, şema listesi gizli, XSS'e karşı kod güvenli (textContent), ilan/teklif/yorum kuralları sıkı, fotoğraf yükleme sadece kendi klasörüne ve resim türünde.
+Bulunup kapatılanlar (supabase-guvenlik2.sql, veritabanına uygulandı ve geri alınan bir işlemle test edildi):
+1. **Test ödemesi açığı:** Alıcı kendi siparişini "ödendi" yapıp satıcının ilanını satıldıya düşürebiliyordu → başarılı test ödemesi sadece yönetici.
+2. **Satıcı adı taklidi:** İlanda satıcı adı serbestti ("ArdaOrhan61" yazılabiliyordu) → artık hep profildeki ad. İlan tarihi ileriye alınıp ilan hep üstte tutulabiliyordu ve saatlik sınır aşılabiliyordu → tarih sunucuda.
+3. **Dış fotoğraf linki:** İlan/profil/mağaza görseli herhangi bir siteden olabiliyordu (ziyaretçi IP'si toplanabilirdi) → sadece sahibinin KartBorsa klasörü.
+4. **Kullanıcı adı taklidi:** Aynı ad iki kişide olabiliyordu; "KartBorsa Destek", "Arda0rhan6l" gibi adlar alınabiliyordu → büyük/küçük harf duyarsız tekil ad + resmi/benzer adlar yasak (yönetici hariç), görünmez karakter yasak.
+5. **Bilgi sızıntısı:** Herkes "kim kimden alışveriş yaptı" ve "kim kimle arkadaş" sorabiliyordu → kapatıldı. Yönetici mağaza fonksiyonları ziyaretçiye tamamen kapatıldı.
+6. **Arkadaşlık isteği spamı** → saatte 30 sınırı; engelli hesaplar istek gönderemez.
+7. Sayfalara temel CSP (object-src none, base-uri self, form-action self, upgrade-insecure-requests).
+8. Şifre değişince kullanıcıya Türkçe bildirim e-postası (Supabase Auth ayarı açıldı).
+Açık kalan (Arda kararı): koleksiyonu herkese açık olanların "ödenen fiyat" ve notu API'den görülebiliyor (şu an hepsi boş; düzeltmesi giriş yapılmış test ister); kayıt/girişte CAPTCHA yok (Cloudflare Turnstile için hesap gerekir); sızmış şifre kontrolü Supabase Pro ister; komisyon_orani() hâlâ %5 (karar %8/%6/%5, PayTR gelince).

@@ -79,7 +79,7 @@ body.t3 #cq{font-size:18px!important;padding-top:15px!important;padding-bottom:1
 body.t3 .series{display:block;text-transform:none;letter-spacing:-.01em;font:800 26px/1.1 "Bricolage Grotesque",sans-serif;font-variation-settings:"wdth" 85;color:var(--text);margin:42px 0 16px}
 body.t3 .series::after,body.t3 .series::before{display:none}
 body.t3 .sets{gap:16px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
-body.t3 .settile{position:relative;background:var(--panel);border:2px solid var(--line);border-radius:4px 12px 12px 12px;padding:12px;gap:10px;box-shadow:none;transform:none;margin-top:14px;transition:border-color .12s}
+body.t3 .settile{position:relative;overflow:visible;background:var(--panel);border:2px solid var(--line);border-radius:4px 12px 12px 12px;padding:12px;gap:10px;box-shadow:none;transform:none;margin-top:14px;transition:border-color .12s}
 body.t3 .settile::before{content:'';position:absolute;left:-2px;top:-16px;width:46%;height:16px;background:var(--panel);border:2px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0}
 body.t3 .settile:hover{transform:none;box-shadow:none;border-color:var(--accent)}
 body.t3 .settile:hover::before{border-color:var(--accent)}

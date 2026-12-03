@@ -4995,14 +4995,14 @@ body.t3 .kbtemalar{position:relative!important}
 
 </style>
 <script id="tasarim-3-js">
-/* KartBorsa tasarım 3 önizlemesi: sadece ?tasarim=yeni ile açan tarayıcıda görünür (?tasarim=eski kapatır).
+/* KartBorsa tasarım 3: 3 Aralık 2026'dan beri herkes için açık (?tasarim=eski o tarayıcıda kapatır, ?tasarim=yeni geri açar).
    Site verisine ve işleyişine dokunmaz; yalnızca stil bloklarını açıp kapatır ve fiyat etiketinin yazısını düzenler. */
 (function(){
   var acik=false;
   try{var q=new URLSearchParams(location.search).get('tasarim');
-    if(q==='yeni')localStorage.setItem('kb_t3','1');
-    if(q==='eski')localStorage.removeItem('kb_t3');
-    acik=localStorage.getItem('kb_t3')==='1';}catch(e){acik=false;}
+    if(q==='yeni')localStorage.removeItem('kb_t3');
+    if(q==='eski')localStorage.setItem('kb_t3','0');
+    acik=localStorage.getItem('kb_t3')!=='0';}catch(e){acik=true;}
   if(!acik)return;
   var st=document.getElementById('tasarim-3');if(!st)return;
   st.media='all';
@@ -5027,7 +5027,7 @@ body.t3 .kbtemalar{position:relative!important}
     var x=document.createElement('button');x.type='button';x.textContent='✕';x.title='Şeridi gizle';x.style.background='transparent';x.style.color='inherit';
     x.addEventListener('click',function(){d.remove();});
     d.appendChild(y);d.appendChild(b);d.appendChild(x);document.body.appendChild(d);}
-  serit();etiket();
+  etiket();
   var bekle=0;new MutationObserver(function(){if(bekle)return;bekle=1;setTimeout(function(){bekle=0;try{etiket();}catch(e){}},50);})
     .observe(document.querySelector('main')||document.body,{childList:true,subtree:true});
 })();

@@ -238,3 +238,4 @@ body.t3 header nav button[style*="none"]{display:none!important}
   body.t3 header nav button[data-v=ver]{order:4}body.t3 header nav button[data-v=profil]{order:5}body.t3 header nav button[data-v=takas]{order:6}
   body.t3 header nav button[data-v=deste]{order:7}body.t3 header nav button[data-v=rehber]{order:8}body.t3 header nav button[data-v=yonetim]{order:9}
 }
+body.t3 #modalBody>div:first-child{align-items:flex-start}

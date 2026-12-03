@@ -1,5 +1,5 @@
 /* KartBorsa service worker: veriler ve yazı tipleri cihazda saklanır.
-   - Sayfa (index.html): önce internet, internet yoksa saklanan.
+   - Sayfa (index.html): önce internet (tarayıcının eski kopyası kullanılmaz, 3 Aralık 2026), internet yoksa saklanan.
    - Sürümlü veri (.json?v=...): saklanan varsa anında o; yoksa indir ve sakla. Değişen dosyaların sürümü yenilenir; eski sürümler temizlenir.
    - Yazı tipleri ve Supabase kütüphanesi: saklanan varsa o. */
 const VERI='kb-veri-1',KABUK='kb-kabuk-1';
@@ -9,7 +9,7 @@ self.addEventListener('fetch',e=>{
   const q=e.request;if(q.method!=='GET')return;const u=new URL(q.url);
   if(u.origin===location.origin){
     if(q.mode==='navigate'){
-      e.respondWith(fetch(q).then(r=>{if(r.ok&&u.pathname==='/'){const c=r.clone();caches.open(KABUK).then(k=>k.put('/',c));}return r;}).catch(()=>caches.match('/').then(r=>r||Response.error())));return;}
+      e.respondWith(fetch(q.url,{cache:'no-cache',credentials:'same-origin'}).then(r=>{if(r.ok&&u.pathname==='/'){const c=r.clone();caches.open(KABUK).then(k=>k.put('/',c));}return r;}).catch(()=>caches.match('/').then(r=>r||Response.error())));return;}
     const v=u.searchParams.get('v');
     if(v&&/\.json$/.test(u.pathname)){
       const result=caches.open(VERI).catch(()=>null).then(async k=>{

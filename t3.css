@@ -167,8 +167,8 @@ body.t3 .detail>div:first-child .cimg>.fb{inset:24px 12px 12px}
 body.t3 .kv{background:none;border:0;border-radius:0;gap:0}
 body.t3 .kv dt,body.t3 .kv dd{padding:9px 0;border-bottom:1px solid var(--line)}
 body.t3 .kv dt{padding-right:18px}
-body.t3 .kbbasfiyat{display:inline-flex;align-items:center;gap:10px;margin-top:10px;padding:0;background:none;border:0;cursor:pointer;color:var(--muted);font-size:13px}
-body.t3 .kbbasfiyat b{background:var(--etiket);color:var(--murekkep);padding:6px 12px 7px;border-radius:2px;transform:rotate(-2deg);box-shadow:0 2px 0 rgba(0,0,0,.28);font:800 24px/1 "Bricolage Grotesque",sans-serif;font-variation-settings:"wdth" 75}
+body.t3 .kbbasfiyat{display:inline-flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;padding:0;background:none;border:0;cursor:pointer;color:var(--muted);font-size:13px}
+body.t3 .kbbasfiyat b{white-space:nowrap;background:var(--etiket);color:var(--murekkep);padding:6px 12px 7px;border-radius:2px;transform:rotate(-2deg);box-shadow:0 2px 0 rgba(0,0,0,.28);font:800 24px/1 "Bricolage Grotesque",sans-serif;font-variation-settings:"wdth" 75}
 body.t3 .kbbasfiyat:hover b{background:#FFDD66}
 body.t3 .market{border-top:2px solid var(--line)}
 body.t3 .market h3{font-size:24px}
@@ -220,7 +220,7 @@ body.t3 .market h3{font-size:24px}
 @media (prefers-reduced-motion:reduce){body.t3 .ctile::after,body.t3 #oyunSec button{transition:none}}
 
 /* önizleme şeridi */
-#t3serit{position:fixed;right:14px;bottom:14px;z-index:80;display:flex;gap:8px;align-items:center;background:var(--murekkep);color:#F3EFE4;border:2px solid var(--etiket);border-radius:10px;padding:8px 8px 8px 12px;font:600 13px Figtree,sans-serif;box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}
+#t3serit{position:fixed;right:14px;bottom:14px;z-index:50;display:flex;gap:8px;align-items:center;background:var(--murekkep);color:#F3EFE4;border:2px solid var(--etiket);border-radius:10px;padding:8px 8px 8px 12px;font:600 13px Figtree,sans-serif;box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}
 #t3serit button{background:var(--etiket);color:var(--murekkep);border:0;border-radius:6px;padding:6px 10px;font:700 13px Figtree,sans-serif;cursor:pointer}
 @media (max-width:760px){#t3serit{right:8px;left:8px;bottom:calc(84px + env(safe-area-inset-bottom));justify-content:space-between}}
 

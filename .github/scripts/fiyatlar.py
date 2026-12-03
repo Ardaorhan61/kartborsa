@@ -428,6 +428,21 @@ TCGCSV_ALT = {"Normal": "normal", "Holofoil": "holofoil", "Reverse Holofoil": "r
 def ad_nn(s):
     return nn(str(s).replace("♀", " F").replace("♂", " M").replace("é", "e").replace("É", "E"))
 
+
+# Adıyla eşleşmeyen setler: site set kodu → TCGplayer grup numarası (tcgcsv.com/tcgplayer/3/groups)
+TCGCSV_GRUP = {"mep": 24451}   # "ME: Mega Evolution Promo"
+
+
+def tc_ad(s):
+    """TCGplayer ürün adındaki numara ekini atar: "Masquerain - 111" → "Masquerain"."""
+    return re.sub(r"\s+-\s+\S*\d\S*\s*$", "", str(s)).strip()
+
+
+def tc_ad_genis(s):
+    """Ek etiketleri de atar: "Seel - 116 (Cosmos Holo)" → "Seel" (köşeli parantezli [Staff] ürünleri ayrıca elenir)."""
+    s = re.sub(r"\s*\([^)]*\)\s*$", "", str(s))
+    return tc_ad(s)
+
 try:
     eksik_set = {}
     for x in site.get("cards", []):
@@ -440,7 +455,7 @@ try:
             gruplar.setdefault(nn(g["name"].split(":", 1)[-1]), []).append(g["groupId"])
         tc_n = 0
         for sid, eks in eksik_set.items():
-            gids = gruplar.get(nn(set_names.get(sid, "")), [])
+            gids = [TCGCSV_GRUP[sid]] if sid in TCGCSV_GRUP else gruplar.get(nn(set_names.get(sid, "")), [])
             if len(gids) != 1:
                 continue
             gid = gids[0]
@@ -458,6 +473,11 @@ try:
             degisti = False
             for cid, ad, no in eks:
                 aday = [p for p in by_no.get(nnum(no), []) if ad_nn(p.get("name", "")) == ad_nn(ad)]
+                if not aday:  # "Ad - 111" biçimli ürün adları (ör. ME promoları)
+                    aday = [p for p in by_no.get(nnum(no), []) if ad_nn(tc_ad(p.get("name", ""))) == ad_nn(ad)]
+                if not aday:  # tek ürünü ek etiketli olanlar ("(Cosmos Holo)"); [Staff] gibi ayrı baskılar hariç
+                    aday = [p for p in by_no.get(nnum(no), []) if "[" not in p.get("name", "")
+                            and ad_nn(tc_ad_genis(p.get("name", ""))) == ad_nn(ad)]
                 if len(aday) != 1:
                     continue
                 p = aday[0]

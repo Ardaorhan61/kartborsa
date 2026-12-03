@@ -16,6 +16,62 @@
    "kaynak": "TCGplayer ürün sayfası – Market Price History (Near Mint Foil) son değer; güncel ilan yok",
    "url": "https://www.tcgplayer.com/product/715247",
    "tarih": "2026-12-01"
+  },
+  "mep-111": {
+   "ad": "Masquerain (MEP Black Star Promos, 111)",
+   "usd": 6.71,
+   "varyant": "holofoil",
+   "kaynak": "TCGplayer (tcgcsv.com günlük dökümü, kategori 3, grup 24451 \"ME: Mega Evolution Promo\") – Market Price, Holofoil",
+   "url": "https://www.tcgplayer.com/product/730455",
+   "tarih": "2026-12-03"
+  },
+  "mep-112": {
+   "ad": "Magmortar (MEP Black Star Promos, 112)",
+   "usd": 8.55,
+   "varyant": "holofoil",
+   "kaynak": "TCGplayer (tcgcsv.com günlük dökümü, kategori 3, grup 24451 \"ME: Mega Evolution Promo\") – Market Price, Holofoil",
+   "url": "https://www.tcgplayer.com/product/730453",
+   "tarih": "2026-12-03"
+  },
+  "mep-113": {
+   "ad": "Enamorus (MEP Black Star Promos, 113)",
+   "usd": 8.53,
+   "varyant": "holofoil",
+   "kaynak": "TCGplayer (tcgcsv.com günlük dökümü, kategori 3, grup 24451 \"ME: Mega Evolution Promo\") – Market Price, Holofoil",
+   "url": "https://www.tcgplayer.com/product/730451",
+   "tarih": "2026-12-03"
+  },
+  "mep-114": {
+   "ad": "Kommo-o (MEP Black Star Promos, 114)",
+   "usd": 8.14,
+   "varyant": "holofoil",
+   "kaynak": "TCGplayer (tcgcsv.com günlük dökümü, kategori 3, grup 24451 \"ME: Mega Evolution Promo\") – Market Price, Holofoil",
+   "url": "https://www.tcgplayer.com/product/730130",
+   "tarih": "2026-12-03"
+  },
+  "mep-115": {
+   "ad": "Spritzee (MEP Black Star Promos, 115)",
+   "usd": 0.27,
+   "varyant": "holofoil",
+   "kaynak": "TCGplayer (tcgcsv.com günlük dökümü, kategori 3, grup 24451 \"ME: Mega Evolution Promo\") – Market Price, Holofoil",
+   "url": "https://www.tcgplayer.com/product/732591",
+   "tarih": "2026-12-03"
+  },
+  "mep-116": {
+   "ad": "Seel (MEP Black Star Promos, 116)",
+   "usd": 0.64,
+   "varyant": "holofoil",
+   "kaynak": "TCGplayer (tcgcsv.com günlük dökümü, kategori 3, grup 24451 \"ME: Mega Evolution Promo\") – Market Price, Holofoil",
+   "url": "https://www.tcgplayer.com/product/731807",
+   "tarih": "2026-12-03"
+  },
+  "mep-117": {
+   "ad": "Kyogre (MEP Black Star Promos, 117)",
+   "usd": 5.18,
+   "varyant": "holofoil",
+   "kaynak": "TCGplayer (tcgcsv.com günlük dökümü, kategori 3, grup 24451 \"ME: Mega Evolution Promo\") – Market Price, Holofoil",
+   "url": "https://www.tcgplayer.com/product/731799",
+   "tarih": "2026-12-03"
   }
  }
 }

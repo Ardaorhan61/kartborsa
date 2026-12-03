@@ -511,3 +511,12 @@ Arda: "tasarımı kökten değiştir, diğer kart sitelerinden daha iyi ve kulla
 - Tasarım 3'e **4 renk paleti** eklendi (Arda istedi): Lacivert albüm (varsayılan), Kırmızı albüm, Yeşil oyun matı, Mor holo (nane yeşili etiket). Üstteki 🎨 düğmesinden seçilir, tarayıcı hatırlar (localStorage kb_palet), açık modda da tonlar değişir. Sadece önizlemede (?tasarim=yeni).
 - **3 Aralık 2026 21:25 – Tasarım 3 herkese açıldı** (Arda: "ekle sadece"). Varsayılan palet Lacivert albüm. Önizleme şeridi kaldırıldı. Bir tarayıcıda eskiye dönmek için `?tasarim=eski` (localStorage kb_t3='0'), geri açmak için `?tasarim=yeni`. Tamamen geri almak için tasarim-3 loader'ında `acik=false` yapmak yeterli.
 - **3 Aralık 2026 21:40 – Emojiler yerine ikon** (Arda istedi): Lucide çizgi ikonları (ISC lisansı, 102 ikon) index.html sonunda gizli SVG sprite olarak; `<script id="ikonlar-js">` sayfadaki metinlerde geçen emojileri aynı yerde SVG ikonla değiştiriyor (yeni gelen içerik dahil, MutationObserver), bayrak emojilerini kaldırıyor. Kart adlarındaki ★ ♀ δ, ↗ → ✓ ▲▼ gibi yazı sembolleri ve açılır listeler/form alanları değişmez. Telefondaki alt menü simgeleri de CSS mask ile aynı ikon seti. Kodun kendisindeki emoji metinleri değişmedi (sadece görünüm). Eşleme listesi ikonlar-js içindeki M nesnesinde; yeni emoji eklenirse oraya eklenmeli.
+
+## ⏸ 3 Aralık 2026 (~21:40) – DEVAM NOKTASI
+Arda: "şimdilik burda kal, devam yazınca devam ederiz". Bu akşam yapılanlar (sadece görünüm, site sistemi aynı):
+1. Tasarım 1. ve 2. tur (üst menü yenileme, sonra yan menü) — artık devre dışı, yerine:
+2. **Tasarım 3 "Albüm"** herkese açık: lacivert albüm kapağı, kartlar albüm cebinde, eğik sarı fiyat etiketleri, kart detayında toploader, oyun seçimi ayraç sekmeleri, telefonda alt menü. Yazı tipleri Bricolage Grotesque + Figtree.
+3. **4 renk paleti** (🎨 düğmesi): Lacivert albüm (varsayılan), Kırmızı albüm, Yeşil oyun matı, Mor holo.
+4. **Emojiler yerine Lucide çizgi ikonlar** (site genelinde, alt menü dahil).
+5. Eski hata düzeltildi: set sayfasında kartlar küçük kaydırma kutusuna sıkışıyordu. sw.js sayfayı hep en yeni hâliyle alıyor.
+Sonraki adım için öneri: Arda iPad'den yeni tasarımı gezip beğenmediği yerleri söylesin. Açık işler aynı: kendi hesabıyla denemeler (bilgisayardaki tarayıcıda bir kez giriş), ilanlar, IBAN/Resend anahtarı/PayTR TC no (kendisi girecek). GitHub'da silinemeyen "tasarim-onizleme" dalı var (zararsız, Arda isterse siler).

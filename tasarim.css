@@ -152,6 +152,9 @@ body.acik .modal{background:rgba(17,19,27,.45)}
   .detail{grid-template-columns:minmax(0,300px) 1fr;gap:20px}
 }
 @media (max-width:760px){
+  /* bulanıklık filtresi alttaki sabit menüyü üst çubuğa hapsediyordu: telefonda düz arka plan */
+  body header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:color-mix(in srgb,var(--bg) 96%,transparent)!important}
+  #kurBant{bottom:calc(92px + env(safe-area-inset-bottom))!important}
   header .bar{padding:8px 12px 8px;gap:8px}
   header .logo h1{font-size:18px!important}
   header .ejlogo{width:32px;height:32px}
@@ -197,7 +200,7 @@ body.acik .modal{background:rgba(17,19,27,.45)}
   .modal>.card{max-height:94vh;border-radius:22px 22px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));animation:kbalt .26s cubic-bezier(.2,.9,.3,1)}
   .modal>.card::before{content:'';display:block;width:42px;height:5px;border-radius:9px;background:var(--line);margin:-6px auto 10px}
   .detail{grid-template-columns:1fr}
-  .detail>div:first-child{position:static;max-width:300px;width:100%;margin:0 auto}
+  .detail>div:first-child{position:static;max-width:250px;width:100%;margin:0 auto}
 }
 @keyframes kbalt{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 @media (min-width:761px) and (max-width:1100px){.cgrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}

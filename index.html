@@ -4970,6 +4970,29 @@ body.t3 header nav button[style*="none"]{display:none!important}
 }
 body.t3 #modalBody>div:first-child{align-items:flex-start}
 
+/* ===== renk paletleri (3 Aralık 2026): 🎨 düğmesinden seçilir, tarayıcı hatırlar ===== */
+body.t3[data-palet=kirmizi]:not(.acik){--bg:#2A1216;--panel:#3A1A20;--panel2:#4A222A;--line:#6A3440;--kenar:#6A3440;--text:#F6EEE6;--muted:#CFA9A9}
+body.t3[data-palet=yesil]:not(.acik){--bg:#0F2A22;--panel:#15382D;--panel2:#1C4739;--line:#2B6250;--kenar:#2B6250;--text:#EFF3E6;--muted:#A5C2B2;--etiket:#F9D648}
+body.t3[data-palet=mor]:not(.acik){--bg:#1E1533;--panel:#2A1E47;--panel2:#36285B;--line:#4E3B80;--kenar:#4E3B80;--text:#F2EEFA;--muted:#B6A9D6;--etiket:#7CF2D0;--murekkep:#12112A}
+body.t3[data-palet=mor]:not(.acik):not(.oyun-cp):not(.oyun-mg){--accent:#7CF2D0}
+body.t3[data-palet=kirmizi].acik{--bg:#F6ECEC;--panel2:#FBF4F4;--line:#E5CACA;--kenar:#E5CACA}
+body.t3[data-palet=yesil].acik{--bg:#E8F1EC;--panel2:#F3F8F5;--line:#C6DCCF;--kenar:#C6DCCF}
+body.t3[data-palet=mor].acik{--bg:#EEEAF6;--panel2:#F6F3FB;--line:#D3CAEA;--kenar:#D3CAEA;--etiket:#7CF2D0;--murekkep:#12112A}
+body.t3 .btn:hover:not(:disabled){background:color-mix(in srgb,var(--etiket) 82%,#fff)}
+body.t3 .btn.sec:hover:not(:disabled){background:var(--panel2)}
+body.t3 .kbbasfiyat:hover b{background:color-mix(in srgb,var(--etiket) 82%,#fff)}
+body.t3 #oyunSec button[data-o=pk].on{background:var(--etiket);border-color:var(--etiket)}
+body.t3 .kbtemalar{position:relative!important}
+#kbPaletKutu{position:absolute;right:0;top:calc(100% + 8px);z-index:90;width:250px;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 20px 40px -16px rgba(0,0,0,.7)}
+#kbPaletKutu[hidden]{display:none}
+#kbPaletKutu .pbas{font:700 14px Figtree,sans-serif;color:var(--text);padding:4px 6px 8px}
+#kbPaletKutu button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:2px solid transparent;border-radius:8px;padding:7px 8px;color:var(--text);font:600 14px Figtree,sans-serif;cursor:pointer;text-align:left}
+#kbPaletKutu button:hover{background:var(--panel2)}
+#kbPaletKutu button.on{border-color:var(--etiket)}
+#kbPaletKutu .ornek{display:inline-flex;flex:0 0 auto;width:44px;height:26px;border-radius:5px;overflow:hidden;border:1px solid rgba(255,255,255,.2)}
+#kbPaletKutu .ornek i{flex:1}
+@media (max-width:760px){#kbPaletKutu{position:fixed;left:12px;right:12px;top:64px;width:auto}}
+
 </style>
 <script id="tasarim-3-js">
 /* KartBorsa tasarım 3 önizlemesi: sadece ?tasarim=yeni ile açan tarayıcıda görünür (?tasarim=eski kapatır).
@@ -5009,6 +5032,31 @@ body.t3 #modalBody>div:first-child{align-items:flex-start}
     .observe(document.querySelector('main')||document.body,{childList:true,subtree:true});
 })();
 
+
+/* renk paletleri: sadece yeni tasarım önizlemesinde */
+(function(){
+  if(!document.body.classList.contains('t3'))return;
+  var P=[['lacivert','Lacivert albüm',['#0F1E36','#1D3560','#FFD23F']],['kirmizi','Kırmızı albüm',['#2A1216','#4A222A','#FFD23F']],
+         ['yesil','Yeşil oyun matı',['#0F2A22','#1C4739','#F9D648']],['mor','Mor holo',['#1E1533','#36285B','#7CF2D0']]];
+  function uygula(k){var ok=false;for(var i=0;i<P.length;i++)if(P[i][0]===k)ok=true;if(!ok)k='lacivert';
+    if(k==='lacivert')delete document.body.dataset.palet;else document.body.dataset.palet=k;
+    try{localStorage.setItem('kb_palet',k);}catch(e){}
+    var bs=document.querySelectorAll('#kbPaletKutu button[data-p]');for(var j=0;j<bs.length;j++)bs[j].classList.toggle('on',bs[j].getAttribute('data-p')===k);}
+  var kay='lacivert';try{kay=localStorage.getItem('kb_palet')||'lacivert';}catch(e){}
+  uygula(kay);
+  function kur(){var t=document.querySelector('.kbtemalar');if(!t){setTimeout(kur,300);return;}if(document.getElementById('kbPaletBtn'))return;
+    var b=document.createElement('button');b.id='kbPaletBtn';b.className='kbtema';b.type='button';b.title='Renk paleti';b.textContent='🎨';
+    var k=document.createElement('div');k.id='kbPaletKutu';k.hidden=true;
+    var h=document.createElement('div');h.className='pbas';h.textContent='Renk paleti';k.appendChild(h);
+    P.forEach(function(p){var x=document.createElement('button');x.type='button';x.setAttribute('data-p',p[0]);
+      var o=document.createElement('span');o.className='ornek';p[2].forEach(function(c){var i=document.createElement('i');i.style.background=c;o.appendChild(i);});
+      var a=document.createElement('span');a.textContent=p[1];x.appendChild(o);x.appendChild(a);
+      x.addEventListener('click',function(){uygula(p[0]);k.hidden=true;});k.appendChild(x);});
+    b.addEventListener('click',function(e){e.stopPropagation();k.hidden=!k.hidden;});
+    document.addEventListener('click',function(e){if(!k.hidden&&!k.contains(e.target)&&e.target!==b)k.hidden=true;});
+    t.insertBefore(b,t.firstChild);t.appendChild(k);uygula(kay);}
+  kur();
+})();
 </script>
 </body>
 </html>

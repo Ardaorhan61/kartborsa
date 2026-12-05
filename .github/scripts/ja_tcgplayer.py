@@ -48,6 +48,7 @@ ELLE = {
     "ja-S8AP": "s8a-P: Promo Card Pack 25th Anniversary Edition",
     "ja-SI": "SI: Start Deck 100",
     "ja-SVLS": "SV: Ceruledge ex Stellar Tera Type Starter Set",
+    "ja-MGSD": "mG: Mega Feraligatr ex, Mega Dragonite ex, and Mega Gengar ex Special Deck Set",
 }
 # Japonca ad ön eki → TCGplayer'daki İngilizce ön ek (eski setler)
 ONEK = [("わるい", "Dark "), ("ダーク", "Dark "), ("暗い", "Dark "), ("ひかる", "Shining "), ("輝く", "Shining "),

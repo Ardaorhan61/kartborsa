@@ -2296,11 +2296,15 @@ function anaSayfa(){closeModal();if(typeof catSet!=='undefined')catSet=null;$('#
     uygula(ONCEKI);
     if(['profil','al','ver','piyasa'].includes(ONCEKI.v)){try{await window.__ilan;}catch(e){}if(gorunum()===ONCEKI.v){POP=true;try{go(ONCEKI.v);}finally{POP=false;}yerineDon(ONCEKI.y||0);}}
   })();
+  /* 5 Aralık 2026: geri gelince filtre/dil/görünüm değişmediyse katalog YENİDEN ÇİZİLMEZ (yalnız kart açılır/kapanır).
+     Önceki sürüm her geri basışta runCat()+drawCat() çağırıp tüm ızgarayı baştan kuruyordu; kaydırılmış sayfada bu, liste bir an boşalıp resimler yeniden yüklendiği için sarsıntıya yol açıyordu. */
+  const filtreImza=()=>DIL+'|'+gorunum()+'|'+$('#cSet').value+'|'+$('#cq').value+'|'+$('#cRar').value+'|'+$('#cSup').value+'|'+($('#cStock').checked?1:0);
   function uygula(s){if(!s||!s.kb)return;POP=true;
-    try{if(s.dil&&s.dil!==DIL)dilDegistir(s.dil);
+    try{const onceImza=filtreImza();
+      if(s.dil&&s.dil!==DIL)dilDegistir(s.dil);
       {let sv=s.set||'';if(s.setId&&CAT){const k=CAT.sets.findIndex(x=>x[0]===s.setId);if(k>=0)sv=String(k);}$('#cSet').value=sv;}$('#cq').value=s.q||'';$('#cRar').value=s.rar||'';$('#cSup').value=s.sup||'';$('#cStock').checked=!!s.stock;
       if(gorunum()!==s.v)go(s.v);
-      if(s.v==='katalog'&&CAT){runCat();if(s.shown&&s.shown>catShown){catShown=s.shown;drawCat();}}
+      if(s.v==='katalog'&&CAT){if(filtreImza()!==onceImza)runCat();if(s.shown&&s.shown>catShown){catShown=s.shown;drawCat();}}
       if(s.card&&CAT&&BYID[s.card]!=null){if(!kartAcik()||KART!==s.card)openCard(BYID[s.card]);}
       else if($('#modal').classList.contains('on'))_cm();
     }catch(err){console.warn('geri',err);}finally{POP=false;}

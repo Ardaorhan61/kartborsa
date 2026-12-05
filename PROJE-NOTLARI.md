@@ -555,3 +555,14 @@ Açık kalan (Arda kararı): koleksiyonu herkese açık olanların "ödenen fiya
 - **Kart detayı fiyat değişimi:** Fiyatı olan her kartta "ne zaman kaç para" ve değişim görünür. Set detayında geçmiş/fiyat yoksa OZET'ten güncel fiyat + önceki tarih+fiyat + değişim; geçmişi olmayan ama t/m olan kartlarda dünden değişim OZET prev'inden hesaplanır.
 - **Saldırı testi (girişsiz):** Site ele geçirilemedi. Yazma tümüyle owner=auth.uid() ile kilitli; yönetici fonksiyonları ve gizli tablolar anon'a kapalı; fotoğraf URL'si DB trigger ile yalnız Supabase deposundan; XSS yok (textContent+guvenliUrl); clickjacking frame-buster ile kapalı. Tek eksik: script-src CSP yok (GitHub Pages statik, pratikte eklenemiyor).
 - **Koleksiyon gizliliği:** supabase-koleksiyon-gizlilik.sql (koleksiyon_acik view + collection okuma owner-only) Supabase'te ÇALIŞTIRILDI mı? — SQL editöre yazıldı; "Run" Claude'a güvenlik sistemince bastırılamadı, Arda'nın kendi basması gerekti. Çalışınca başkalarının açık koleksiyonu düzelir + paid/note gizlenir.
+
+## ⏸ 5 Aralık 2026 (~22:55) – DEVAM NOKTASI
+Bu oturumda yapılanlar (hepsi yayında, canlıda doğrulandı):
+- Magic hızlandırma (küçültülmüş veri, fiyatlar kartlarla aynı anda, yükleme yüzdesi).
+- Kart detayı resmi: dokununca önceden iner, düşük kalite yerine bulanık yer tutucu.
+- Geri tuşu sarsılması giderildi.
+- Saldırı testi: site ele geçirilemedi. Koleksiyon gizlilik SQL'i Arda'nın "Run"ı ile çalıştı (koleksiyon_acik görünümü var; collection anon'a 0 satır).
+- Kart detayında her fiyatlı kart için "ne zaman kaç para" + değişim (OZET yedeği).
+- Fiyat geçmişi grafiği: çizgi, noktalar ve ipucu farenin/parmağın tam konumunu takip eder; ipucu en yakın günün tarih, fiyat ve dünden değişimini gösterir; grafik kutunun tamamını kaplar.
+Sıradaki öneri: Arda iPad'den grafik ipucunu ve geri tuşunu dener, beğenmediği yeri söyler.
+Hâlâ açık: IBAN, Resend anahtarı (Vault), PayTR TC no — Arda girecek; hesapla testler için bilgisayardaki tarayıcıda bir kez giriş.

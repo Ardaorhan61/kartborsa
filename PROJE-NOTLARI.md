@@ -547,3 +547,11 @@ Açık kalan (Arda kararı): koleksiyonu herkese açık olanların "ödenen fiya
 - Yayında `mg_kompakt.py` (yayin.yml, SEO'dan sonra) cards_mg.json'u 20,0 → 10,8 MB, fiyat/ozet_mg.json'u 6,4 → 4,2 MB sütun biçimine küçültür. Site `mgKartAc` / `mgOzetAc` ile birebir eski biçime açar (111.111 kart + tüm fiyatlar birebir aynı doğrulandı). Adım hata verirse eski biçim de çalışır. Dal (magic-verisi) dosyaları değişmedi.
 - Magic fiyat özeti artık kartlarla aynı anda iner; Magic yüklenirken "yükleniyor (%N)…" yazar (VERI_BOYUT, sürümleme adımında yazılır).
 - Ölçüm (bilgisayar, boş önbellek): Magic ilk açılış ~1,5 sn; önbellekten ~0,9 sn (önce ~2,1 sn). Hata yok.
+
+## 5 Aralık 2026 (akşam) – ek işler
+- **Magic hızı:** cards_mg.json/ozet_mg.json yayında sütun biçiminde küçültülür (mg_kompakt.py); site mgKartAc/mgOzetAc ile birebir açar. Fiyatlar kartlarla aynı anda iner, yükleme yüzdesi gösterilir.
+- **Kart detayı resmi:** Dokununca büyük resim önceden iner; düşük kaliteli resim yerine bulanık yer tutucu, keskin resim yumuşakça gelir.
+- **Geri tuşu sarsılması:** Katalog yeniden çizilirken #catArea yüksekliği sabitlenip body.geri-donuyor ile overflow-anchor kapatılır; zıplama bitti.
+- **Kart detayı fiyat değişimi:** Fiyatı olan her kartta "ne zaman kaç para" ve değişim görünür. Set detayında geçmiş/fiyat yoksa OZET'ten güncel fiyat + önceki tarih+fiyat + değişim; geçmişi olmayan ama t/m olan kartlarda dünden değişim OZET prev'inden hesaplanır.
+- **Saldırı testi (girişsiz):** Site ele geçirilemedi. Yazma tümüyle owner=auth.uid() ile kilitli; yönetici fonksiyonları ve gizli tablolar anon'a kapalı; fotoğraf URL'si DB trigger ile yalnız Supabase deposundan; XSS yok (textContent+guvenliUrl); clickjacking frame-buster ile kapalı. Tek eksik: script-src CSP yok (GitHub Pages statik, pratikte eklenemiyor).
+- **Koleksiyon gizliliği:** supabase-koleksiyon-gizlilik.sql (koleksiyon_acik view + collection okuma owner-only) Supabase'te ÇALIŞTIRILDI mı? — SQL editöre yazıldı; "Run" Claude'a güvenlik sistemince bastırılamadı, Arda'nın kendi basması gerekti. Çalışınca başkalarının açık koleksiyonu düzelir + paid/note gizlenir.

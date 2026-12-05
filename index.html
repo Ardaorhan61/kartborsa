@@ -2305,9 +2305,21 @@ function anaSayfa(){closeModal();if(typeof catSet!=='undefined')catSet=null;$('#
       else if($('#modal').classList.contains('on'))_cm();
     }catch(err){console.warn('geri',err);}finally{POP=false;}
     yerineDon(s.y||0);}
-  function yerineDon(y){let bitti=false;const dur=()=>{bitti=true;['wheel','touchstart','keydown','mousedown'].forEach(t=>removeEventListener(t,dur));};
+  /* 5 Aralık 2026: geri gelince kaydırma konumu bir kez, sıçramadan geri yüklenir.
+     Önceki sürüm 1,8 sn boyunca her 90 ms'de scrollTo çağırıyordu; sayfa (resimler, katalog) henüz yerleşirken bu sarsıntıya yol açıyordu.
+     Artık hedefe ulaşılana kadar yalnızca kare başına (rAF) denenir, ulaşıldığında hemen durur; kullanıcı dokununca da durur. */
+  function yerineDon(y){y=Math.max(0,y|0);let bitti=false;
+    const dur=()=>{if(bitti)return;bitti=true;['wheel','touchstart','keydown','mousedown'].forEach(t=>removeEventListener(t,dur));};
+    if(y<=0){scrollTo(0,0);return;}
     ['wheel','touchstart','keydown','mousedown'].forEach(t=>addEventListener(t,dur,{passive:true}));
-    const t0=Date.now();(function adim(){if(bitti)return;if(Math.abs(scrollY-y)>2)scrollTo(0,y);if(Date.now()-t0<1800)setTimeout(adim,90);else dur();})();}
+    const t0=performance.now();let ulasti=0;
+    (function adim(){if(bitti)return;
+      const enb=Math.max(0,(document.documentElement.scrollHeight||0)-innerHeight);const hedef=Math.min(y,enb);
+      if(Math.abs(scrollY-hedef)>2)scrollTo(0,hedef);
+      /* hedefe (ya da sayfanın gidebildiği en alta) ulaştıysak: bir kare daha doğrula, sonra bırak */
+      if(enb>=y-2&&Math.abs(scrollY-y)<=2){if(++ulasti>=2){dur();return;}}else ulasti=0;
+      if(performance.now()-t0<1500)requestAnimationFrame(adim);else dur();
+    })();}
 })();
 
 /* hız: service worker (veriler ve yazı tipleri cihazda saklanır, tekrar açılış anında) */

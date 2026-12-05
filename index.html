@@ -1774,7 +1774,10 @@ function sparkSVG(points,w=560,h=150){ // points: [{d, a(tl), b(tl)}]
     tip.append(el('div',{style:'font-weight:700;margin-bottom:3px',text:p.d.split('-').reverse().join('.')}));
     if(p.a!=null)tip.append(el('div',{style:'display:flex;gap:6px;align-items:center'},el('span',{style:'color:#ffcb3d',text:'■'}),el('span',{text:tlx(p.a)}),chg(q&&q.a!=null?pct(p.a,q.a):null,true)));
     if(p.b!=null)tip.append(el('div',{style:'display:flex;gap:6px;align-items:center'},el('span',{style:'color:#4fd1c5',text:'■'}),el('span',{text:tlx(p.b)}),chg(q&&q.b!=null?pct(p.b,q.b):null,true)));
-    tip.style.display='';tip.style.left=Math.max(12,Math.min(88,px/w*100))+'%';};
+    /* ipucu, noktanın gerçek ekran konumuna hizalanır (SVG dolgusu/ölçeklemesinden bağımsız) */
+    const ctm=svgEl.getScreenCTM(),bx=box.getBoundingClientRect();let lx=px/w*bx.width;
+    if(ctm){const sp=svgEl.createSVGPoint();sp.x=px;sp.y=0;lx=sp.matrixTransform(ctm).x-bx.left;}
+    tip.style.display='';tip.style.left=Math.max(44,Math.min(bx.width-44,lx))+'px';};
   const sakla=()=>{tip.style.display='none';gl.style.display='none';db.style.display='none';da.style.display='none';};
   const bul=ev=>{const r=svgEl.getBoundingClientRect();const cx=((ev.touches&&ev.touches[0]?ev.touches[0].clientX:ev.clientX)-r.left)/r.width*w;let bi=0,bd=1e9;for(let i=0;i<points.length;i++){const d=Math.abs(X(i)-cx);if(d<bd){bd=d;bi=i;}}göster(bi);};
   svgEl.style.touchAction='pan-y';svgEl.style.cursor='crosshair';

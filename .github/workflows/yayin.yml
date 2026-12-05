@@ -510,6 +510,9 @@ jobs:
         run: |
           pip install --quiet pillow || true
           python3 site/.github/scripts/seo.py _site
+      - name: Magic kataloğunu ve fiyat özetini küçült (sütun biçimi; site geri açar)
+        continue-on-error: true
+        run: python3 site/.github/scripts/mg_kompakt.py _site
       - name: Katalog ve piyasa verilerini içeriğine göre sürümle
         run: |
           python3 - <<'PY'
@@ -525,7 +528,10 @@ jobs:
           text = html.read_text(encoding='utf-8')
           if text.count(marker) != 1:
               raise SystemExit('Veri sürümü işareti bulunamadı')
-          html.write_text(text.replace(marker, json.dumps(versions, separators=(',', ':'))), encoding='utf-8')
+          text = text.replace(marker, json.dumps(versions, separators=(',', ':')))
+          sizes = {p.relative_to(site).as_posix(): p.stat().st_size for p in sorted(paths)}
+          text = text.replace('/*__VERI_BOYUT__*/{}', json.dumps(sizes, separators=(',', ':')))
+          html.write_text(text, encoding='utf-8')
           PY
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

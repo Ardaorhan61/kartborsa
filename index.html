@@ -19,8 +19,9 @@
 /* hız: veriler sürüm numarasıyla istenir (her yayında değişir), tarayıcı ve service worker önbelleğe alır */
 window.SURUM='__SURUM__';
 window.VERI_SURUMLERI=/*__VERI_SURUMLERI__*/{};
+window.VERI_BOYUT=/*__VERI_BOYUT__*/{};
 window.veriYolu=u=>u+'?v='+(window.VERI_SURUMLERI[u]||window.SURUM);
-(function(){try{var kd=localStorage.getItem('kb_dil');if(window.SURUM.indexOf('__')<0){[kd==='ja'?'cards_ja.json':kd==='cp'?'cards_cp.json':kd==='mg'?'cards_mg.json':'cards.json','fiyat/ozet.json'].forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=window.veriYolu(u);document.head.appendChild(l);});}}catch(e){}})();
+(function(){try{var kd=localStorage.getItem('kb_dil');if(window.SURUM.indexOf('__')<0){[kd==='ja'?'cards_ja.json':kd==='cp'?'cards_cp.json':kd==='mg'?'cards_mg.json':'cards.json','fiyat/ozet.json'].concat(kd==='mg'?['fiyat/ozet_mg.json']:[]).forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=window.veriYolu(u);document.head.appendChild(l);});}}catch(e){}})();
 </script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://nhftbsguwnpknksqmqni.supabase.co" crossorigin>
@@ -664,12 +665,32 @@ function siraliSetKartlari(id){
   }
   return set.kartlar;
 }
+/* 5 Aralık 2026 hız: cards_mg.json / ozet_mg.json yayında sütun biçiminde küçültülür (mg_kompakt.py); burada eski satır biçimine açılır. */
+function mgKartAc(D){if(!D||D.k!==2||!D.K)return D;const K=D.K,S=D.sets,soz=K.soz,n=D.n,cards=new Array(n),bos=[],
+  ID=K.id||{},YER=K.yer||{},TR=K.tr||{},AN=K.anahtar||{},SAT=K.satir||{},
+  P0=(D.pfx&&D.pfx[0])||'~0',duz=/^[0-9A-Za-z]+$/,gid=no=>duz.test(no)?no:no.replace(/★/g,'s').replace(/†/g,'d').replace(/[^0-9A-Za-z]/g,'_');
+  for(let i=0;i<n;i++){const sat=SAT[i];if(sat){cards[i]=sat;continue;}
+    const tur=soz.tur[K.tur[i]],renk=soz.renk[K.renk[i]],no=K.no[i],si=K.set[i],a=K.alt[i],on=(renk+' '+tur).trim(),im=K.im[i];
+    const anahtar=a===0?on:a===1?AN[i]:on+' '+a;
+    const resim=im===0?(YER[i]??''):P0+im[0]+'/'+im[1]+'/'+im+'.jpg';
+    cards[i]=[K.ad[i],si,no,soz.nad[K.nad[i]],tur,renk,'','','',bos,bos,bos,anahtar,resim,ID[i]??(S[si][0]+'-'+gid(no)),TR[i]??'','mg'];}
+  D.cards=cards;delete D.K;return D;}
+function mgOzetAc(O){if(!O||O.k!==2)return O;const t=O.t,c=O.c;
+  for(const k in c){const v=c[k];if(v.length===4)v.push(v[0],v[1],t);else if(v.length===6)v.push(t);}
+  delete O.k;return O;}
+function mgDurum(p){try{if(DIL!=='mg'||mgVarMi())return;const e=$('#catInfo');if(e)e.textContent=p>=100?'Magic: The Gathering kartları diziliyor…':`Magic: The Gathering kartları yükleniyor (%${p})…`;}catch(e){}}
+async function mgIndir(u){try{const r=await fetch(u);if(!r.ok)return null;const top=(window.VERI_BOYUT||{})[u]||0;
+  if(!r.body||!top||typeof TextDecoder==='undefined')return mgKartAc(await r.json());
+  const rd=r.body.getReader(),par=[];let n=0,son=-5;
+  for(;;){const {done,value}=await rd.read();if(done)break;par.push(value);n+=value.length;const p=Math.min(99,Math.floor(n*100/top));if(p>=son+5){son=p;mgDurum(p);}}
+  const b=new Uint8Array(n);let o=0;for(const x of par){b.set(x,o);o+=x.length;}par.length=0;
+  mgDurum(100);await new Promise(r=>setTimeout(r,0));return mgKartAc(JSON.parse(new TextDecoder().decode(b)));}catch(e){console.warn('mgIndir',e);return null;}}
 async function loadCatalog(){
   /* hız: önce seçili dilin kataloğu, diğer dil sayfa çizildikten sonra arka planda */
-  const al=(u,priority='auto')=>fetch(u,{cache:'no-cache',priority}).then(r=>r.ok?r.json():null).catch(()=>null);
+  const al=(u,priority='auto')=>u==='cards_mg.json'?mgIndir(u):fetch(u,{cache:'no-cache',priority}).then(r=>r.ok?r.json():null).catch(()=>null);
   const DOSYA={en:'cards.json',ja:'cards_ja.json',cp:'cards_cp.json',mg:'cards_mg.json'},ilk=DOSYA[DIL],digerleri=Object.keys(DOSYA).filter(k=>k!==DIL&&k!=='mg');
   const A=await al(ilk);if(!A||!A.cards){if(DIL!=='en'){DIL='en';try{localStorage.setItem('kb_dil','en');}catch(e){}return loadCatalog();}throw new Error(ilk+' bulunamadı');}
-  const ekle=D=>{if(D.pfx){const P=D.pfx,ac=u=>typeof u==='string'&&u.charCodeAt(0)===126?P[+u[1]]+u.slice(2):u;for(const c of D.cards)c[13]=ac(c[13]);for(const x of D.sets){x[5]=ac(x[5]);x[6]=ac(x[6]);}}
+  const ekle=D=>{D=mgKartAc(D);if(D.pfx){const P=D.pfx,ac=u=>typeof u==='string'&&u.charCodeAt(0)===126?P[+u[1]]+u.slice(2):u;for(const c of D.cards)c[13]=ac(c[13]);for(const x of D.sets){x[5]=ac(x[5]);x[6]=ac(x[6]);}}
     const enS=new Set(),kalS=new Set();D.cards=D.cards.filter(c=>{if(c[4]==='Energy'){enS.add(c[1]);return false;}kalS.add(c[1]);return true;});
     const yeni=[];const o=CAT.sets.length,b=CAT.cards.length;D.sets.forEach((x,k)=>{if(enS.has(k)&&!kalS.has(k))return;yeni[k]=o+(CAT.sets.length-o);CAT.sets.push(x);CAT.setKartlari.push({kartlar:[],kapak:'',sirali:false});});for(const c of D.cards){c[1]=yeni[c[1]];CAT.cards.push(c);}return b;};
   const bitir=b=>{CAT.keys=CAT.keys||[];for(let i=b;i<CAT.cards.length;i++){const c=CAT.cards[i];CAT.keys[i]=(c[0]+' '+(c[15]||'')+' '+(typeof c[12]==='string'?c[12]:'')).toLowerCase();BYID[c[14]]=i;const set=CAT.setKartlari[c[1]];set.kartlar.push(i);if(!set.kapak&&c[13])set.kapak=c[13];}};
@@ -3321,10 +3342,11 @@ function mgVarMi(){return !!(CAT&&CAT.sets.some(s=>s[7]==='mg'));}
 function mgOzetUygula(){if(OZET&&MG_OZET&&OZET.__mg!==MG_OZET){Object.assign(OZET.c,MG_OZET.c);OZET.__mg=MG_OZET;try{labelPriceSets();}catch(e){}return true;}return false;}
 function mgYukle(){if(MG_YUK)return MG_YUK;
   MG_YUK=(async()=>{try{localStorage.setItem('kb_mg','1');}catch(e){}
+    const oz=fetch('fiyat/ozet_mg.json').then(r=>r.ok?r.json():null).then(mgOzetAc).catch(()=>null); /* fiyatlar kartlarla aynı anda iner (5 Aralık 2026) */
     const cdn=document.createElement('link');cdn.rel='preconnect';cdn.href='https://cards.scryfall.io';document.head.append(cdn);
     for(let i=0;i<80&&!window.__katalogEkle;i++)await new Promise(r=>setTimeout(r,250));
     if(!mgVarMi()&&window.__katalogEkle)await window.__katalogEkle('cards_mg.json');
-    MG_OZET=await fetch('fiyat/ozet_mg.json').then(r=>r.ok?r.json():null).catch(()=>null);mgOzetUygula();return mgVarMi();})();
+    MG_OZET=await oz;mgOzetUygula();return mgVarMi();})();
   return MG_YUK;}
 setInterval(()=>{if(!mgOzetUygula())return;try{if(DIL!=='mg')return;const v=document.querySelector('.view.on');
   if(v&&v.id==='v-katalog')drawCat();if(v&&v.id==='v-piyasa'){pzShown=100;drawPiyasa();}}catch(e){}},700);

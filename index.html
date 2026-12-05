@@ -287,6 +287,8 @@ footer{background:linear-gradient(180deg,transparent,rgba(176,108,224,.06))}
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style id="akici">
 /* Akıcılık (21.11.2026): kaydırırken tüm ekranın yeniden boyanmasını önleyen ayarlar */
+/* 5 Aralık 2026: geri gelince katalog yeniden çizilirken tarayıcı kaydırmayı oynatmasın (sarsıntı önlenir) */
+body.geri-donuyor{overflow-anchor:none}
 body{background:var(--bg);background-attachment:scroll}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;transform:translateZ(0);
   background:radial-gradient(1100px 650px at 0% -5%,rgba(255,203,61,.13),transparent 60%),radial-gradient(900px 600px at 100% 5%,rgba(79,209,197,.11),transparent 60%),radial-gradient(1000px 700px at 85% 100%,rgba(176,108,224,.12),transparent 60%),radial-gradient(800px 600px at 10% 95%,rgba(242,104,58,.08),transparent 60%)}
@@ -2300,6 +2302,11 @@ function anaSayfa(){closeModal();if(typeof catSet!=='undefined')catSet=null;$('#
      Önceki sürüm her geri basışta runCat()+drawCat() çağırıp tüm ızgarayı baştan kuruyordu; kaydırılmış sayfada bu, liste bir an boşalıp resimler yeniden yüklendiği için sarsıntıya yol açıyordu. */
   const filtreImza=()=>DIL+'|'+gorunum()+'|'+$('#cSet').value+'|'+$('#cq').value+'|'+$('#cRar').value+'|'+$('#cSup').value+'|'+($('#cStock').checked?1:0);
   function uygula(s){if(!s||!s.kb)return;POP=true;
+    /* 5 Aralık 2026: geri gelince katalog yeniden çizilirken ızgara bir kare boşalıp sayfa yüksekliği çöküyor ve kaydırma zıplıyordu (sarsıntı).
+       Rebuild boyunca #catArea yüksekliği sabitlenir ve tarayıcının kaydırma çıpası kapatılır; iki kare sonra bırakılır. */
+    const _ca=$('#catArea'),_ah=_ca?_ca.offsetHeight:0;
+    if(_ah){_ca.style.minHeight=_ah+'px';document.body.classList.add('geri-donuyor');}
+    const _ciz=()=>{if(!_ah)return;_ca.style.minHeight='';document.body.classList.remove('geri-donuyor');};
     try{const onceImza=filtreImza();
       if(s.dil&&s.dil!==DIL)dilDegistir(s.dil);
       {let sv=s.set||'';if(s.setId&&CAT){const k=CAT.sets.findIndex(x=>x[0]===s.setId);if(k>=0)sv=String(k);}$('#cSet').value=sv;}$('#cq').value=s.q||'';$('#cRar').value=s.rar||'';$('#cSup').value=s.sup||'';$('#cStock').checked=!!s.stock;
@@ -2308,7 +2315,8 @@ function anaSayfa(){closeModal();if(typeof catSet!=='undefined')catSet=null;$('#
       if(s.card&&CAT&&BYID[s.card]!=null){if(!kartAcik()||KART!==s.card)openCard(BYID[s.card]);}
       else if($('#modal').classList.contains('on'))_cm();
     }catch(err){console.warn('geri',err);}finally{POP=false;}
-    yerineDon(s.y||0);}
+    yerineDon(s.y||0);
+    if(_ah)requestAnimationFrame(()=>requestAnimationFrame(_ciz));}
   /* 5 Aralık 2026: geri gelince kaydırma konumu bir kez, sıçramadan geri yüklenir.
      Önceki sürüm 1,8 sn boyunca her 90 ms'de scrollTo çağırıyordu; sayfa (resimler, katalog) henüz yerleşirken bu sarsıntıya yol açıyordu.
      Artık hedefe ulaşılana kadar yalnızca kare başına (rAF) denenir, ulaşıldığında hemen durur; kullanıcı dokununca da durur. */

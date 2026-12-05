@@ -1761,9 +1761,27 @@ function sparkSVG(points,w=560,h=150){ // points: [{d, a(tl), b(tl)}]
   const pad=8,X=i=>pad+i*(w-2*pad)/Math.max(1,points.length-1),Y=v=>h-pad-(v-lo)/(hi-lo)*(h-2*pad);
   const line=(k,col)=>{const pts=points.map((p,i)=>p[k]==null?null:`${X(i).toFixed(1)},${Y(p[k]).toFixed(1)}`).filter(Boolean);
     return pts.length>1?`<polyline fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${pts.join(' ')}"/>`:'';};
-  const svg=`<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="Fiyat grafiği"><line x1="${pad}" x2="${w-pad}" y1="${Y(hi)}" y2="${Y(hi)}" stroke="#2a3052"/><line x1="${pad}" x2="${w-pad}" y1="${Y(lo)}" y2="${Y(lo)}" stroke="#2a3052"/>${line('b','#4fd1c5')}${line('a','#ffcb3d')}</svg>`;
-  const box=el('div',{class:'spark'});box.innerHTML=svg;
-  box.append(el('div',{class:'muted small',style:'display:flex;justify-content:space-between'},el('span',{text:`${points[0].d.split('-').reverse().join('.')}`}),el('span',{text:`en düşük ${tlx(lo)} · en yüksek ${tlx(hi)}`}),el('span',{text:points[points.length-1].d.split('-').reverse().join('.')})));
+  const svg=`<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="Fiyat grafiği" style="display:block;overflow:visible"><line x1="${pad}" x2="${w-pad}" y1="${Y(hi)}" y2="${Y(hi)}" stroke="#2a3052"/><line x1="${pad}" x2="${w-pad}" y1="${Y(lo)}" y2="${Y(lo)}" stroke="#2a3052"/>${line('b','#4fd1c5')}${line('a','#ffcb3d')}<line class="kbgl" x1="0" x2="0" y1="${pad}" y2="${h-pad}" stroke="#eef0fa" stroke-opacity=".4" stroke-width="1" style="display:none"/><circle class="kbd-b" r="3.6" fill="#4fd1c5" stroke="#0f1220" stroke-width="1.5" style="display:none"/><circle class="kbd-a" r="3.6" fill="#ffcb3d" stroke="#0f1220" stroke-width="1.5" style="display:none"/></svg>`;
+  const box=el('div',{class:'spark',style:'position:relative'});box.innerHTML=svg;
+  /* 5 Aralık 2026: grafik üzerine gelince/dokununca o günün tarihi, fiyatı ve dünden değişimi görünür */
+  const svgEl=box.querySelector('svg'),gl=box.querySelector('.kbgl'),db=box.querySelector('.kbd-b'),da=box.querySelector('.kbd-a');
+  const tip=el('div',{class:'sparktip'});tip.style.cssText='position:absolute;top:4px;pointer-events:none;display:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;white-space:nowrap;transform:translateX(-50%);z-index:6;box-shadow:0 6px 18px rgba(0,0,0,.5)';box.append(tip);
+  const göster=i=>{const p=points[i],px=X(i),q=i>0?points[i-1]:null;
+    gl.setAttribute('x1',px);gl.setAttribute('x2',px);gl.style.display='';
+    if(p.b!=null){db.setAttribute('cx',px);db.setAttribute('cy',Y(p.b));db.style.display='';}else db.style.display='none';
+    if(p.a!=null){da.setAttribute('cx',px);da.setAttribute('cy',Y(p.a));da.style.display='';}else da.style.display='none';
+    tip.innerHTML='';
+    tip.append(el('div',{style:'font-weight:700;margin-bottom:3px',text:p.d.split('-').reverse().join('.')}));
+    if(p.a!=null)tip.append(el('div',{style:'display:flex;gap:6px;align-items:center'},el('span',{style:'color:#ffcb3d',text:'■'}),el('span',{text:tlx(p.a)}),chg(q&&q.a!=null?pct(p.a,q.a):null,true)));
+    if(p.b!=null)tip.append(el('div',{style:'display:flex;gap:6px;align-items:center'},el('span',{style:'color:#4fd1c5',text:'■'}),el('span',{text:tlx(p.b)}),chg(q&&q.b!=null?pct(p.b,q.b):null,true)));
+    tip.style.display='';tip.style.left=Math.max(12,Math.min(88,px/w*100))+'%';};
+  const sakla=()=>{tip.style.display='none';gl.style.display='none';db.style.display='none';da.style.display='none';};
+  const bul=ev=>{const r=svgEl.getBoundingClientRect();const cx=((ev.touches&&ev.touches[0]?ev.touches[0].clientX:ev.clientX)-r.left)/r.width*w;let bi=0,bd=1e9;for(let i=0;i<points.length;i++){const d=Math.abs(X(i)-cx);if(d<bd){bd=d;bi=i;}}göster(bi);};
+  svgEl.style.touchAction='pan-y';svgEl.style.cursor='crosshair';
+  svgEl.addEventListener('mousemove',bul);svgEl.addEventListener('mouseleave',sakla);
+  svgEl.addEventListener('touchstart',bul,{passive:true});svgEl.addEventListener('touchmove',bul,{passive:true});svgEl.addEventListener('touchend',sakla);
+  box.append(el('div',{class:'muted small',style:'display:flex;justify-content:space-between;margin-top:4px'},el('span',{text:`${points[0].d.split('-').reverse().join('.')}`}),el('span',{text:`en düşük ${tlx(lo)} · en yüksek ${tlx(hi)}`}),el('span',{text:points[points.length-1].d.split('-').reverse().join('.')})));
+  box.append(el('div',{class:'muted small',style:'margin-top:2px;opacity:.75',text:'Grafiğin üzerine gelerek o günkü fiyatı ve değişimi gör'}));
   return box;}
 
 function marketSection(c){

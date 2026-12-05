@@ -2161,7 +2161,7 @@ function drawWatch(area){
 async function openSeller(id){
   const b=$('#modalBody');b.innerHTML='';$('#modal').classList.add('on');
   b.append(el('div',{class:'muted',text:'Yükleniyor…'}));
-  const[p,c]=await Promise.all([SB.from('profiles').select('*').eq('id',id).maybeSingle(),SB.from('collection').select('*').eq('owner',id)]);
+  const kendi=USER&&USER.id===id;const[p,c]=await Promise.all([SB.from('profiles').select('*').eq('id',id).maybeSingle(),kendi?SB.from('collection').select('*').eq('owner',id):SB.from('koleksiyon_acik').select('card_id,qty,cond').eq('owner',id)]);
   b.innerHTML='';const pr=p.data;
   const ls=LIST.filter(l=>l.owner===id),act=ls.filter(l=>l.status==='active'&&l.qty>0),sold=ls.filter(l=>l.status==='sold');
   const name=pr?pr.display_name:(ls[0]&&ls[0].seller_name)||'Satıcı';

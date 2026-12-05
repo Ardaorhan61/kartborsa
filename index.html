@@ -1783,15 +1783,30 @@ function marketSection(c){
       if(f.veri==='MTGJSON')box.append(el('a',{class:'small',href:'https://mtgjson.com/downloads/all-files/',target:'_blank',rel:'noopener'},'Veri kaynağı: MTGJSON'));
       return;
     }
-    if(!rec||(!rec.t&&!rec.m)){box.append(el('div',{class:'muted small',text:noFile?'Bu kartın setinin fiyatları henüz çekilemedi; her gün yeniden deneniyor.':'Fiyat kaynağında bu kart için henüz fiyat yok (çok yeni ya da nadiren satılan bir kart olabilir). Yayınlandığında burada kendiliğinden görünecek.'}));return;}
+    if(!rec||(!rec.t&&!rec.m)){
+      /* 5 Aralık 2026: set detayında fiyat/geçmiş yoksa özetten (OZET) güncel fiyat, önceki tarih+fiyat ve değişim göster — böylece fiyatı olan HER kartta "ne zaman kaç para" görünür */
+      const o=OZET&&OZET.c[c[14]],mv=o?mainValue(o):null;
+      if(mv&&mv.tl!=null){
+        const p=mv.prev!=null?pct(mv.tl,mv.prev):null,gun=o[6]&&fmtDate(String(o[6]).replace(/-/g,'/'));
+        box.append(el('div',{class:'mtiles'},el('div',{class:'mtile'},
+          el('div',{class:'muted small',text:(mv.src||'Piyasa')+' piyasa değeri'}),
+          el('div',{class:'big',text:tlx(mv.tl)}),
+          el('div',{class:'small'},el('span',{class:'muted',text:(gun?gun+' gününe göre ':'önceki güne göre ')}),chg(p)))));
+        if(mv.prev!=null&&gun)box.append(el('div',{class:'muted small',style:'margin-top:8px',text:gun+' gününde '+tlx(mv.prev)+' idi.'}));
+        box.append(el('div',{class:'muted small',style:'margin-top:8px',text:'Günlük fiyat geçmişi birkaç gün içinde burada görünecek.'}));
+      }else{
+        box.append(el('div',{class:'muted small',text:noFile?'Bu kartın setinin fiyatları henüz çekilemedi; her gün yeniden deneniyor.':'Fiyat kaynağında bu kart için henüz fiyat yok (çok yeni ya da nadiren satılan bir kart olabilir). Yayınlandığında burada kendiliğinden görünecek.'}));
+      }
+      return;}
     const h=rec.h||[],prev=h.length>1?h[h.length-2]:null,cur=h[h.length-1];
+    const _oz=OZET&&OZET.c[c[14]]; /* 5 Aralık 2026: günlük geçmiş yoksa dünden değişim özetteki önceki fiyattan hesaplanır */
     const kurDay=d=>(KUR.gecmis&&KUR.gecmis[d])||[KUR.USD,KUR.EUR];
     // üst özet
     const tiles=el('div',{class:'mtiles'});
-    if(rec.m&&rec.m[2]!=null){const p=prev&&prev[2]!=null?pct(rec.m[2],prev[2]):null;
+    if(rec.m&&rec.m[2]!=null){const pv=prev&&prev[2]!=null?prev[2]:(_oz&&_oz[5]!=null?_oz[5]:null),p=pv!=null?pct(rec.m[2],pv):null;
       tiles.append(el('div',{class:'mtile'},el('div',{class:'muted small',text:'Cardmarket (Avrupa) trend'}),el('div',{class:'big',text:tlx(eurTL(rec.m[2]))}),
         el('div',{class:'small'},el('span',{class:'muted',text:`€${rec.m[2].toLocaleString('tr-TR')} · dünden `}),chg(p))));}
-    if(rec.t&&rec.v&&rec.t[rec.v]){const t=rec.t[rec.v],usd=t[3]??t[1],p=prev&&prev[1]!=null&&usd!=null?pct(usd,prev[1]):null;
+    if(rec.t&&rec.v&&rec.t[rec.v]){const t=rec.t[rec.v],usd=t[3]??t[1],pv=prev&&prev[1]!=null?prev[1]:(_oz&&_oz[4]!=null?_oz[4]:null),p=pv!=null&&usd!=null?pct(usd,pv):null;
       tiles.prepend(el('div',{class:'mtile'},el('div',{class:'muted small',text:`TCGplayer (ABD) piyasa · ${VAR_TR[rec.v]||rec.v}`}),el('div',{class:'big',text:tlx(usdTL(usd))}),
         el('div',{class:'small'},el('span',{class:'muted',text:`$${(usd??0).toLocaleString('tr-TR')} · dünden `}),chg(p))));}
     box.append(tiles);

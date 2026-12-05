@@ -1766,20 +1766,29 @@ function sparkSVG(points,w=560,h=150){ // points: [{d, a(tl), b(tl)}]
   /* 5 Aralık 2026: grafik üzerine gelince/dokununca o günün tarihi, fiyatı ve dünden değişimi görünür */
   const svgEl=box.querySelector('svg'),gl=box.querySelector('.kbgl'),db=box.querySelector('.kbd-b'),da=box.querySelector('.kbd-a');
   const tip=el('div',{class:'sparktip'});tip.style.cssText='position:absolute;top:4px;pointer-events:none;display:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;white-space:nowrap;transform:translateX(-50%);z-index:6;box-shadow:0 6px 18px rgba(0,0,0,.5)';box.append(tip);
-  const göster=i=>{const p=points[i],px=X(i),q=i>0?points[i-1]:null;
-    gl.setAttribute('x1',px);gl.setAttribute('x2',px);gl.style.display='';
-    if(p.b!=null){db.setAttribute('cx',px);db.setAttribute('cy',Y(p.b));db.style.display='';}else db.style.display='none';
-    if(p.a!=null){da.setAttribute('cx',px);da.setAttribute('cy',Y(p.a));da.style.display='';}else da.style.display='none';
+  /* 5 Aralık 2026: çizgi, noktalar ve ipucu farenin/parmağın TAM konumunu takip eder (günlere zıplamaz);
+     noktalar o konumda grafik çizgisinin üstünde kayar, ipucu en yakın günün tarihini, fiyatını ve dünden değişimini gösterir */
+  const yInt=(k,i,t)=>{const a=points[i][k],b=points[Math.min(i+1,points.length-1)][k];if(a==null&&b==null)return null;if(a==null)return b;if(b==null)return a;return a+(b-a)*t;};
+  const göster=(cx,ekranX)=>{const n=points.length,x0=X(0),x1=X(n-1);cx=Math.max(x0,Math.min(x1,cx));
+    const adim=n>1?(x1-x0)/(n-1):1;let i=n>1?Math.min(n-2,Math.floor((cx-x0)/adim)):0;const t=n>1?(cx-X(i))/adim:0;
+    const yb=yInt('b',i,t),ya=yInt('a',i,t);
+    gl.setAttribute('x1',cx);gl.setAttribute('x2',cx);gl.style.display='';
+    if(yb!=null){db.setAttribute('cx',cx);db.setAttribute('cy',Y(yb));db.style.display='';}else db.style.display='none';
+    if(ya!=null){da.setAttribute('cx',cx);da.setAttribute('cy',Y(ya));da.style.display='';}else da.style.display='none';
+    const k=n>1&&t>=0.5?i+1:i,p=points[k],q=k>0?points[k-1]:null;
     tip.innerHTML='';
     tip.append(el('div',{style:'font-weight:700;margin-bottom:3px',text:p.d.split('-').reverse().join('.')}));
     if(p.a!=null)tip.append(el('div',{style:'display:flex;gap:6px;align-items:center'},el('span',{style:'color:#ffcb3d',text:'■'}),el('span',{text:tlx(p.a)}),chg(q&&q.a!=null?pct(p.a,q.a):null,true)));
     if(p.b!=null)tip.append(el('div',{style:'display:flex;gap:6px;align-items:center'},el('span',{style:'color:#4fd1c5',text:'■'}),el('span',{text:tlx(p.b)}),chg(q&&q.b!=null?pct(p.b,q.b):null,true)));
-    /* ipucu, noktanın gerçek ekran konumuna hizalanır (SVG dolgusu/ölçeklemesinden bağımsız) */
-    const ctm=svgEl.getScreenCTM(),bx=box.getBoundingClientRect();let lx=px/w*bx.width;
-    if(ctm){const sp=svgEl.createSVGPoint();sp.x=px;sp.y=0;lx=sp.matrixTransform(ctm).x-bx.left;}
-    tip.style.display='';tip.style.left=Math.max(44,Math.min(bx.width-44,lx))+'px';};
+    const bx=box.getBoundingClientRect(),ctm=svgEl.getScreenCTM();let lx=ekranX-bx.left;
+    if(ctm){const sp=svgEl.createSVGPoint();sp.x=cx;sp.y=0;lx=sp.matrixTransform(ctm).x-bx.left;}
+    tip.style.display='';const yar=(tip.offsetWidth||120)/2+4;tip.style.left=Math.max(yar,Math.min(bx.width-yar,lx))+'px';};
   const sakla=()=>{tip.style.display='none';gl.style.display='none';db.style.display='none';da.style.display='none';};
-  const bul=ev=>{const r=svgEl.getBoundingClientRect();const cx=((ev.touches&&ev.touches[0]?ev.touches[0].clientX:ev.clientX)-r.left)/r.width*w;let bi=0,bd=1e9;for(let i=0;i<points.length;i++){const d=Math.abs(X(i)-cx);if(d<bd){bd=d;bi=i;}}göster(bi);};
+  const bul=ev=>{const ex=ev.touches&&ev.touches[0]?ev.touches[0].clientX:ev.clientX,ey=ev.touches&&ev.touches[0]?ev.touches[0].clientY:ev.clientY;
+    const ctm=svgEl.getScreenCTM();let cx;
+    if(ctm){const sp=svgEl.createSVGPoint();sp.x=ex;sp.y=ey;cx=sp.matrixTransform(ctm.inverse()).x;}
+    else{const r=svgEl.getBoundingClientRect();cx=(ex-r.left)/r.width*w;}
+    göster(cx,ex);};
   svgEl.style.touchAction='pan-y';svgEl.style.cursor='crosshair';
   svgEl.addEventListener('mousemove',bul);svgEl.addEventListener('mouseleave',sakla);
   svgEl.addEventListener('touchstart',bul,{passive:true});svgEl.addEventListener('touchmove',bul,{passive:true});svgEl.addEventListener('touchend',sakla);

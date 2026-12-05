@@ -576,7 +576,8 @@ function cardImg(c,large,src,ilkSira=false){
       at.src=px(kay,large?800:320,large?86:80);im=el('img',at);yedek.push(large?kay:imgSmall(c));}
     else im=el('img',Object.assign(at,{src:imgSmall(c)}));
     if(setDil(setOf(c))==='en')yedek.push('https://images.scrydex.com/pokemon/'+c[14]+'/'+(large?'large':'small'));
-    if(large&&YUKLU[c[14]]){box.style.backgroundImage='url("'+YUKLU[c[14]]+'")';box.style.backgroundSize='cover';box.classList.add('onizle');}
+    /* 5 Aralık 2026: büyük resim hemen gelmezse (240 ms) küçük resim bulanık yer tutucu olarak görünür; keskin resim üstüne yumuşakça gelir */
+    if(large&&YUKLU[c[14]]){const u=YUKLU[c[14]];setTimeout(()=>{if(!im.classList.contains('ok')&&im.isConnected!==false){box.style.setProperty('--oniz','url("'+u.replace(/"/g,'%22')+'")');box.classList.add('onizle');}},240);}
     }
   const hazir=()=>{im.classList.add('ok');if(c&&!large&&!src&&im.currentSrc)YUKLU[c[14]]=im.currentSrc;};
   im.addEventListener('load',hazir);
@@ -5138,6 +5139,30 @@ body.t3 header nav button[data-v=profil]::before{-webkit-mask-image:url("data:im
       if(m.type==='characterData')metin(m.target);else for(var j=0;j<m.addedNodes.length;j++)tara(m.addedNodes[j]);}}catch(e){}})
     .observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
+</script>
+
+<style id="keskin-detay">
+/* 5 Aralık 2026: kart detayında düşük kaliteli resim görünmesin */
+.cimg.onizle{position:relative;overflow:hidden}
+.cimg.onizle::before{content:'';position:absolute;inset:0;z-index:0;background:var(--oniz) center/cover no-repeat;filter:blur(12px) saturate(1.1);transform:scale(1.06);opacity:.85;border-radius:inherit}
+.cimg.onizle img{transition:opacity .22s ease-out!important}
+.cimg.onizle:has(img.ok)::before{opacity:0;transition:opacity .25s}
+</style>
+<script id="keskin-detay-js">
+/* 5 Aralık 2026: karta dokunulduğu / fare üstüne geldiği anda büyük resim önceden indirilir; detay açılınca keskin resim hazır olur */
+(function(){try{
+  const _tf=window.tileFor;if(typeof _tf==='function')window.tileFor=function(i){const t=_tf.apply(this,arguments);try{if(t&&t.dataset)t.dataset.ki=i;}catch(e){}return t;};
+  const ON={},sira=[];
+  function onYukle(i){i=+i;if(!(i>=0)||!CAT||!CAT.cards[i])return;const id=CAT.cards[i][14];if(ON[id])return;
+    try{const b=cardImg(CAT.cards[i],true);const im=b.querySelector('img');if(!im)return;im.loading='eager';im.decoding='async';
+      ON[id]=b;sira.push(id);if(sira.length>40)delete ON[sira.shift()];
+      const k=document.createElement('div');k.style.cssText='position:fixed;left:-9999px;top:0;width:300px;height:420px;pointer-events:none;opacity:0';k.append(b);document.body.append(k);setTimeout(()=>k.remove(),15000);
+    }catch(e){}}
+  const kart=e=>{const t=e.target&&e.target.closest&&e.target.closest('.ctile[data-ki]');return t?t.dataset.ki:null;};
+  document.addEventListener('pointerdown',e=>{const i=kart(e);if(i!=null)onYukle(i);},{passive:true,capture:true});
+  let z=null;document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const i=kart(e);clearTimeout(z);if(i!=null)z=setTimeout(()=>onYukle(i),90);},{passive:true});
+  window.__kartOnYukle=onYukle;
+}catch(e){console.warn('keskin-detay',e);}})();
 </script>
 </body>
 </html>

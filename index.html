@@ -1744,13 +1744,27 @@ $('#lForm').addEventListener('submit',async e=>{e.preventDefault();const msg=$('
 
 /* ---------- piyasa fiyatları ---------- */
 let OZET=null,KUR=null;const SETPRICE={};
-async function loadPrices(){
+/* 13 Aralık 2026: fiyatlar gelmezse (bağlantı bir an koptuysa) 5 kez yeniden denenir; önce tek denemeydi ve o oturumda hiç fiyat görünmüyordu.
+   Fiyatlar gelince, fiyatlardan ÖNCE açılmış kart detayı (ör. sayfa yenilenince açık kalan kart), Koleksiyonum ve Kart Al yeniden çizilir;
+   önce kart detayında "Piyasa fiyatları henüz yüklenmedi" yazısı kalıcı olarak duruyordu. */
+async function loadPrices(deneme=0){
+  const tekrar=()=>{if(deneme<5)setTimeout(()=>loadPrices(deneme+1),1500*(deneme+1));else fiyatYuklenemedi();};
   try{
     const[o,k]=await Promise.all([fetch('fiyat/ozet.json').then(r=>r.ok?r.json():null),fetch('fiyat/kur.json').then(r=>r.ok?r.json():null)]);
-    if(!o||!k||!k.USD)return;OZET=o;KUR=k;
+    if(!o||!o.c||!k||!k.USD){tekrar();return;}OZET=o;KUR=k;
     $('#navPiyasa').style.display='';labelPriceSets();if(CAT){drawCat();}if($('#v-piyasa').classList.contains('on'))drawPiyasa();
-  }catch(e){console.warn('fiyatlar yüklenemedi',e);}
+    fiyatGeldi();
+  }catch(e){console.warn('fiyatlar yüklenemedi',e);if(!OZET)tekrar();}
 }
+function fiyatGeldi(){
+  try{const m=$('#modal'),b=$('#modalBody');
+    if(m.classList.contains('on')&&b.querySelector('.detail')&&b.querySelector('[data-fiyat-bekliyor]')&&window.__kbAcikKart!=null&&CAT.cards[window.__kbAcikKart]){
+      const y=b.scrollTop;window.openCardNow(window.__kbAcikKart);b.scrollTop=y;}}catch(e){console.warn('fiyatGeldi kart',e);}
+  const yaziyor=a=>{const e=document.activeElement;return a&&e&&a.contains(e)&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName);};
+  try{if($('#v-profil').classList.contains('on')&&!yaziyor($('#profArea'))&&typeof drawProfil==='function')drawProfil();}catch(e){console.warn('fiyatGeldi profil',e);}
+  try{if($('#v-al').classList.contains('on')&&typeof drawAl==='function')drawAl();}catch(e){console.warn('fiyatGeldi al',e);}
+}
+function fiyatYuklenemedi(){document.querySelectorAll('[data-fiyat-bekliyor]').forEach(x=>{x.textContent='Fiyatlar şu an yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.';});}
 let PRICED={};
 function labelPriceSets(){if(!CAT||!OZET)return;PRICED={};for(const id of Object.keys(OZET.c)){const i=BYID[id];if(i!=null){const s=CAT.cards[i][1];PRICED[s]=(PRICED[s]||0)+1;}}
   [...$('#pzSet').options].forEach(o=>{if(o.value==='')return;const s=CAT.sets[+o.value],n=PRICED[+o.value]||0;o.textContent=`${s[1]} (${(s[3]||'').slice(0,4)})`+(n?` · ${n} kart`:' · fiyat yok');});}
@@ -1810,7 +1824,7 @@ function sparkSVG(points,w=560,h=150){ // points: [{d, a(tl), b(tl)}]
 
 function marketSection(c){
   const box=el('div',{class:'market'},el('h3',{text:'Piyasa değeri'}),el('div',{class:'muted small',text:'Yükleniyor…'}));
-  if(!KUR){box.lastChild.textContent='Piyasa fiyatları henüz yüklenmedi.';return box;}
+  if(!KUR){box.lastChild.textContent='Fiyatlar yükleniyor…';box.lastChild.dataset.fiyatBekliyor='1';return box;}
   (async()=>{
     let rec=null,noFile=false;try{const sp=await setPrices(setOf(c)[0]);rec=sp.c[c[14]];}catch{noFile=true;}
     box.lastChild.remove();
@@ -5363,6 +5377,8 @@ body.acik .view>h2,body.acik .authcard h2,body.acik #modalBody h2{background-ima
   const ayarla=i=>{if(!i||i.dataset.kbk)return;i.dataset.kbk=1;i.setAttribute('autocapitalize','off');i.setAttribute('autocorrect','off');i.setAttribute('spellcheck','false');};
   for(const id of ['cq','pzq','sq','lq']){const i=document.getElementById(id);if(!i)continue;ayarla(i);if(id!=='lq')i.setAttribute('enterkeyhint','search');}
   document.addEventListener('focusin',e=>{const i=e.target;if(i&&i.tagName==='INPUT'&&(i.type==='text'||i.type==='search')&&/ara|kart|set|kullanıcı|ör\./i.test((i.placeholder||'')+' '+(i.id||'')))ayarla(i);},true);
+  /* açık kartın sırası (fiyatlar sonradan gelirse kart detayı yenilenir: fiyatGeldi) */
+  const _ocnK=window.openCardNow;if(typeof _ocnK==='function')window.openCardNow=function(i){window.__kbAcikKart=i;return _ocnK.apply(this,arguments);};
   /* Tüm setler ↔ set ↔ arama sonuçları arasında geçerken içerik kısa bir geçişle gelir (aynı sayfanın yenilenmesinde geçiş yok) */
   const area=document.getElementById('catArea');let onceki=null,ilk=true,sira=0;
   const az=matchMedia('(prefers-reduced-motion: reduce)');

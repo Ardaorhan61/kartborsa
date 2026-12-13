@@ -557,9 +557,20 @@ jobs:
               if (!art) await bekle(10000);
             }
             if (!art) throw new Error('github-pages paketi bulunamadı');
-            const oidc = await core.getIDToken();
-            const dep = (await github.request('POST /repos/{owner}/{repo}/pages/deployments',
-              { owner, repo, artifact_id: art.id, pages_build_version: surum, oidc_token: oidc })).data;
+            // paket yüklendikten hemen sonra Pages onu bazen "bulunamadı" (404) diye reddediyor: birkaç kez yeniden dene
+            let dep = null;
+            for (let i = 0; i < 10 && !dep; i++) {
+              await bekle(i ? 15000 : 10000);
+              try {
+                const oidc = await core.getIDToken();
+                dep = (await github.request('POST /repos/{owner}/{repo}/pages/deployments',
+                  { owner, repo, artifact_id: art.id, pages_build_version: surum, oidc_token: oidc })).data;
+              } catch (e) {
+                core.warning(`Yayın isteği reddedildi (${e.status || e.message}), yeniden denenecek`);
+                if (e.status && ![404, 409, 500, 502, 503, 504].includes(e.status)) throw e;
+              }
+            }
+            if (!dep) throw new Error('Yayın isteği kabul edilmedi');
             const id = dep.id || (dep.status_url || '').split('/').pop() || surum;
             core.info(`Yayın oluşturuldu: sürüm ${surum}, paket ${art.id}, kimlik ${id}`);
             const HATA = ['deployment_failed', 'deployment_content_failed', 'deployment_cancelled', 'deployment_lost', 'deployment_perms_error'];

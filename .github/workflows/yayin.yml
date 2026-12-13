@@ -540,15 +540,29 @@ jobs:
       # 13 Aralık 2026: actions/deploy-pages yayın sürümü olarak commit kimliğini (GITHUB_SHA) gönderir. Aynı commit
       # ikinci kez yayınlanınca GitHub Pages "başarılı" der ama İLK yayının dosyalarını sunmaya devam eder
       # (ör. 8–13 Aralık sabah fiyat işleri hep aynı commit'teydi → günlük fiyatlar siteye çıkmadı).
-      # Bu adım aynı isteği her çalıştırmaya özgü sürümle yapar: <commit>-<run id>-<deneme>.
+      # Bu adımlar her çalıştırmada yayin-surum dalına boş bir commit atar ve yayını o commit'in kimliğiyle yapar
+      # (uydurma bir sürüm metni Pages'ten 404 alıyor; sürüm depoda var olan bir commit olmalı).
+      - id: surum
+        name: Yayın sürümü (bu çalıştırmaya özgü commit, yayin-surum dalında)
+        continue-on-error: true
+        run: |
+          cd site
+          git config user.name "KartBorsa yayın"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -qm "Yayın ${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT} ($(TZ=Europe/Istanbul date '+%d.%m.%Y %H:%M'))"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/yayin-surum
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - id: deploy
         name: Siteyi yayınla (her çalıştırmada benzersiz sürüm)
+        env:
+          SURUM: ${{ steps.surum.outputs.sha }}
         continue-on-error: true
         uses: actions/github-script@v7
         with:
           script: |
             const { owner, repo } = context.repo;
-            const surum = `${context.sha}-${context.runId}-${context.runAttempt}`;
+            const surum = process.env.SURUM;  // Pages sürüm olarak depoda var olan bir commit istiyor (uydurma metne 404)
+            if (!surum) throw new Error('yayın sürümü commit\'i oluşturulamadı');
             const bekle = ms => new Promise(r => setTimeout(r, ms));
             let art = null;
             for (let i = 0; i < 18 && !art; i++) {

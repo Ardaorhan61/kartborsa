@@ -4784,6 +4784,8 @@ body.acik .modal{background:rgba(17,19,27,.45)}
   function kur(){
     var m=document.getElementById('modalBody');if(!m)return;
     var bekle=0;new MutationObserver(function(){if(bekle)return;bekle=1;setTimeout(function(){bekle=0;try{fiyatCipi();}catch(e){}},50);}).observe(m,{childList:true,subtree:true});
+    /* 13 Aralık 2026: sayfa yenilenince kart, bu gözcü kurulmadan önce açılıp fiyatı dolabiliyor; başlıktaki fiyat o zaman hiç çıkmıyordu */
+    try{fiyatCipi();}catch(e){}
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',kur);else kur();
 })();

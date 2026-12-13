@@ -794,18 +794,25 @@ function drawCat(){
     return;}
   $('#catCount').textContent=catRes.length.toLocaleString('tr-TR')+' kart';
   if(!catRes.length){area.append(el('div',{class:'card muted',text:$('#cStock').checked?'Bu filtrede satışta kart yok.':(DIL==='ja'?'Eşleşen kart yok. Kartın Japonca adını ya da Pokémon\'un İngilizce adını yaz (ör. リザードン ya da Charizard).':'Eşleşen kart yok. Yazımı kontrol et (kart adları İngilizce).')}));$('#catMore').style.display='none';return;}
-  let cur=-1,grid=null;
-  catRes.slice(0,catShown).forEach((i,n)=>{const c=CAT.cards[i];
-    if(c[1]!==cur){cur=c[1];const s=CAT.sets[cur],sec=el('div',{class:'setsec'});
+  area._kb={cur:-1,grid:null};catKartlariEkle(area,0,catShown);
+}
+/* 13 Aralık 2026: kartlar parça parça eklenir. "Daha fazla göster" artık tüm listeyi baştan kurmuyor (önce sayfayı en başa atıyor,
+   resimler yeniden yükleniyordu); yalnız yeni 60 kart mevcut listenin sonuna eklenir, sayfa olduğu yerde kalır. */
+function catKartlariEkle(area,bas,son){const d=area._kb;
+  catRes.slice(bas,son).forEach((i,k)=>{const n=bas+k,c=CAT.cards[i];
+    if(c[1]!==d.cur){d.cur=c[1];const cur=d.cur,s=CAT.sets[cur],sec=el('div',{class:'setsec'});
       if(catSet===null)sec.append(el('h3',{},el('span',{class:'t'},s[5]?pxImg(s[5],240,85,{alt:s[1]}):null,el('span',{text:s[1]})),
         el('a',{class:'small',href:'#',onclick:(sid=>e=>{e.preventDefault();openSet(sid);})(cur)},'Setin tamamı →')));
-      grid=el('div',{class:'cgrid'});sec.append(grid);area.append(sec);}
-    grid.append(tileFor(i,n<6));});
-  $('#catMore').style.display=catRes.length>catShown?'inline-block':'none';
+      d.grid=el('div',{class:'cgrid'});sec.append(d.grid);area.append(sec);}
+    d.grid.append(tileFor(i,n<6));});
+  $('#catMore').style.display=catRes.length>son?'inline-block':'none';
 }
+function catDahaFazla(){const area=$('#catArea'),eski=catShown;catShown+=60;
+  if(!area||!area._kb||!area._kb.grid||!area._kb.grid.isConnected){drawCat();return;}
+  const y=scrollY;catKartlariEkle(area,eski,catShown);if(Math.abs(scrollY-y)>2)scrollTo(0,y);}
 let catT;$('#cq').addEventListener('input',()=>{clearTimeout(catT);catT=setTimeout(runCat,150);});
 ['#cSet','#cRar','#cSup','#cStock'].forEach(s=>$(s).addEventListener('change',runCat));
-$('#catMore').addEventListener('click',()=>{catShown+=60;drawCat();});
+$('#catMore').addEventListener('click',catDahaFazla);
 
 /* ---------- contact ---------- */
 function contactBtns(l,c){

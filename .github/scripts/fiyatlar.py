@@ -431,6 +431,9 @@ def ad_nn(s):
 
 # Adıyla eşleşmeyen setler: site set kodu → TCGplayer grup numarası (tcgcsv.com/tcgplayer/3/groups)
 TCGCSV_GRUP = {"mep": 24451}   # "ME: Mega Evolution Promo"
+# Numarası TCGplayer'da harf ekli olan kartlar: site kart kimliği → TCGplayer ürün numarası.
+# Yalnız kart resmiyle doğrulananlar (ör. ecard2-103 resmi "103a/147" → "Porygon (103a)", 13.12.2026).
+TCGCSV_URUN = {"ecard2-103": 88306}
 
 
 def tc_ad(s):
@@ -473,6 +476,8 @@ try:
             degisti = False
             for cid, ad, no in eks:
                 aday = [p for p in by_no.get(nnum(no), []) if ad_nn(p.get("name", "")) == ad_nn(ad)]
+                if cid in TCGCSV_URUN:
+                    aday = [p for p in urunler if p.get("productId") == TCGCSV_URUN[cid]]
                 if not aday:  # "Ad - 111" biçimli ürün adları (ör. ME promoları)
                     aday = [p for p in by_no.get(nnum(no), []) if ad_nn(tc_ad(p.get("name", ""))) == ad_nn(ad)]
                 if not aday:  # tek ürünü ek etiketli olanlar ("(Cosmos Holo)"); [Staff] gibi ayrı baskılar hariç

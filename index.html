@@ -554,9 +554,10 @@ function pxImg(u,w,q,attrs){const im=el('img',Object.assign({src:px(u,w,q),loadi
   im.addEventListener('error',()=>{const o=im.dataset.orj;if(o&&im.src!==o){delete im.dataset.orj;im.src=o;}else im.remove();});return im;}
 /* hız 3: ızgarada en fazla 367 px (iPad ekranında kart başı ~80 KB; önce 734 px PNG ~400 KB seçiliyordu); detayda Scrydex büyük resmi WebP 700 px (önizleme anında); ön yükleme yalnız fareyle. hız 2 (21 Kasım): Pokellector ızgarada önce küçük resmi (.thumb.png) anında gösterir, keskin WebP üstüne gelir; detayda orijinal doğrudan. Kart resimleri kaynak CDN'nin kendi hazır boyutlarından doğrudan gelir (Scrydex small/medium/large, TCGdex low/high) — aracı yok, 3–5 kat hızlı, detayda 734 px.
    Hazır boyutu olmayan kaynaklar (Pokellector, Bulbapedia, eski pokemontcg adresleri) wsrv.nl üzerinden. Hata olursa sırayla yedek adreslere düşer. */
+/* 13 Aralık 2026 hız: ızgarada en büyük kaynak Scrydex medium (365 px, ~90 KB) / TCGplayer 400w. Önce iPad ve telefonda (ekran 2-3x) her küçük kart için large (652 px PNG, 430-660 KB) seçiliyordu → set sayfası ~30 MB. */
 const YUKLU={};
 function imgYol(c,large){const s=imgSmall(c);let b=null;
-  if(s.includes('tcgplayer-cdn.tcgplayer.com')){b=s.replace(/_(in_\d+x\d+|\d+w)\.jpg$/,'');return large?{src:b+'_400w.jpg',srcset:b+'_400w.jpg 400w, '+b+'_in_1000x1000.jpg 716w'}:{src:b+'_200w.jpg',srcset:b+'_200w.jpg 200w, '+b+'_400w.jpg 400w, '+b+'_in_1000x1000.jpg 716w'};}
+  if(s.includes('tcgplayer-cdn.tcgplayer.com')){b=s.replace(/_(in_\d+x\d+|\d+w)\.jpg$/,'');return large?{src:b+'_400w.jpg',srcset:b+'_400w.jpg 400w, '+b+'_in_1000x1000.jpg 716w'}:{src:b+'_200w.jpg',srcset:b+'_200w.jpg 200w, '+b+'_400w.jpg 400w'};}
   if(s.includes('assets.tcgdex.net')){b=s.replace(/\/(low|high)\.webp$/,'');return large?{src:b+'/high.webp'}:{src:b+'/low.webp',srcset:b+'/low.webp 245w, '+b+'/high.webp 600w'};}
   if(s.includes('pokellector.com')){
     if(large||!/\.png$/.test(s))return large?{src:s}:null;
@@ -564,7 +565,7 @@ function imgYol(c,large){const s=imgSmall(c);let b=null;
   }
   if(s.includes('images.scrydex.com'))b=s.replace(/\/(small|medium|large)$/,'');
   else if(!c[13]&&!String(c[14]).startsWith('ja-'))b='https://images.scrydex.com/pokemon/'+c[14];
-  if(b)return large?{src:b+'/medium',srcset:b+'/medium 365w, '+b+'/large 652w',dog:b+'/small'}:{src:b+'/small',srcset:b+'/small 243w, '+b+'/medium 365w, '+b+'/large 652w'};
+  if(b)return large?{src:b+'/medium',srcset:b+'/medium 365w, '+b+'/large 652w',dog:b+'/small'}:{src:b+'/small',srcset:b+'/small 243w, '+b+'/medium 365w'};
   return null;}
 function cardImg(c,large,src,ilkSira=false){
   const box=el('div',{class:'cimg'});const fb=el('div',{class:'fb',text:c?c[0]:''});
@@ -3513,7 +3514,7 @@ const _goMg=window.go;window.go=function(v){const r=_goMg.apply(this,arguments);
 const MG_SERI=['Ana setler','Commander setleri','Masters setleri','Draft setleri (Conspiracy, Jumpstart, Modern Horizons …)','Kutu setleri (Secret Lair, From the Vault …)','Temel setler (Core)','Promo kartları','Eternal setleri','Başlangıç ve tanıtım setleri','Duel Decks','From the Vault','Masterpiece serisi','Eğlence setleri (Un-setler, Playtest)','Token ve emblem kartları','Hatıra ve özel kartlar'];
 /* keskinlik: pokemontcg.io adresli kartlar (Japonca ADV/DP setleri ve bazı eski kartlar, 1.185 kart) Scrydex'in büyük resimleriyle (600–650 px) */
 const _iyPt=window.imgYol;window.imgYol=function(c,large){const s=String(c&&c[13]||'');const m=s.match(/^https:\/\/images\.pokemontcg\.io\/([^/]+)\/([^/]+?)\.png$/);
-  if(m){const b='https://images.scrydex.com/pokemon/'+m[1]+'-'+m[2];return large?{src:b+'/medium',srcset:b+'/medium 365w, '+b+'/large 652w',dog:s.replace(/\.png$/,'_hires.png')}:{src:b+'/small',srcset:b+'/small 243w, '+b+'/medium 365w, '+b+'/large 652w'};}
+  if(m){const b='https://images.scrydex.com/pokemon/'+m[1]+'-'+m[2];return large?{src:b+'/medium',srcset:b+'/medium 365w, '+b+'/large 652w',dog:s.replace(/\.png$/,'_hires.png')}:{src:b+'/small',srcset:b+'/small 243w, '+b+'/medium 365w'};}
   return _iyPt.apply(this,arguments);};
 
 /* İlan Ver arama kutusu örneği */
@@ -5240,6 +5241,31 @@ body.t3 header nav button[data-v=profil]::before{-webkit-mask-image:url("data:im
   let z=null;document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const i=kart(e);clearTimeout(z);if(i!=null)z=setTimeout(()=>onYukle(i),90);},{passive:true});
   window.__kartOnYukle=onYukle;
 }catch(e){console.warn('keskin-detay',e);}})();
+</script>
+<script id="hiz-setler">
+/* 13 Aralık 2026: "Tüm setler" sayfasında ekran dışındaki set ızgaraları çizilmiyor (content-visibility, sabit 700 px yer tutucu).
+   Sabit 700 px yüzünden setten geri dönünce sayfa yanlış yere (ör. 2017 seti yerine 2009) dönüyordu. Artık her ızgaranın gerçek
+   yüksekliği hatırlanır, hiç görülmemişler set sayısına göre tahmin edilir; geri gelince aynı yere dönülür. */
+(function(){try{
+  if(!('contentVisibility' in document.documentElement.style))return;
+  const BOY={};let OLC=null,W=0;
+  const alan=()=>document.getElementById('catArea');
+  function oku(){const a=alan();if(!a)return;W=a.clientWidth||W;
+    const gs=a.querySelectorAll(':scope > .sets[data-cv]');
+    for(const g of gs){const h=g.offsetHeight;if(h>0)BOY[g.dataset.cv+'|'+W]=h;}
+    const g0=gs[0];
+    if(g0&&g0.children.length){const cs=getComputedStyle(g0),cols=cs.gridTemplateColumns.split(' ').filter(Boolean).length,gap=parseFloat(cs.rowGap)||0,h=g0.offsetHeight,rows=cols?Math.ceil(g0.children.length/cols):0;
+      if(cols&&rows&&h)OLC={cols,gap,rowH:(h+gap)/rows,w:W};}}
+  function tahmin(n){if(OLC&&OLC.w===W)return Math.max(1,Math.ceil(n/OLC.cols))*OLC.rowH-OLC.gap;
+    const cols=Math.max(2,Math.floor(((W||innerWidth)+16)/236));return Math.max(1,Math.ceil(n/cols))*236;}
+  function uygula(){const a=alan();if(!a)return;let i=0;
+    for(const g of a.querySelectorAll(':scope > .sets')){const sr=g.previousElementSibling;
+      g.dataset.cv=(typeof DIL==='string'?DIL:'')+'|'+(sr&&sr.classList.contains('series')?sr.textContent:'')+'#'+i;i++;
+      if(!W)continue;
+      g.style.containIntrinsicSize='auto '+Math.round(BOY[g.dataset.cv+'|'+W]||tahmin(g.children.length))+'px';}}
+  const _dc=window.drawCat;if(typeof _dc!=='function')return;
+  window.drawCat=function(){try{oku();}catch(e){}const r=_dc.apply(this,arguments);try{uygula();}catch(e){}return r;};
+}catch(e){console.warn('hiz-setler',e);}})();
 </script>
 </body>
 </html>

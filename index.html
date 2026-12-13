@@ -555,6 +555,10 @@ function pxImg(u,w,q,attrs){const im=el('img',Object.assign({src:px(u,w,q),loadi
 /* hız 3: ızgarada en fazla 367 px (iPad ekranında kart başı ~80 KB; önce 734 px PNG ~400 KB seçiliyordu); detayda Scrydex büyük resmi WebP 700 px (önizleme anında); ön yükleme yalnız fareyle. hız 2 (21 Kasım): Pokellector ızgarada önce küçük resmi (.thumb.png) anında gösterir, keskin WebP üstüne gelir; detayda orijinal doğrudan. Kart resimleri kaynak CDN'nin kendi hazır boyutlarından doğrudan gelir (Scrydex small/medium/large, TCGdex low/high) — aracı yok, 3–5 kat hızlı, detayda 734 px.
    Hazır boyutu olmayan kaynaklar (Pokellector, Bulbapedia, eski pokemontcg adresleri) wsrv.nl üzerinden. Hata olursa sırayla yedek adreslere düşer. */
 /* 13 Aralık 2026 hız: ızgarada en büyük kaynak Scrydex medium (365 px, ~90 KB) / TCGplayer 400w. Önce iPad ve telefonda (ekran 2-3x) her küçük kart için large (652 px PNG, 430-660 KB) seçiliyordu → set sayfası ~30 MB. */
+/* 13 Aralık 2026 hız: Piyasa, Koleksiyonum ve Takip listesindeki 44 px küçük resimler 128 px WebP (~5 KB) olarak gelir.
+   Önce kartın küçük resminin tamamı (50–100 KB PNG) iniyordu; Koleksiyonum ve Takip'te tembel yükleme de yoktu (yüzlerce resim aynı anda). */
+function miniImg(c){const o=imgSmall(c);const im=el('img',{class:'mini',src:px(o,128,72)||o,alt:'',loading:'lazy',decoding:'async'});
+  im.addEventListener('error',()=>{if(o&&im.src!==o)im.src=o;},{once:true});return im;}
 const YUKLU={};
 function imgYol(c,large){const s=imgSmall(c);let b=null;
   if(s.includes('tcgplayer-cdn.tcgplayer.com')){b=s.replace(/_(in_\d+x\d+|\d+w)\.jpg$/,'');return large?{src:b+'_400w.jpg',srcset:b+'_400w.jpg 400w, '+b+'_in_1000x1000.jpg 716w'}:{src:b+'_200w.jpg',srcset:b+'_200w.jpg 200w, '+b+'_400w.jpg 400w'};}
@@ -1875,11 +1879,18 @@ function marketSection(c){
 
 /* ---------- Piyasa tablosu ---------- */
 let pzShown=100;
+/* 13 Aralık 2026 hız: Piyasa sekmesi her açılışta ~45.000 fiyatın hepsini baştan hesaplıyordu (yavaş telefonda ~0,3 sn donma).
+   Seçili oyun/dilin fiyat satırları bir kez hesaplanıp saklanır; fiyatlar, kur, dil ya da katalog değişince yeniden hesaplanır. */
+let PZ_TABAN=null;
+function pzTaban(){const P=PZ_TABAN;
+  if(P&&P.oz===OZET&&P.mg===OZET.__mg&&P.dil===DIL&&P.kc===CAT.cards.length&&P.kur===KUR)return P.rows;
+  const rows=[];for(const[id,o]of Object.entries(OZET.c)){const i=BYID[id];if(i==null)continue;const c=CAT.cards[i];
+    if(dilOf(c)!==DIL)continue;const mv=mainValue(o);if(!mv)continue;
+    rows.push({i,c,o,v:mv.tl,d1:pct(mv.tl,mv.prev),d7:o[1]!=null&&o[2]!=null?pct(o[1],o[2]):null,d30:o[1]!=null&&o[3]!=null?pct(o[1],o[3]):null,src:mv.src});}
+  PZ_TABAN={oz:OZET,mg:OZET.__mg,dil:DIL,kc:CAT.cards.length,kur:KUR,rows};return rows;}
 function drawPiyasa(){const area=$('#pzArea');area.innerHTML='';if(!CAT||!OZET){area.append(el('div',{class:'card muted',text:'Piyasa verileri yükleniyor…'}));return;}
   const q=$('#pzq').value.toLowerCase().trim(),st=$('#pzSet').value,sort=$('#pzSort').value;
-  let rows=[];for(const[id,o]of Object.entries(OZET.c)){const i=BYID[id];if(i==null)continue;const c=CAT.cards[i];
-    if(dilOf(c)!==DIL)continue;if(st!==''&&c[1]!==+st)continue;if(q&&!CAT.keys[i].includes(q))continue;const mv=mainValue(o);if(!mv)continue;
-    rows.push({i,c,o,v:mv.tl,d1:pct(mv.tl,mv.prev),d7:o[1]!=null&&o[2]!=null?pct(o[1],o[2]):null,d30:o[1]!=null&&o[3]!=null?pct(o[1],o[3]):null,src:mv.src});}
+  let rows=pzTaban().filter(r=>(st===''||r.c[1]===+st)&&(!q||CAT.keys[r.i].includes(q)));
   const key={val:'v',d1:'d1',d7:'d7',d30:'d30'}[sort.replace(/-(up|down)$/,'')]||'v',dir=sort.endsWith('-down')?1:-1;
   rows=rows.filter(r=>key==='v'||r[key]!=null);rows.sort((a,b)=>dir*((a[key]??-Infinity)-(b[key]??-Infinity)));
   $('#pzInfo').textContent=`${rows.length.toLocaleString('tr-TR')} kartın fiyatı · güncelleme ${OZET.u.split('-').reverse().join('.')} · 1 € = ${KUR.EUR.toLocaleString('tr-TR',{maximumFractionDigits:2})} ₺`;
@@ -1893,7 +1904,7 @@ function drawPiyasa(){const area=$('#pzArea');area.innerHTML='';if(!CAT||!OZET){
     else box.append(el('p',{class:'muted',text:'Aramana uyan fiyatlı kart yok. Kart adlarını İngilizce yaz (ör. Charizard).'}));
     return;}
   const tb=el('tbody');rows.slice(0,pzShown).forEach((r,n)=>{const s=setOf(r.c);
-    tb.append(el('tr',{class:'click',onclick:()=>openCard(r.i)},el('td',{class:'muted',text:n+1}),el('td',{},el('img',{class:'mini',src:imgSmall(r.c),alt:'',loading:'lazy'})),
+    tb.append(el('tr',{class:'click',onclick:()=>openCard(r.i)},el('td',{class:'muted',text:n+1}),el('td',{},miniImg(r.c)),
       el('td',{},el('b',{text:r.c[0]}),el('div',{class:'muted small',text:`${s[1]} · #${r.c[2]} · ${r.c[3]||''}`})),
       el('td',{style:'font-weight:700'},tlx(r.v),r.o[8]?el('div',{class:'muted small',text:r.src}):null),el('td',{},chg(r.d1,true)),el('td',{},chg(r.d7,true)),el('td',{},chg(r.d30,true))));});
   area.append(el('div',{class:'card',style:'padding:4px 12px;overflow-x:auto'},el('table',{},el('thead',{},el('tr',{},el('th',{},'#'),el('th',{}),el('th',{},'Kart'),el('th',{},'Piyasa değeri'),el('th',{},'Dünden'),el('th',{},'7 gün ort.'),el('th',{},'30 gün ort.'))),tb)),
@@ -2185,7 +2196,7 @@ function drawColl(area){
   const rows=COLL.map(x=>({x,i:BYID[x.card_id],mv:cardValue(x.card_id)})).filter(r=>r.i!=null).sort((a,b)=>((b.mv?b.mv.tl*b.x.qty:0)-(a.mv?a.mv.tl*a.x.qty:0)));
   const tb=el('tbody');
   rows.forEach(({x,i,mv})=>{const c=CAT.cards[i],s=setOf(c);
-    tb.append(el('tr',{},el('td',{style:'cursor:pointer',onclick:()=>openCard(i)},el('img',{class:'mini',src:imgSmall(c),alt:''})),
+    tb.append(el('tr',{},el('td',{style:'cursor:pointer',onclick:()=>openCard(i)},miniImg(c)),
       el('td',{style:'cursor:pointer',onclick:()=>openCard(i)},el('b',{text:c[0]}),el('div',{class:'muted small',text:`${s[1]} · #${c[2]} · ${x.cond}`})),
       el('td',{text:x.qty}),el('td',{text:mv?tlx(mv.tl):'—'}),el('td',{style:'font-weight:700',text:mv?tl(mv.tl*x.qty):'—'}),el('td',{},mv?chg(pct(mv.tl,mv.prev),true):''),
       el('td',{class:'small',text:x.paid!=null?tl(x.paid*x.qty):'—'}),
@@ -2204,7 +2215,7 @@ function drawWatch(area){
   if(!WATCH.size){area.append(el('div',{class:'card muted',text:'Takip listen boş. Bir kartın detayında "☆ Takibe al" düğmesine basınca burada fiyatını ve günlük değişimini görürsün.'}));return;}
   const rows=[...WATCH].map(id=>({id,i:BYID[id],o:OZET&&OZET.c[id]})).filter(r=>r.i!=null).map(r=>{const mv=mainValue(r.o);return{...r,mv,d1:mv?pct(mv.tl,mv.prev):null,d7:r.o&&r.o[1]!=null&&r.o[2]!=null?pct(r.o[1],r.o[2]):null,d30:r.o&&r.o[1]!=null&&r.o[3]!=null?pct(r.o[1],r.o[3]):null};}).sort((a,b)=>(b.mv?b.mv.tl:0)-(a.mv?a.mv.tl:0));
   const tb=el('tbody');rows.forEach(r=>{const c=CAT.cards[r.i],s=setOf(c),st=STOCKMAP[r.id];
-    tb.append(el('tr',{class:'click',onclick:()=>openCard(r.i)},el('td',{},el('img',{class:'mini',src:imgSmall(c),alt:''})),
+    tb.append(el('tr',{class:'click',onclick:()=>openCard(r.i)},el('td',{},miniImg(c)),
       el('td',{},el('b',{text:c[0]}),el('div',{class:'muted small',text:`${s[1]} · #${c[2]}`})),
       el('td',{style:'font-weight:700',text:r.mv?tlx(r.mv.tl):'—'}),el('td',{},chg(r.d1,true)),el('td',{},chg(r.d7,true)),el('td',{},chg(r.d30,true)),
       el('td',{class:'small',text:st?`${st.qty} adet · ${tl(st.min)}'den`:'—'}),
@@ -5248,6 +5259,119 @@ body.t3 header nav button[data-v=profil]::before{-webkit-mask-image:url("data:im
   let z=null;document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const i=kart(e);clearTimeout(z);if(i!=null)z=setTimeout(()=>onYukle(i),90);},{passive:true});
   window.__kartOnYukle=onYukle;
 }catch(e){console.warn('keskin-detay',e);}})();
+</script>
+<style id="telefon-gecis">
+/* ===== 13 Aralık 2026: her telefonda rahat kullanım + hafif geçişler =====
+   Geçişlerde yalnız saydamlık (opacity) ve kaydırma (transform) canlandırılır: ekran kartı yapar, sayfa yeniden dizilmez → kasmaz.
+   Telefonun "Hareketi azalt" ayarı açıksa hiç geçiş olmaz. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
+/* --- dokunmatik ekranlar (telefon, tablet) --- */
+@media (pointer:coarse){
+  html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  /* iPhone: 16 px'ten küçük yazı kutusuna dokununca tüm sayfa büyüyordu */
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px!important}
+  input[type=checkbox],input[type=radio]{width:20px!important;height:20px!important;accent-color:var(--accent);flex:0 0 auto}
+  /* basınca düğme hafifçe içeri çöker: dokunuşun algılandığı hissedilir */
+  .btn:active:not(:disabled),header nav button:active,#oyunSec button:active,#dilSec button:active,.kbara button:active{transform:scale(.95)!important}
+  /* küçük dokunma alanları büyütüldü (EN/JP 22 px → 34 px, rehber başlıkları, alt bilgi bağlantıları) */
+  body.t3 #dilSec button{min-height:34px;min-width:46px;padding:6px 10px}
+  details>summary{padding-top:10px;padding-bottom:10px}
+  footer a{display:inline-block;padding:9px 2px}
+  .kbara button{min-height:38px}
+  .kart-fiyat-linkleri a,.dersat a,.derfiyat a{display:inline-block;padding:8px 0}
+  /* pencere açıkken arkadaki sayfa kaymasın */
+  html:has(#modal.on){overflow:hidden}
+}
+/* parmakla dokunulan kart/set kutusu "fare üstünde" gibi havada kalıyordu */
+@media (hover:none){
+  .ctile:hover,.settile:hover,.btn:hover,.btn:hover:not(:disabled),.authsec:hover,.k2dkart:hover{transform:none}
+  .ctile:hover .cimg img.ok,.settile:hover .setlogo,.settile:hover .setlogo img{transform:none}
+}
+
+/* --- telefon --- */
+@media (max-width:760px){
+  html,body{overflow-x:clip}
+  /* kart detayı penceresi: yükseklik görünen ekrana göre (Safari çubukları açıkken üstü kesilmesin) */
+  .modal>.card,body.t3 .modal>.card{max-height:94vh;max-height:94dvh;overscroll-behavior:contain}
+  .modal{overscroll-behavior:contain}
+  /* başlık + Kapat düğmesi aşağı kaydırınca da görünür kalır */
+  body.t3 #modalBody>div:first-child:has(>button){position:sticky;top:-18px;z-index:8;background:var(--panel);margin:-18px -16px 12px;padding:16px 16px 10px;border-bottom:2px solid var(--line)}
+  body.t3 #modalBody>div:first-child:has(>button) h2{font-size:23px}
+  /* yapışkan başlık az yer kaplasın: fiyatın kaynağı zaten aşağıdaki "Piyasa değeri" bölümünde yazıyor */
+  body.t3 #modalBody>div:first-child:has(>button) .kbbasfiyat{margin-top:4px;gap:6px}
+  body.t3 #modalBody>div:first-child:has(>button) .kbbasfiyat>span:last-child:not(.chg){display:none}
+  body.t3 #modalBody>div:first-child:has(>button) .kbbasfiyat>b{font-size:22px;padding:2px 8px}
+  /* Piyasa tablosu ekrana sığar (7 ve 30 gün ortalamaları kart detayında var) */
+  #v-piyasa table:has(th:nth-child(7)) :is(th,td):is(:nth-child(6),:nth-child(7)){display:none}
+  #v-piyasa table:has(th:nth-child(7)) td:nth-child(4){white-space:nowrap}
+}
+@media (max-width:430px){
+  #v-piyasa table:has(th:nth-child(7)) :is(th,td):first-child{display:none}
+}
+/* en küçük telefonlar (320–374 px): oyun sekmeleri ve alt menü taşıyordu, sayfa yana kayıyordu */
+@media (max-width:374px){
+  body.t3 #oyunSec{width:100%}
+  body.t3 #oyunSec button{flex:1 1 auto;justify-content:center;padding:8px 6px 7px!important;font-size:12.5px!important}
+  body.t3 header nav button{min-width:0!important;font-size:9.5px!important;letter-spacing:-.02em}
+}
+/* yatay tutulan telefon: yapışkan üst menü ekranın %40'ını kaplıyordu; artık sayfayla birlikte kayar */
+@media (orientation:landscape) and (max-height:500px){
+  body.t3 header,header{position:relative!important;top:auto!important}
+  .modal>.card,body.t3 .modal>.card{max-height:96vh;max-height:96dvh;overscroll-behavior:contain}
+  .modal{overscroll-behavior:contain}
+  body.t3 #modalBody>div:first-child:has(>button){position:sticky;top:-26px;z-index:8;background:var(--panel);margin:-26px -28px 12px;padding:14px 28px 10px;border-bottom:2px solid var(--line)}
+  body.t3 #modalBody>div:first-child:has(>button) h2{font-size:22px}
+  body.t3 #modalBody>div:first-child:has(>button) .kbbasfiyat>span:last-child:not(.chg){display:none}
+}
+/* filtre satırındaki uzun onay kutusu yazısı dar ekranda taşmasın (ör. Takas: "Sadece istenen kartı bende olanlar") */
+.row>label.chk{max-width:100%}
+/* açık modda (☀) beyazdan sarıya geçen başlıklar beyaz zeminde görünmüyordu: İlan ver, Giriş/Kayıt, kart detayı ve diğer pencereler */
+body.acik .view>h2,body.acik .authcard h2,body.acik #modalBody h2{background-image:linear-gradient(90deg,#151933,#3d2c00 60%,#a87300)}
+
+/* --- geçişler --- */
+@media (prefers-reduced-motion:no-preference){
+  /* sekmeler arası (Kartlar, Piyasa, Kart Al …) */
+  .view.on{animation:kbSayfaGir .2s ease-out}
+  /* Tüm setler ↔ set ↔ arama sonuçları */
+  #catArea.kbg1{animation:kbIcerikGir1 .2s cubic-bezier(.2,.8,.3,1)}
+  #catArea.kbg2{animation:kbIcerikGir2 .2s cubic-bezier(.2,.8,.3,1)}
+  /* pencereler (kart detayı vb.): açılırken ve kapanırken */
+  .modal{opacity:0;transition:opacity .18s ease-out,display .18s allow-discrete}
+  .modal.on{opacity:1}
+  @starting-style{.modal.on{opacity:0}}
+  .modal>.card,body.t3 .modal>.card{transition:transform .24s cubic-bezier(.2,.9,.3,1)}
+  .modal:not(.on)>.card{transform:translateY(10px) scale(.985)}
+  @starting-style{.modal.on>.card{transform:translateY(18px) scale(.985)}}
+  .toast{animation:kbToastGir .22s cubic-bezier(.2,.9,.3,1)}
+}
+@media (prefers-reduced-motion:no-preference) and (max-width:760px){
+  /* telefonda pencere alttan kayarak gelir, aşağı kayarak gider */
+  .modal:not(.on)>.card{transform:translateY(56px)}
+  @starting-style{.modal.on>.card{transform:translateY(80px)}}
+}
+.modal:not(.on){pointer-events:none}
+@keyframes kbSayfaGir{from{opacity:0}to{opacity:1}}
+@keyframes kbIcerikGir1{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes kbIcerikGir2{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes kbToastGir{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+</style>
+<script id="telefon-gecis-js">
+/* 13 Aralık 2026: telefon iyileştirmeleri + set/kart listesi geçişi */
+(function(){try{
+  /* arama kutuları: iPhone ilk harfi büyütmesin, kart adlarını "düzeltmesin"; klavyede "Ara" tuşu */
+  const ayarla=i=>{if(!i||i.dataset.kbk)return;i.dataset.kbk=1;i.setAttribute('autocapitalize','off');i.setAttribute('autocorrect','off');i.setAttribute('spellcheck','false');};
+  for(const id of ['cq','pzq','sq','lq']){const i=document.getElementById(id);if(!i)continue;ayarla(i);if(id!=='lq')i.setAttribute('enterkeyhint','search');}
+  document.addEventListener('focusin',e=>{const i=e.target;if(i&&i.tagName==='INPUT'&&(i.type==='text'||i.type==='search')&&/ara|kart|set|kullanıcı|ör\./i.test((i.placeholder||'')+' '+(i.id||'')))ayarla(i);},true);
+  /* Tüm setler ↔ set ↔ arama sonuçları arasında geçerken içerik kısa bir geçişle gelir (aynı sayfanın yenilenmesinde geçiş yok) */
+  const area=document.getElementById('catArea');let onceki=null,ilk=true,sira=0;
+  const az=matchMedia('(prefers-reduced-motion: reduce)');
+  const anahtar=()=>{try{return (typeof DIL==='string'?DIL:'')+'|'+(catSet===null?'-':catSet)+'|'+($('#cq').value.trim()?1:0)+'|'+$('#cRar').value+'|'+$('#cSup').value+'|'+($('#cStock').checked?1:0);}catch(e){return null;}};
+  const _dc=window.drawCat;
+  if(typeof _dc==='function'&&area)window.drawCat=function(){const r=_dc.apply(this,arguments);
+    try{const k=anahtar();if(!ilk&&k!==onceki&&!az.matches){sira^=1;area.classList.remove(sira?'kbg2':'kbg1');area.classList.add(sira?'kbg1':'kbg2');}ilk=false;onceki=k;}catch(e){}
+    return r;};
+}catch(e){console.warn('telefon-gecis',e);}})();
 </script>
 <script id="hiz-setler">
 /* 13 Aralık 2026: "Tüm setler" sayfasında ekran dışındaki set ızgaraları çizilmiyor (content-visibility, sabit 700 px yer tutucu).

@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 180
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url || steps.deploy1.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -537,12 +537,44 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
-      - id: deploy1
-        continue-on-error: true
-        uses: actions/deploy-pages@v4
-      - name: Yayını tekrar dene (deploy-pages geçici hatası, ör. "No artifacts named github-pages")
-        if: steps.deploy1.outcome == 'failure'
-        run: sleep 60
+      # 13 Aralık 2026: actions/deploy-pages yayın sürümü olarak commit kimliğini (GITHUB_SHA) gönderir. Aynı commit
+      # ikinci kez yayınlanınca GitHub Pages "başarılı" der ama İLK yayının dosyalarını sunmaya devam eder
+      # (ör. 8–13 Aralık sabah fiyat işleri hep aynı commit'teydi → günlük fiyatlar siteye çıkmadı).
+      # Bu adım aynı isteği her çalıştırmaya özgü sürümle yapar: <commit>-<run id>-<deneme>.
       - id: deploy
-        if: steps.deploy1.outcome == 'failure'
+        name: Siteyi yayınla (her çalıştırmada benzersiz sürüm)
+        continue-on-error: true
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const surum = `${context.sha}-${context.runId}-${context.runAttempt}`;
+            const bekle = ms => new Promise(r => setTimeout(r, ms));
+            let art = null;
+            for (let i = 0; i < 18 && !art; i++) {
+              const r = await github.rest.actions.listWorkflowRunArtifacts({ owner, repo, run_id: context.runId, per_page: 100 });
+              art = r.data.artifacts.find(a => a.name === 'github-pages');
+              if (!art) await bekle(10000);
+            }
+            if (!art) throw new Error('github-pages paketi bulunamadı');
+            const oidc = await core.getIDToken();
+            const dep = (await github.request('POST /repos/{owner}/{repo}/pages/deployments',
+              { owner, repo, artifact_id: art.id, pages_build_version: surum, oidc_token: oidc })).data;
+            const id = dep.id || (dep.status_url || '').split('/').pop() || surum;
+            core.info(`Yayın oluşturuldu: sürüm ${surum}, paket ${art.id}, kimlik ${id}`);
+            const HATA = ['deployment_failed', 'deployment_content_failed', 'deployment_cancelled', 'deployment_lost', 'deployment_perms_error'];
+            for (let i = 0; i < 120; i++) {
+              await bekle(5000);
+              const s = (await github.request('GET /repos/{owner}/{repo}/pages/deployments/{id}', { owner, repo, id })).data;
+              core.info(`durum: ${s.status}`);
+              if (s.status === 'succeed') { core.setOutput('page_url', dep.page_url || ''); return; }
+              if (HATA.includes(s.status)) throw new Error(`Yayın başarısız: ${s.status}`);
+            }
+            throw new Error('Yayın 10 dakikada bitmedi');
+      - name: Yedek yayın yolu öncesi bekle
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 45
+      - id: deploy2
+        name: Yedek yayın (actions/deploy-pages)
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4

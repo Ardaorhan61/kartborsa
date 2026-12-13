@@ -912,7 +912,7 @@ function kartYetenekleri(c){
   return b;
 }
 function openCard(i){if(CAT?.cards[i])return openCardNow(i);}
-function openCardNow(i){
+function openCardNow(i){window.__kbAcikKart=i; /* fiyatGeldi() için: fiyatlar sonradan gelirse bu kart yenilenir */
   const c=CAT.cards[i],s=setOf(c),st=stockOf(c[14]);
   const b=$('#modalBody');b.innerHTML='';b.style.setProperty('--mc',c[7]&&TIP_TR[c[7]]?'var(--t-'+c[7]+')':'var(--accent)');
   const box=el('div',{class:'buybox'},
@@ -5377,8 +5377,6 @@ body.acik .view>h2,body.acik .authcard h2,body.acik #modalBody h2{background-ima
   const ayarla=i=>{if(!i||i.dataset.kbk)return;i.dataset.kbk=1;i.setAttribute('autocapitalize','off');i.setAttribute('autocorrect','off');i.setAttribute('spellcheck','false');};
   for(const id of ['cq','pzq','sq','lq']){const i=document.getElementById(id);if(!i)continue;ayarla(i);if(id!=='lq')i.setAttribute('enterkeyhint','search');}
   document.addEventListener('focusin',e=>{const i=e.target;if(i&&i.tagName==='INPUT'&&(i.type==='text'||i.type==='search')&&/ara|kart|set|kullanıcı|ör\./i.test((i.placeholder||'')+' '+(i.id||'')))ayarla(i);},true);
-  /* açık kartın sırası (fiyatlar sonradan gelirse kart detayı yenilenir: fiyatGeldi) */
-  const _ocnK=window.openCardNow;if(typeof _ocnK==='function')window.openCardNow=function(i){window.__kbAcikKart=i;return _ocnK.apply(this,arguments);};
   /* Tüm setler ↔ set ↔ arama sonuçları arasında geçerken içerik kısa bir geçişle gelir (aynı sayfanın yenilenmesinde geçiş yok) */
   const area=document.getElementById('catArea');let onceki=null,ilk=true,sira=0;
   const az=matchMedia('(prefers-reduced-motion: reduce)');

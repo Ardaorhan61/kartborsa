@@ -218,12 +218,23 @@ for sid, (tid, ad, seri, tarih) in EK_SETLER.items():
     eksik = [c['id'] for c in ts.get('cards') or [] if sade(c.get('localId', '')) not in var]
     with ThreadPoolExecutor(max_workers=6) as ex:
         yeni = [k for k in ex.map(lambda t: kart_yap_g(sid, t), eksik) if k]
-    g[1].extend(yeni)
+    # 13 Aralık 2026: resim sunucusu (Scrydex/TCGdex) anlık yanıt vermeyince bazı kartlar o gün düşüyordu
+    # (ör. mcd23 15 yerine 6). Daha önce doğrulanıp önbelleğe alınmış kart bugün alınamadıysa önbellekten eklenir.
+    alinan = var | {sade(c[2]) for c in yeni}
+    eksik_no = {sade(t.split('-')[-1]) for t in eksik}
+    onb_ek = [list(c) for c in (onb.get(sid) or {}).get('kartlar', [])
+              if sade(c[2]) not in alinan and sade(c[2]) in eksik_no]
+    if onb_ek:
+        print(f'  {sid}: bugün alınamayan {len(onb_ek)} kart önbellekten eklendi', flush=True)
+        yeni_onb = onb_ek
+    else:
+        yeni_onb = []
+    g[1].extend(yeni + yeni_onb)
     g[1].sort(key=lambda c: nk(c[2]))
     if sid not in sidx:
         g[0][4] = len(g[1])
-    eklenen += len(yeni)
-    print(f'{sid}: TCGdex {len(ts.get("cards") or [])} kart, eksik {len(eksik)}, eklenen {len(yeni)}', flush=True)
+    eklenen += len(yeni) + len(yeni_onb)
+    print(f'{sid}: TCGdex {len(ts.get("cards") or [])} kart, eksik {len(eksik)}, eklenen {len(yeni)} (+{len(yeni_onb)} önbellekten)', flush=True)
     # önbellek: TCGdex'ten gelen kartlar (eski kayıtlar korunur, yenileri üzerine yazılır)
     eski = {sade(c[2]): c for c in (onb.get(sid) or {}).get('kartlar', [])}
     for c in yeni:

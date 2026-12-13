@@ -88,6 +88,11 @@ bpset = [(jn(j), b) for j, b, _ in bp.get('setler', [])]
 
 
 def bp_baslik(s):
+    # 13 Aralık 2026: ja-ADV1'in Japonca adı "拡張パック", Base'in "Expansion Pack" listesiyle de eşleşiyordu;
+    # ADV1 kart adları Base listesinden alınıp "ex" eki düşüyordu (エレブーex -> エレブー). Bilinen setin kendi başlığı önce gelir.
+    e = ESET.get(s[0])
+    if e and any(b == e for _, b in bpset):
+        return e
     n = jn(s[1])
     for j, b in bpset:
         if j.startswith(n) and (len(j) == len(n) or not JP.match(j[len(n)])):
@@ -229,6 +234,12 @@ for c in kat['cards']:
 n_k = n_s = 0
 for c in kat['cards']:
     e = en.get(c[14])
+    # 13 Aralık 2026: kartın Japonca adı "…ex"/"…EX" ile bitiyor ama İngilizce kaynak adı eksiz ise (ör. ADV dönemi
+    # "エレブーex" -> "Electabuzz"), aynı kartın kendi adındaki ek İngilizce ada da yazılır: "Electabuzz ex".
+    if e:
+        _m = re.search(r'(ex|EX)$', unicodedata.normalize('NFKC', c[0] or '').strip())
+        if _m and not re.search(r'(^|[\s-])(ex|EX)$', e.strip()):
+            e = f'{e.strip()} {_m.group(1)}'
     if e and nn(e) not in nn(c[0]):
         if len(c) > 15:
             c[15] = e

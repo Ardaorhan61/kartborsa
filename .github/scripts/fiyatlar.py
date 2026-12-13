@@ -430,7 +430,8 @@ def ad_nn(s):
 
 
 # Adıyla eşleşmeyen setler: site set kodu → TCGplayer grup numarası (tcgcsv.com/tcgplayer/3/groups)
-TCGCSV_GRUP = {"mep": 24451}   # "ME: Mega Evolution Promo"
+TCGCSV_GRUP = {"mep": 24451,    # "ME: Mega Evolution Promo"
+               "mcd26": 24938}  # "McDonald's Promos 2026" (sitede McDonald's Collection 2026, 13.12.2026)
 # Numarası TCGplayer'da harf ekli olan kartlar: site kart kimliği → TCGplayer ürün numarası.
 # Yalnız kart resmiyle doğrulananlar (ör. ecard2-103 resmi "103a/147" → "Porygon (103a)", 13.12.2026).
 TCGCSV_URUN = {"ecard2-103": 88306}

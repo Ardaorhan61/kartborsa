@@ -1,0 +1,43 @@
+name: Gecici - maymun klipleri (YouTube)
+on:
+  push:
+    branches: [gecici-maymun]
+permissions:
+  contents: write
+jobs:
+  is:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hazirla
+        run: |
+          sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y ffmpeg >/dev/null
+          MOD=$(cat mod.txt)
+          mkdir -p out
+          if [ "$MOD" = sheets ]; then
+            for p in $(cat liste.txt); do
+              id=$(basename $p | cut -d- -f1)
+              curl -sfL -A "Mozilla/5.0" -o /tmp/$id.mp4 "https://cdn.pixabay.com/video/${p}_tiny.mp4" || { echo "FAIL $id"; continue; }
+              d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/$id.mp4)
+              n=$(ffprobe -v error -count_packets -select_streams v:0 -show_entries stream=nb_read_packets -of csv=p=0 /tmp/$id.mp4)
+              st=$(( n/7 )); [ $st -lt 1 ] && st=1
+              ffmpeg -v error -i /tmp/$id.mp4 -vf "select='not(mod(n\,$st))',scale=320:-2,tile=4x2:padding=4" -frames:v 1 -q:v 5 out/$id.jpg -y || echo "SHEETFAIL $id"
+              a=$(ffprobe -v error -select_streams a -show_entries stream=codec_name -of csv=p=0 /tmp/$id.mp4)
+              echo "$id $d audio=$a" >> out/bilgi.txt
+              rm -f /tmp/$id.mp4
+            done
+          else
+            for p in $(cat secim.txt); do
+              id=$(basename $p | cut -d- -f1)
+              for q in large medium small; do
+                if curl -sfL -A "Mozilla/5.0" -o out/$id.mp4 "https://cdn.pixabay.com/video/${p}_${q}.mp4"; then echo "$id $q" >> out/bilgi.txt; break; fi
+              done
+            done
+          fi
+          ls -la out | head; du -sh out
+      - name: Kaydet
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898900+github-actions[bot]@users.noreply.github.com"
+          git add out && git commit -qm "Cikti [skip ci]" && git push -q origin HEAD:gecici-maymun

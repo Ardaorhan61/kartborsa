@@ -650,3 +650,10 @@ Denetim: 320×568, 360×780, 375, 390×844, 412, 430×932 ve yatay 844×390 boyu
 
 ### ⏸ 14 Aralık 2026 (~03:55) – DEVAM NOKTASI
 Arda kapattı; "devam" yazınca buradan sürer. Bu oturumda yapılanlar: genel kontrol + 4 düzeltme (EN katalog günlük kart düşmesi, ja-ADV1 ex adları, iPad dikey ve telefon menüsü), İngilizce saldırı maliyetleri (Ateş/Peri). Günlük kontrol görevi tekrar çalışıyor (10:58). Önerilen ilk adım: sabahki günlük kontrolün özetine bakmak; ME07 Flowing Fists (6 Şubat 2027) çıkınca eklenecek.
+
+## 14 Aralık 2026 (12:30 TR) — Günlük kontrol (elle; 10:58 görevi bilgisayar bağlı olmadığı için çalışmadı)
+- Actions: son 24 saatte hata yok (dün akşamki 2 yayın hatası sonraki yayınla düzelmişti). Sabah fiyat yayını, Magic, Card Rush, kart izleri, yedek başarılı. Güvenlik izleme 18/18 başarılı (GitHub zamanlamayı ~1 saatte bire seyreltiyor; Supabase 10 dk kontrolü ayrıca çalışıyor). Açık güvenlik kaydı yok.
+- Site: 404 yok, sayfa hatası yok; Kartlar/Kart Al/Piyasa/Takas, Pokémon/Cyberpunk/Magic geçişi, kart detayı çalışıyor. (Yerleşik tarayıcıda service worker kaydı reddediliyor — tarayıcıya özgü, sitede sorun değil.)
+- Kataloglar: EN 182 set / 21.019 kart (en yeni Delta Reign, güncel; ME07 Flowing Fists 6 Şubat 2027), JA 255 / 23.113 (en yeni M7 Aura Seeker, güncel), CP 14 / 528, Magic 111.118. Kartsız set 0, placeholder 0, nadirliksiz EN 280 / JA 1.250 (aynı).
+- Fiyatsız (enerji hariç): EN 6 (aynı), JA 1.212 → 1.222, Cyberpunk 14 (aynı), Magic 1.565 → 1.568. ozet.json u=2026-12-14; kart geçmişlerinde bugünün kaydı var. Bugün elle yazılan fiyat 0.
+- Güvenlik: son 26 saatte olay yok, cron hatası 0, RLS kapalı tablo yok, anon yazma yetkisi yok, yeni hesap 0, anonim hesap 1 (bilinen). Auth: anonim giriş kapalı, manual linking kapalı, e-posta onayı açık. E-posta gönderilmedi.

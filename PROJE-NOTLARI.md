@@ -647,3 +647,6 @@ Denetim: 320×568, 360×780, 375, 390×844, 412, 430×932 ve yatay 844×390 boyu
 - Ana `cards.json`'da maliyetler enerji adının baş harfiyle yazılmıştı: Fire/Fighting/Fairy/Free hepsi 'F'. Site 'F'yi Dövüş gösterdiği için Ateş ve Peri saldırıları Dövüş görünüyordu.
 - Kaynak: PokemonTCG/pokemon-tcg-data (GitHub, cards/en/*.json — Pokémon TCG API'nin verisi). Kart kimliği + saldırı adı + saldırı sayısı + maliyet uzunluğu birebir eşleşen kartlarda maliyet kaynaktan yeniden yazıldı (site harfleri: R=Ateş, Y=Peri, N=Ejderha, Free=boş).
 - 1.960 kart değişti: 3.339 enerji F→R (Ateş), 397 F→Y (Peri), 2 saldırı "Free" (me1-71, sv8pt5-4) maliyetsiz oldu. Başka hiçbir alan değişmedi (betikle doğrulandı). mcd26 kartları zaten doğruydu; en_ek.py ve Japonca katalog doğru harfleri kullanıyor.
+
+### ⏸ 14 Aralık 2026 (~03:55) – DEVAM NOKTASI
+Arda kapattı; "devam" yazınca buradan sürer. Bu oturumda yapılanlar: genel kontrol + 4 düzeltme (EN katalog günlük kart düşmesi, ja-ADV1 ex adları, iPad dikey ve telefon menüsü), İngilizce saldırı maliyetleri (Ateş/Peri). Günlük kontrol görevi tekrar çalışıyor (10:58). Önerilen ilk adım: sabahki günlük kontrolün özetine bakmak; ME07 Flowing Fists (6 Şubat 2027) çıkınca eklenecek.

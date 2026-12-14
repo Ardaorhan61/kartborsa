@@ -16,7 +16,18 @@ jobs:
           sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y ffmpeg >/dev/null
           MOD=$(cat mod.txt)
           mkdir -p out
-          if [ "$MOD" = sheets ]; then
+          if [ "$MOD" = sesolc ]; then
+            for p in $(cat liste.txt); do
+              id=$(basename $p | cut -d- -f1)
+              curl -sfL -A "Mozilla/5.0" -o /tmp/$id.mp4 "https://cdn.pixabay.com/video/${p}_tiny.mp4" || continue
+              if ffprobe -v error -select_streams a -show_entries stream=codec_name -of csv=p=0 /tmp/$id.mp4 | grep -q .; then
+                mv=$(ffmpeg -hide_banner -i /tmp/$id.mp4 -af volumedetect -vn -f null - 2>&1 | grep mean_volume | awk '{print $5}')
+                xv=$(ffmpeg -hide_banner -i /tmp/$id.mp4 -af volumedetect -vn -f null - 2>&1 | grep max_volume | awk '{print $5}')
+                echo "$id $mv $xv" >> out/ses.txt
+              fi
+              rm -f /tmp/$id.mp4
+            done
+          elif [ "$MOD" = sheets ]; then
             for p in $(cat liste.txt); do
               id=$(basename $p | cut -d- -f1)
               curl -sfL -A "Mozilla/5.0" -o /tmp/$id.mp4 "https://cdn.pixabay.com/video/${p}_tiny.mp4" || { echo "FAIL $id"; continue; }

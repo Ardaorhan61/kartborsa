@@ -35,6 +35,8 @@ jobs:
                 if curl -sfL -A "Mozilla/5.0" -o out/$id.mp4 "https://cdn.pixabay.com/video/${p}_${q}.mp4"; then echo "$id $q" >> out/bilgi.txt; break; fi
               done
             done
+            mkdir -p out/ses
+            for a in $(cat sesler.txt); do curl -sfL -A "Mozilla/5.0" -o out/ses/$(basename $a) "https://cdn.pixabay.com/audio/$a" || echo "SESFAIL $a"; done
           fi
           ls -la out | head; du -sh out
       - name: Kaydet

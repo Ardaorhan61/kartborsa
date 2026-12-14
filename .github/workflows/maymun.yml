@@ -42,7 +42,7 @@ jobs:
           else
             for p in $(cat secim.txt); do
               id=$(basename $p | cut -d- -f1)
-              for q in large medium small; do
+              for q in medium large small; do
                 if curl -sfL -A "Mozilla/5.0" -o out/$id.mp4 "https://cdn.pixabay.com/video/${p}_${q}.mp4"; then echo "$id $q" >> out/bilgi.txt; break; fi
               done
             done

@@ -631,7 +631,7 @@ function vitrin(){
   const {kart,yuk,g,one,n}=vitrinVeri();
   const ss=CAT.sets.filter(x=>setDil(x)===DIL).length,il=active().filter(l=>BYID[l.card_id]!=null&&dilOf(CAT.cards[BYID[l.card_id]])===DIL).length;
   const ara=q=>{const once=$('#cq').value;$('#cq').value=q;runCat();if(!once){try{history.pushState(Object.assign({},history.state||{kb:1},{q,v:'katalog',card:null,y:0}),'');}catch(e){}}window.scrollTo({top:$('#cq').getBoundingClientRect().top+scrollY-90,behavior:'smooth'});};
-  const oneri=DIL==='mg'?['Black Lotus','Lightning Bolt','Sol Ring','Counterspell','The One Ring','Ragavan']:DIL==='cp'?['Johnny Silverhand','Judy','Panam','Adam Smasher','Lucy','Mantis Blades']:DIL==='ja'?['リザードン','ピカチュウ','ミュウツー','ブラッキー','ゲンガー','イーブイ']:['Charizard','Pikachu','Mewtwo','Umbreon','Gengar','Eevee'];
+  const oneri=DIL==='mg'?['Black Lotus','Lightning Bolt','Sol Ring','Counterspell','The One Ring','Ragavan']:DIL==='cp'?['Johnny Silverhand','Judy','Panam','Adam Smasher','Lucy','Mantis Blades']:['Charizard','Pikachu','Mewtwo','Umbreon','Gengar','Eevee'];
   const fan=el('div',{class:'kbfan'});[3,1,0,2,4].forEach(k=>{if(one[k]==null)return;const t=tileFor(one[k],true);t.classList.add('f'+k);fan.append(t);});
   fan.append(el('div',{class:'lbl',text:kart.length?'💎 Katalogun en değerli kartları':'✨ Öne çıkan kartlar'}));
   const hero=el('div',{class:'kbhero'},
@@ -707,15 +707,40 @@ async function mgIndir(u){try{const r=await fetch(u);if(!r.ok)return null;const 
   for(;;){const {done,value}=await rd.read();if(done)break;par.push(value);n+=value.length;const p=Math.min(99,Math.floor(n*100/top));if(p>=son+5){son=p;mgDurum(p);}}
   const b=new Uint8Array(n);let o=0;for(const x of par){b.set(x,o);o+=x.length;}par.length=0;
   mgDurum(100);await new Promise(r=>setTimeout(r,0));return mgKartAc(JSON.parse(new TextDecoder().decode(b)));}catch(e){console.warn('mgIndir',e);return null;}}
+/* 15 Aralık 2026 (Arda: "Japonca yazı olmasın, anlaşılmıyor"): Japonca kart bölümünde kart, set ve seri adları sitede İngilizce görünür.
+   Veri dosyaları "ピカチュウ (Pikachu)" biçiminde kalır (fiyat eşleme, SEO); burada katalog yüklenirken İngilizcesi ayrılır.
+   Japonca ad c.jp'de durur: Japonca yazarak arama ve kart tarama çalışmaya devam eder. Kaynakta İngilizcesi olmayan ~185 kart: JA_AD (resmi İngilizce adlar, Bulbapedia). */
+const JA_RX=/[぀-ヿ㐀-鿿ｦ-ﾟ]/;
+const JA_AD={'壁を台無しにする[カブト]':'Ruin Wall [Kabuto]','化石卵':'Fossil Egg','ハイパーデボルブスプレー':'Hyper Devolution Spray','粉末を癒します':'Heal Powder','ビルからのメール':'Mail from Bill','エネルギー増幅器':'Energy Amplifier','反撃の爪':'Counterattack Claws','拡大鏡':'Magnifier','ポケモンパーソナリティテスト':'Pokémon Personality Test','チームロケットの邪悪な行為':"Team Rocket's Evil Deeds",'思考ウェーブマシン':'Thought Wave Machine','exp。共有':'EXP.ALL','壊れた地上ジム':'Broken Ground Gym','詐欺師オーク教授の発明':"Impostor Professor Oak's Invention",'ラジオタワー':'Radio Tower',
+"Surge's Raichu中t":"Lt. Surge's Raichu","Surge's Lanturn中t":"Lt. Surge's Lanturn",'Moomooミルク':'Moo-Moo Milk','フルヒール':'Full Heal','ポケモン反転':'Pokémon Reversal','スーパースクープアップ':'Super Scoop Up','エネルギーの流れ':'Energy Flow','エネルギー電荷':'Energy Charge','エネルギー回復':'Energy Restore','ビルのテレポーター':"Bill's Teleporter",'新しいpokedex':'New Pokédex','ポケモン再送信':'Pokémon Retransfer','ロケットのスニーク攻撃':"Rocket's Sneak Attack",'おじょうさまのお散歩':'Lady Outing',
+'RocketのMewtwo Ex':"Rocket's Mewtwo ex",'捕虜！ハンドエクステンション':'Pow! Hand Extension','急降下！テレポーター':'Swoop! Teleporter','驚き！  タイムマシン':'Surprise! Time Machine','ベンチャー爆弾':'Venture Bomb','ポケモンレトリバー':'Pokémon Retriever','模倣':'Copycat','ロケットの管理者。':"Rocket's Admin.",'ロケットの使命':"Rocket's Mission",'ロケットの隠れ家':"Rocket's Hideout",'ロケットのトリッキーなジム':"Rocket's Tricky Gym",'rエネルギー':'R Energy','これがチームロケットが来ます！':'Here Comes Team Rocket!',
+'スーパーエネルギー回収':'Superior Energy Retrieval','ゲーチス':'Ghetsis','凍てついた街':'Frozen City','ロックガード':'Rock Guard','アクア団のスーパーボール':"Team Aqua's Great Ball",'マグマ団のスーパーボール':"Team Magma's Great Ball",'アクアディフューザー':'Aqua Diffuser','マグマポインター':'Magma Pointer','アクア団の幹部':'Team Aqua Admin','マグマ団の幹部':'Team Magma Admin','アクア団の秘密基地':"Team Aqua's Secret Base",'マグマ団の秘密基地':"Team Magma's Secret Base",
+'スカル団のしたっぱ':'Team Skull Grunt','タイマーボール':'Timer Ball','マルチつけかえ':'Multi Switch','月輪の祭壇':'Altar of the Moone','日輪の祭壇':'Altar of the Sunne','エーテルパラダイス保護区':'Aether Paradise Conservation Area','せせらぎの丘':'Brooklet Hill','じゃくてんほけん':'Weakness Policy','ねがいのバトン':'Wishful Baton','ロトム図鑑 ポケファインダーモード':'Rotom Dex Poké Finder Mode','プルメリ':'Plumeria','ラナキラマウンテン':'Mount Lanakila','いちゃもんスプレー':'Tormenting Spray','ビッケ':'Wicke','ポータウン':'Po Town','ダメージムーバー':'Damage Mover','ポケモンブリーダー':'Pokémon Breeder','ダッシュポーチ':'Dashing Pouch','虚ろの海':'Sea of Nothingness','喰いつくされた原野':'Devoured Field','のぞきみレッドカード':'Peeking Red Card','サイキックメモリ':'Psychic Memory','ファイトメモリ':'Fighting Memory','グラジオ':'Gladion','エレクトロメモリ':'Electric Memory','古代のクリスタル':'Ancient Crystal','ファイヤーメモリ':'Fire Memory','ハンサムホイッスル':'Looker Whistle','ハンサム':'Looker','ミッシングクローバー':'Missing Clover','アカギ':'Cyrus','ナタネ':'Gardenia','マーズ':'Mars','テンガン山':'Mt. Coronet','ウルトラ調査隊':'Ultra Recon Squad','マキシ':'Crasher Wake','ウルトラスペース':'Ultra Space','モンスターボール':'Poké Ball','バトルサーチャー':'VS Seeker','ミツル':'Wally',
+'コレクションシート 旅立ちの仲間（マクドナルド）':"McDonald's Collection Sheet 2010",'Pokémon GO（強化拡張パック）':'Pokémon GO'};
+const JA_KISI={'フォークナー':'Falkner','ホイットニー':'Whitney','マツバ':'Morty','ジャスミン':'Jasmine','チャック':'Chuck','プライス':'Pryce','イブキ':'Clair','ジャニーン':'Janine','ウィル':'Will','ブルーノ':'Bruno','カレン':'Karen','ロケット':'Rocket','ランス':'Lance','サブリナ':'Sabrina','ミスティ':'Misty','ブロック':'Brock'};
+const JA_SERI=[['MEGA','Mega Evolution'],['スカーレット','Scarlet & Violet'],['剣と盾','Sword & Shield'],['サン＆ムーン','Sun & Moon'],['neo','Neo'],['カードe','e-Card'],['ポケットモンスターカードゲーム','Original (1996)']];
+/* Japonca adın İngilizcesi; bilinmiyorsa yedek (yoksa adın kendisi) */
+function jaIng(ad,yedek){ad=String(ad||'');if(!JA_RX.test(ad))return ad.normalize('NFKC');
+  const m=ad.match(/\(((?:[^()]|\([^()]*\))+)\)\s*$/);if(m&&!JA_RX.test(m[1]))return m[1].trim().normalize('NFKC');
+  if(JA_AD[ad])return JA_AD[ad];
+  const bas=s=>s.charAt(0).toUpperCase()+s.slice(1),kisi=s=>JA_KISI[s]||(JA_RX.test(s)?null:s);let x;
+  if((x=ad.match(/^(.+?)の(?:テクニカルマシン|ワザマシン|TM)(\d+)$/))&&kisi(x[1]))return kisi(x[1])+"'s TM "+x[2];
+  if((x=ad.match(/^(.+?)の([A-Za-z]+)$/))&&kisi(x[1]))return kisi(x[1])+"'s "+bas(x[2]);
+  if((x=ad.match(/^(暗い|軽い)([A-Za-z]+)$/)))return (x[1]==='暗い'?'Dark ':'Light ')+bas(x[2]);
+  return yedek===undefined?ad:yedek;}
+function jaTemizle(D){if(!D.sets.some(s=>s[7]==='ja'))return;
+  D.sets.forEach(s=>{if(s[7]!=='ja')return;s.jp=s[1];if(JA_RX.test(s[2]))s[2]=(JA_SERI.find(x=>s[2].includes(x[0]))||[0,'Pokémon'])[1];s[1]=jaIng(s[1],s[2]+' seti ('+s[0].replace(/^ja-/,'')+')');});
+  for(const c of D.cards){if(!D.sets[c[1]]||D.sets[c[1]][7]!=='ja')continue;const en=c[15]&&!JA_RX.test(c[15])?c[15]:'';
+    c.jp=c[0].replace(/\s+\((?:[^()]|\([^()]*\))+\)\s*$/,'');c[0]=jaIng(c[0],en||((c[4]==='Pokémon'?'Pokémon':'Trainer')+' kartı #'+c[2]));c[15]=en;}}
 async function loadCatalog(){
   /* hız: önce seçili dilin kataloğu, diğer dil sayfa çizildikten sonra arka planda */
   const al=(u,priority='auto')=>u==='cards_mg.json'?mgIndir(u):fetch(u,{cache:'no-cache',priority}).then(r=>r.ok?r.json():null).catch(()=>null);
   const DOSYA={en:'cards.json',ja:'cards_ja.json',cp:'cards_cp.json',oz:'cards_oz.json',mg:'cards_mg.json'},ilk=DOSYA[DIL],digerleri=Object.keys(DOSYA).filter(k=>k!==DIL&&k!=='mg');if(DIL==='en')digerleri.unshift(digerleri.splice(digerleri.indexOf('oz'),1)[0]);
   const A=await al(ilk);if(!A||!A.cards){if(DIL!=='en'){DIL='en';try{localStorage.setItem('kb_dil','en');}catch(e){}return loadCatalog();}throw new Error(ilk+' bulunamadı');}
-  const ekle=D=>{D=mgKartAc(D);if(D.pfx){const P=D.pfx,ac=u=>typeof u==='string'&&u.charCodeAt(0)===126?P[+u[1]]+u.slice(2):u;for(const c of D.cards)c[13]=ac(c[13]);for(const x of D.sets){x[5]=ac(x[5]);x[6]=ac(x[6]);}}
+  const ekle=D=>{D=mgKartAc(D);jaTemizle(D);if(D.pfx){const P=D.pfx,ac=u=>typeof u==='string'&&u.charCodeAt(0)===126?P[+u[1]]+u.slice(2):u;for(const c of D.cards)c[13]=ac(c[13]);for(const x of D.sets){x[5]=ac(x[5]);x[6]=ac(x[6]);}}
     const enS=new Set(),kalS=new Set();D.cards=D.cards.filter(c=>{if(c[4]==='Energy'){enS.add(c[1]);return false;}kalS.add(c[1]);return true;});
     const yeni=[];const o=CAT.sets.length,b=CAT.cards.length;D.sets.forEach((x,k)=>{if(enS.has(k)&&!kalS.has(k))return;yeni[k]=o+(CAT.sets.length-o);CAT.sets.push(x);CAT.setKartlari.push({kartlar:[],kapak:'',sirali:false});});for(const c of D.cards){c[1]=yeni[c[1]];CAT.cards.push(c);}return b;};
-  const bitir=b=>{CAT.keys=CAT.keys||[];for(let i=b;i<CAT.cards.length;i++){const c=CAT.cards[i];CAT.keys[i]=(c[0]+' '+(c[15]||'')+' '+(typeof c[12]==='string'?c[12]:'')).toLowerCase();BYID[c[14]]=i;const set=CAT.setKartlari[c[1]];set.kartlar.push(i);if(!set.kapak&&c[13])set.kapak=c[13];}};
+  const bitir=b=>{CAT.keys=CAT.keys||[];for(let i=b;i<CAT.cards.length;i++){const c=CAT.cards[i];CAT.keys[i]=(c[0]+' '+(c[15]||'')+' '+(typeof c[12]==='string'?c[12]:'')+(c.jp?' '+c.jp:'')).toLowerCase();BYID[c[14]]=i;const set=CAT.setKartlari[c[1]];set.kartlar.push(i);if(!set.kapak&&c[13])set.kapak=c[13];}};
   CAT={sets:[],cards:[],keys:[],setKartlari:[],lite:A.lite,built:A.built,v:A.v};bitir(ekle(A));
   dilKur();infoLine();runCat();
   const etkinKataloguYenile=()=>{
@@ -747,7 +772,7 @@ function dilKur(){
   const r=temizle('#cRar');[...new Set(CAT.cards.filter(c=>dilOf(c)===DIL).map(c=>c[3]).filter(Boolean))].sort().forEach(x=>r.append(el('option',{value:x,text:x})));
   const a=temizle('#cSet'),b=temizle('#pzSet');
   CAT.sets.map((s,i)=>[s,i]).reverse().filter(([s])=>setDil(s)===DIL).sort((x,y)=>ozMu(x[0])-ozMu(y[0])).forEach(([s,i])=>{const t=s[1]+(s[3]&&!s[1].includes(s[3].slice(0,4))?` (${s[3].slice(0,4)})`:'');a.append(el('option',{value:i,text:t}));if(b)b.append(el('option',{value:i,text:t}));});
-  $('#cq').placeholder=DIL==='ja'?'Kart adını yaz: ör. リザードン, Charizard, Pikachu…':'Kart adını yaz: ör. Charizard, Pikachu ex, Umbreon VMAX…';
+  $('#cq').placeholder='Kart adını yaz: ör. Charizard, Pikachu ex, Umbreon VMAX…';
   document.querySelectorAll('#dilSec button').forEach(x=>x.classList.toggle('on',x.dataset.d===DIL));
   if(typeof labelPriceSets==='function')labelPriceSets();}
 function dilDegistir(d){if(d===DIL)return;DIL=d;try{localStorage.setItem('kb_dil',d);}catch(e){}catSet=null;
@@ -836,7 +861,7 @@ function drawCat(){
     seriCiz(area);
     return;}
   $('#catCount').textContent=catRes.length.toLocaleString('tr-TR')+' kart';
-  if(!catRes.length){area.append(el('div',{class:'card muted',text:$('#cStock').checked?'Bu filtrede satışta kart yok.':(DIL==='ja'?'Eşleşen kart yok. Kartın Japonca adını ya da Pokémon\'un İngilizce adını yaz (ör. リザードン ya da Charizard).':'Eşleşen kart yok. Yazımı kontrol et (kart adları İngilizce).')}));$('#catMore').style.display='none';return;}
+  if(!catRes.length){area.append(el('div',{class:'card muted',text:$('#cStock').checked?'Bu filtrede satışta kart yok.':'Eşleşen kart yok. Yazımı kontrol et (kart adları İngilizce).'}));$('#catMore').style.display='none';return;}
   area._kb={cur:-1,grid:null};catKartlariEkle(area,0,catShown);
 }
 /* 13 Aralık 2026: kartlar parça parça eklenir. "Daha fazla göster" artık tüm listeyi baştan kurmuyor (önce sayfayı en başa atıyor,
@@ -876,8 +901,8 @@ function listingRow(l,showCard){
       showCard?el('div',{class:'muted small',text:`${l.set_name||''}${c?' · #'+c[2]:''}`}):null,
       el('div',{},el('span',{class:'price',text:tl(l.price)}),' ',el('span',{class:'tag',text:l.cond}),' ',el('span',{class:'tag',text:l.lang}),' ',el('span',{class:'tag',text:l.qty+' adet'})),
       el('div',{class:'muted small'},'Satıcı: ',el('a',{href:'#',onclick:e=>{e.preventDefault();openSeller(l.owner);}},l.seller_name),typeof mgzRozet==='function'?mgzRozet(l.owner):null,`${l.city?' · '+l.city:''} · ${ago(l.created_at)}`),
-      l.note?el('div',{class:'small',style:'margin-top:4px',text:l.note}):null,
-      contactBtns(l,c)));}
+      l.note?el('div',{class:'small',style:'margin-top:4px','data-not':'',text:l.note}):null,
+      ME&&l.owner===ME?el('button',{class:'btn sec',style:'margin-top:8px',onclick:()=>ilanDuzenle(l)},'✏️ İlanı düzenle'):null,contactBtns(l,c)));}
 
 /* ---------- card detail ---------- */
 function priceLinks(c){const s=setOf(c),q=encodeURIComponent(`${c[0]} ${s[1]} ${c[2]}`);
@@ -943,6 +968,9 @@ async function kartDetay(c){
 function kartYetenekleri(c){
   const b=el('div');
   const ekle=()=>{
+    /* Japonca kartlarda kaynaktaki kart yazıları Japonca: saldırının maliyeti ve hasarı gösterilir, Japonca metin gösterilmez */
+    const ja=JA_RX.test(JSON.stringify([c[9],c[10]])),ok=x=>x&&!JA_RX.test(x)?x:'';
+    if(ja){b.replaceChildren(...(c[9]||[]).map((a,n)=>el('div',{class:'atk'},el('div',{style:'display:flex;justify-content:space-between'},el('b',{style:'display:flex;align-items:center;gap:8px'},maliyet(a[1]),ok(a[0])||(n+1)+'. saldırı'),el('b',{text:ok(a[2])})))),el('div',{class:'muted small',style:'margin-top:8px',text:'Bu kartın yazıları Japonca. Saldırı ve yetenek açıklamalarını kartın İngilizce baskısında bulabilirsin.'}));return;}
     b.replaceChildren(
       ...(c[10]||[]).map(a=>el('div',{class:'atk'},el('b',{text:'Yetenek: '+a[0]}),el('div',{class:'small muted',text:a[1]}))),
       ...(c[9]||[]).map(a=>el('div',{class:'atk'},el('div',{style:'display:flex;justify-content:space-between'},el('b',{style:'display:flex;align-items:center;gap:8px'},maliyet(a[1]),a[0]),el('b',{text:a[2]})),a[3]?el('div',{class:'small muted',text:a[3]}):null)));
@@ -1284,7 +1312,7 @@ function taraMetniOku(ust,alt,tum,oyun,gorsel){
   CAT.cards.forEach((c,i)=>{
     if(!taraOyunda(i,oyun))return;
     const ad=String(c[0]);
-    const adlar=[...ad.split(' // '),c[15]];
+    const adlar=[...ad.split(' // '),c[15],c.jp];
     if(oyun==='cp')adlar.push(ad.split(/\s+[-–—]\s+/)[0]);
     if(oyun==='pk'&&String(c[14]).startsWith('ja-'))adlar.push(ad.replace(/\s+\([^()]+\)\s*$/,''));
 
@@ -1309,7 +1337,7 @@ function taraYakin(a,b){if(a===b)return true;if(Math.abs(a.length-b.length)>1)re
 function taraAdPuani(c,satirlar){
   const ocr=[...new Set(satirlar.join(' ').split(' ').filter(w=>w.length>=2))];if(!ocr.length)return 0;
   const hepsi=satirlar.join(' ');
-  const adlar=[...String(c[0]).split(' // '),c[15],String(c[0]).replace(/\s+\([^()]+\)\s*$/,'')].filter(Boolean);
+  const adlar=[...String(c[0]).split(' // '),c[15],c.jp,String(c[0]).replace(/\s+\([^()]+\)\s*$/,'')].filter(Boolean);
   let en=0;
   for(const a of adlar){const ak=taraKelimeler(a);if(!ak)continue;
     if(/[^\x00-\x7f]/.test(ak)&&ak.replace(/ /g,'').length>=2&&hepsi.replace(/ /g,'').includes(ak.replace(/ /g,''))){en=1;break;}
@@ -1987,12 +2015,12 @@ function ortakEl(n,size){const w=Math.max(30,Math.round(size*.7));const im=el('i
   im.addEventListener('error',()=>{if(!im.dataset.y){im.dataset.y=1;im.src=PK_S+n+'.png';}else im.remove();});return im;}
 function ortakSecici(){const p=PROFILE||{};const kutu=el('div',{style:'margin-top:14px'});
   if(!PROFILE){kutu.append(el('div',{class:'muted small',text:'Eşlikçi Pokémon seçmek için önce profilini kaydet.'}));return kutu;}
-  const ara=el('input',{placeholder:'Pokémon ara: Pikachu, ピカチュウ ya da 25',autocomplete:'off'}),izgara=el('div',{class:'ortaksec'}),bilgi=el('span',{class:'small muted'});
+  const ara=el('input',{placeholder:'Pokémon ara: Pikachu ya da 25',autocomplete:'off'}),izgara=el('div',{class:'ortaksec'}),bilgi=el('span',{class:'small muted'});
   const kaydet=async n=>{bilgi.textContent='Kaydediliyor…';const r=await SB.from('profiles').update({partner:n}).eq('id',USER.id).select().single();
     if(r.error){bilgi.textContent='Kaydedilemedi: '+r.error.message;return;}PROFILE=r.data;PROFILES[USER.id]=Object.assign(PROFILES[USER.id]||{},PROFILE);toast(n?PK_EN[n-1]+' artık seninle! ✨':'Eşlikçi kaldırıldı');drawProfil();};
   const ciz=()=>{const q=ara.value.trim().toLowerCase();izgara.innerHTML='';
     for(let n=1;n<=151;n++){if(q&&!(String(n)===q||PK_EN[n-1].toLowerCase().includes(q)||(PK_JA[n-1]||'').includes(q)))continue;
-      izgara.append(el('button',{type:'button',class:p.partner===n?'on':'',title:PK_EN[n-1]+' · '+PK_JA[n-1],onclick:()=>kaydet(n)},el('img',{src:PK_S+n+'.png',alt:'',loading:'lazy'}),'#'+n+' '+PK_EN[n-1]));}};
+      izgara.append(el('button',{type:'button',class:p.partner===n?'on':'',title:PK_EN[n-1],onclick:()=>kaydet(n)},el('img',{src:PK_S+n+'.png',alt:'',loading:'lazy'}),'#'+n+' '+PK_EN[n-1]));}};
   ara.addEventListener('input',ciz);ciz();
   kutu.append(el('label',{},'⭐ Eşlikçi Pokémon\'un (ilk 151 Pokémon\'dan biri, profil fotoğrafının yanında durur)'),
     el('div',{style:'display:flex;gap:10px;align-items:center;flex-wrap:wrap'},ara,p.partner?el('button',{type:'button',class:'btn sec',onclick:()=>kaydet(null)},'Kaldır'):null,bilgi),izgara);
@@ -2205,6 +2233,7 @@ function drawMine(area){
         el('div',{class:'row',style:'margin-top:8px;align-items:end'},el('div',{style:'flex:0'},el('label',{},'Fiyat (₺)'),pr),el('div',{style:'flex:0'},el('label',{},'Adet'),q),
           el('div',{style:'flex:0'},el('button',{class:'btn sec',onclick:()=>updateListing(l,{price:Math.round(+pr.value),qty:Math.round(+q.value),status:(+q.value>0&&l.status!=='sold')?'active':l.status})},'Kaydet')))),
       el('div',{style:'display:flex;flex-direction:column;gap:8px'},
+        el('button',{class:'btn sec',onclick:()=>ilanDuzenle(l)},'✏️ Düzenle'),
         l.status!=='sold'?el('button',{class:'btn',onclick:()=>updateListing(l,{status:'sold',qty:0})},'Satıldı'):el('button',{class:'btn sec',onclick:()=>updateListing(l,{status:'active',qty:Math.max(1,l.qty)})},'Tekrar yayınla'),
         el('button',{class:'btn danger',onclick:()=>confirmDelete(l)},'Sil'))));});
 }
@@ -2710,6 +2739,7 @@ window.drawMine=function(area){_dm.apply(this,arguments);
         el('div',{class:'row',style:'margin-top:8px;align-items:end'},el('div',{style:'flex:0'},el('label',{},'Fiyat (₺)'),pr),el('div',{style:'flex:0'},el('label',{},'Adet'),q),
           el('div',{style:'flex:0'},el('button',{class:'btn sec',onclick:()=>updateListing(l,{price:Math.round(+pr.value),qty:Math.round(+q.value),status:(+q.value>0&&l.status!=='sold')?'active':l.status})},'Kaydet')))),
       el('div',{style:'display:flex;flex-direction:column;gap:8px'},
+        el('button',{class:'btn sec',onclick:()=>ilanDuzenle(l)},'✏️ Düzenle'),
         l.status!=='sold'?el('button',{class:'btn',onclick:()=>updateListing(l,{status:'sold',qty:0})},'Satıldı'):el('button',{class:'btn sec',onclick:()=>updateListing(l,{status:'active',qty:Math.max(1,l.qty)})},'Tekrar yayınla'),
         el('button',{class:'btn danger',onclick:()=>confirmDelete(l)},'Sil'))));});};
 
@@ -5616,6 +5646,79 @@ document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest
   const yer=()=>{const k=bar.querySelector('.kbtemalar');if(k){k.after(ust);ust.style.order=getComputedStyle(k).order;}else bar.append(ust);};yer();addEventListener('load',yer);
   const _g=window.go;window.go=function(){ac(false);const r=_g.apply(this,arguments);gor();return r;};gor();
 })();
+})();
+</script>
+<style id="ilan-duzenle">.ilanduz .ikili{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 12px}.ilanduz textarea{min-height:84px}.ilanduz{max-width:560px}</style>
+<script id="ilan-duzenle-js">
+/* 15 Aralık 2026: 1) daha önce kaydedilmiş Japonca adlar (eski ilan, takas, bildirim, sipariş …) ekranda İngilizce görünür; kullanıcı notları değişmez
+   2) ilan sahibi kendi ilanını düzenler (fiyat, adet, durum, dil, açıklama, fotoğraf; dereceli ve kapalı üründe kendi alanları). */
+(function(){
+const RX=/[^\s·–—:,"“”][^()·–—:,"“”\n]*\s\(((?:[^()]|\([^()]*\))+)\)/g;
+function metin(t){const v=t.nodeValue;if(!v||!JA_RX.test(v))return;const p=t.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|CODE)$/.test(p.nodeName)||p.closest&&p.closest('[data-not]'))return;
+  let y=v.replace(RX,(a,e)=>{const b=a.slice(0,a.length-e.length-2);return JA_RX.test(b)&&!JA_RX.test(e)?e:a;});
+  if(JA_RX.test(y)){const s=y.trim(),e=jaIng(s);if(e!==s)y=y.replace(s,()=>e);else{const i=jpBul(s);if(i)y=y.replace(s,()=>i);}}
+  if(y!==v)t.nodeValue=y;}
+let JP=null,JPN=0;
+function jpBul(s){if(!CAT)return null;if(!JP||JPN!==CAT.cards.length){JP=new Map();JPN=CAT.cards.length;for(const c of CAT.cards)if(c.jp&&!JP.has(c.jp))JP.set(c.jp,c[0]);for(const x of CAT.sets)if(x.jp)JP.set(x.jp,x[1]);}return JP.get(s)||null;}
+function tara(k){if(!k)return;if(k.nodeType===3)return metin(k);if(k.nodeType!==1||!JA_RX.test(k.textContent))return;const w=document.createTreeWalker(k,NodeFilter.SHOW_TEXT);const l=[];let n;while((n=w.nextNode()))l.push(n);l.forEach(metin);}
+try{tara(document.body);}catch(e){}
+new MutationObserver(ms=>{try{for(const m of ms){if(m.type==='characterData')metin(m.target);else m.addedNodes.forEach(tara);}}catch(e){}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+
+window.ilanDuzenle=function(l){
+  if(!USER||l.owner!==USER.id)return;
+  const kap=l.kind==='kapali',der=!!l.grade_co,b=$('#modalBody');b.innerHTML='';
+  const sec=(a,v)=>{const s=el('select',{},...(a.includes(v)?a:[v,...a]).map(x=>el('option',{value:x},x)));s.value=v;return s;};
+  const alan=(ad,x)=>{const g=el('div',{},el('label',{},ad),x);return g;};
+  const ad=kap?el('input',{maxlength:'80',value:l.card_name}):null,
+    fiyat=el('input',{type:'number',min:1,max:10000000,step:1,inputmode:'numeric',value:l.price}),
+    adet=el('input',{type:'number',min:l.status==='sold'?0:1,max:999,step:1,inputmode:'numeric',value:l.qty}),
+    durum=der?null:sec(kap?['Jelatinli','Jelatinsiz','Kutusu hasarlı']:['Mint','Near Mint','Excellent','Good','Played','Hasarlı'],l.cond),
+    dil=sec(['İngilizce','Japonca','Türkçe','Korece','Çince','Diğer'],l.lang),
+    not=el('textarea',{maxlength:'300',placeholder:'ör. Kılıflı saklandı, takas da olur'}),
+    dosya=el('input',{type:'file',accept:'image/*'}),oniz=el('div',{style:'margin:8px 0'}),
+    uyari=el('div',{class:'note small',style:'margin-top:8px;display:none'}),msg=el('div',{class:'small',role:'status',style:'margin-top:10px;color:var(--danger)'}),
+    kaydet=el('button',{class:'btn',type:'submit'},'Değişiklikleri kaydet');
+  not.value=l.note||'';
+  const g=der?{co:sec(['PSA','CGC','BGS','TAG','SGC','ACE','Diğer'],l.grade_co),n:el('input',{type:'number',min:1,max:10,step:.5,value:l.grade??''}),et:el('input',{maxlength:'20',value:l.grade_label||''}),no:el('input',{maxlength:'30',value:l.cert_no||''})}:null;
+  let blob=null,sil=false;
+  const cizFoto=()=>{oniz.innerHTML='';const u=blob?URL.createObjectURL(blob):(!sil&&l.photo_url)||null;
+    if(u)oniz.append(el('img',{src:u,alt:'İlan fotoğrafı',style:'max-width:130px;max-height:180px;border-radius:8px;display:block'}));
+    if(u&&!kap)oniz.append(el('button',{type:'button',class:'btn sec',style:'margin-top:8px',onclick:()=>{blob=null;dosya.value='';sil=true;cizFoto();}},'Fotoğrafı kaldır'));
+    if(!u)oniz.append(el('div',{class:'muted small',text:'Fotoğraf yok; ilanda kartın katalog resmi görünür.'}));};
+  dosya.addEventListener('change',async()=>{const f=dosya.files[0];if(!f)return;try{blob=await shrink(f);sil=false;cizFoto();}catch(e){msg.textContent=e.message;}});
+  const i=BYID[l.card_id],kd=i!=null?dilOf(CAT.cards[i]):null;
+  const dilBak=()=>{const ters=!kap&&(kd==='ja'&&dil.value!=='Japonca'||kd==='en'&&dil.value==='Japonca');uyari.style.display=ters?'':'none';
+    uyari.textContent=kd==='ja'?'Bu ilan Japonca kartın altında. Kartın Japonca değilse ilanı silip İngilizce karttan yeniden aç.':'Bu ilan İngilizce kartın altında. Kartın Japoncaysa ilanı silip Japonca karttan yeniden aç; fiyatı ve resmi doğru görünür.';};
+  dil.addEventListener('change',dilBak);
+  const gonder=async e=>{e.preventDefault();msg.textContent='';const p=Math.round(+fiyat.value),q=Math.round(+adet.value);
+    if(!(p>0&&p<=10000000)){msg.textContent='Geçerli bir fiyat yaz.';fiyat.focus();return;}
+    if(!(q>=(l.status==='sold'?0:1)&&q<1000)){msg.textContent='Adet 1-999 arası olmalı. Satıldıysa "Satıldı" düğmesini kullan.';adet.focus();return;}
+    const y={price:p,qty:q,lang:dil.value,note:not.value.trim()||null};if(durum)y.cond=durum.value;
+    if(kap){y.card_name=ad.value.trim();if(y.card_name.length<3){msg.textContent='Ürün adını yaz.';ad.focus();return;}}
+    if(g){const n=g.n.value===''?null:+g.n.value,no=g.no.value.trim();if(n!=null&&!(n>=1&&n<=10&&Number.isInteger(n*2))){msg.textContent='Not 1 ile 10 arasında olmalı (buçuklu olabilir).';g.n.focus();return;}
+      if(!/^[A-Za-z0-9-]{4,30}$/.test(no)){msg.textContent='Sertifika numarasını yaz (4–30 harf/rakam).';g.no.focus();return;}
+      Object.assign(y,{grade_co:g.co.value,grade:n,grade_label:g.et.value.trim()||null,cert_no:no});
+      if(n!==(l.grade==null?null:+l.grade))y.cond=n==null?'Near Mint':n>=9.5?'Mint':n>=8?'Near Mint':n>=6?'Excellent':n>=4?'Good':n>=2?'Played':'Hasarlı';}
+    kaydet.disabled=true;kaydet.textContent='Kaydediliyor…';const eski=l.photo_url;let yol=null;
+    try{
+      if(blob){yol=USER.id+'/'+Date.now().toString(36)+'.jpg';const u=await SB.storage.from('photos').upload(yol,blob,{contentType:'image/jpeg'});if(u.error){yol=null;throw u.error;}y.photo_url=SB.storage.from('photos').getPublicUrl(yol).data.publicUrl;}
+      else if(sil)y.photo_url=null;
+      const r=await SB.from('listings').update(y).eq('id',l.id).eq('owner',USER.id).select().single();if(r.error)throw r.error;
+      yol=null;const asil=LIST.find(x=>x.id===l.id);Object.assign(l,r.data);if(asil&&asil!==l)Object.assign(asil,r.data);
+      if('photo_url' in y&&eski&&eski!==y.photo_url){const s=eski.split('/photos/')[1];if(s)SB.storage.from('photos').remove([s]).then(()=>{},()=>{});}
+      closeModal();refreshAll();if($('#v-profil').classList.contains('on'))drawProfil();toast('İlanın güncellendi ✓');
+    }catch(err){if(yol)SB.storage.from('photos').remove([yol]).then(()=>{},()=>{});msg.textContent='Kaydedilemedi: '+(err.message||err);kaydet.disabled=false;kaydet.textContent='Değişiklikleri kaydet';}};
+  b.append(el('div',{style:'display:flex;justify-content:space-between;gap:10px;margin-bottom:12px'},el('h2',{text:'İlanı düzenle'}),el('button',{class:'btn sec',type:'button',onclick:closeModal},'Kapat')),
+    el('form',{class:'ilanduz',onsubmit:gonder,autocomplete:'off'},
+      el('div',{style:'font-weight:700'},l.card_name),el('div',{class:'muted small',text:[l.set_name,l.status==='sold'?'Satıldı durumunda':'Yayında'].filter(Boolean).join(' · ')}),
+      ad?alan('Ürün adı',ad):null,
+      el('div',{class:'ikili'},alan('Fiyat (₺)',fiyat),alan('Adet',adet)),
+      g?el('div',{class:'ikili'},alan('Şirket',g.co),alan('Not',g.n)):null,g?el('div',{class:'ikili'},alan('Etiket (isteğe bağlı)',g.et),alan('Sertifika no',g.no)):null,
+      el('div',{class:'ikili'},durum?alan('Durum',durum):null,alan('Dil',dil)),uyari,
+      alan('Açıklama',not),alan('Fotoğraf',oniz),dosya,msg,
+      el('div',{style:'display:flex;gap:10px;margin-top:16px;flex-wrap:wrap'},kaydet,el('button',{class:'btn sec',type:'button',onclick:closeModal},'Vazgeç'))));
+  b.querySelectorAll('.ilanduz label').forEach((x,n)=>{const y=x.nextElementSibling;if(y&&/^(INPUT|SELECT|TEXTAREA)$/.test(y.tagName)){y.id='idz'+n;x.htmlFor=y.id;}});
+  cizFoto();dilBak();$('#modal').classList.add('on');};
 })();
 </script>
 </body>

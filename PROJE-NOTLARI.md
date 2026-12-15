@@ -664,3 +664,12 @@ Arda kapattı; "devam" yazınca buradan sürer. Bu oturumda yapılanlar: genel k
 - Eklenmeyenler: enerji kartları (sitede gizli), TCGplayer'da resmi olmayan 379 ürün (255'i Dünya Şampiyonası; resim gelince kendiliğinden eklenir), numarasız ürünler (My First Battle vb.). Resmi olmayan 96 Trainer Kit kartının resmi Scrydex'ten (gözle doğrulandı).
 - Asıl kartla ad+numara+set toplamı+HP birebir tutan kartların saldırı/çizer bilgisi asıl karttan; diğerlerininki TCGplayer metninden. Fiyatı olmayan özel kart: 166.
 - SEO: özel setlerin set sayfası var, kart başına sayfa yok (Magic gibi).
+- Canlıda doğrulandı (15 Aralık 13:40): 5.256 özel kart yüklü, rastgele 60 resim açılıyor, 4 oyun/dil × 6 sekme hatasız, 404 yok. Geçici dallar `ozel-deneme` ve `ozel-cikti` silinebilir (bu oturumun silme yetkisi yoktu).
+
+## 15 Aralık 2026 (13:40 TR) — Günlük kontrol (elle; 10:58 görevi bilgisayar bağlı olmadığı için çalışmadı)
+- Actions: son 24 saatte hata yok; fiyat, Magic, Card Rush, yedek başarılı, güvenlik izleme 15/15. Açık güvenlik kaydı yok.
+- Fiyatsız (enerji hariç): EN 6 (aynı), JA 1.222 → 1.220, Cyberpunk 14 (aynı), Magic 1.568 → 1.587, özel koleksiyonlar 166 (yeni).
+- Güvenlik (Supabase): 26 saatte olay 0, cron hatası 0, RLS kapalı tablo 0, anon yazma yetkisi 0, yeni hesap 0, anonim hesap 1 (bilinen). Auth ayar sayfası bu kez açılmadı. E-posta gönderilmedi.
+
+### ⏸ 15 Aralık 2026 – DEVAM NOKTASI
+Özel koleksiyonlar bitti ve yayında. Açık işler: Arda'nın gerçek hesapla telefonda/iPad'de denemesi; ME07 Flowing Fists (6 Şubat 2027); Resend anahtarı, IBAN, PayTR başvurusu (Arda'da).

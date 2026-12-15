@@ -582,7 +582,7 @@ function cardImg(c,large,src,ilkSira=false){
     else if(ok){Object.assign(at,large?{srcset:px(kay,600,86)+' 600w, '+px(kay,1000,86)+' 1000w',sizes:'(max-width:680px) 92vw, 300px'}:{srcset:px(kay,240,78)+' 240w, '+px(kay,480,80)+' 480w',sizes:'(max-width:600px) 46vw, 200px'});
       at.src=px(kay,large?800:320,large?86:80);im=el('img',at);yedek.push(large?kay:imgSmall(c));}
     else im=el('img',Object.assign(at,{src:imgSmall(c)}));
-    if(setDil(setOf(c))==='en')yedek.push('https://images.scrydex.com/pokemon/'+c[14]+'/'+(large?'large':'small'));
+    if(setDil(setOf(c))==='en'&&!ozMu(setOf(c)))yedek.push('https://images.scrydex.com/pokemon/'+c[14]+'/'+(large?'large':'small'));
     /* 5 Aralık 2026: büyük resim hemen gelmezse (240 ms) küçük resim bulanık yer tutucu olarak görünür; keskin resim üstüne yumuşakça gelir */
     if(large&&YUKLU[c[14]]){const u=YUKLU[c[14]];setTimeout(()=>{if(!im.classList.contains('ok')&&im.isConnected!==false){box.style.setProperty('--oniz','url("'+u.replace(/"/g,'%22')+'")');box.classList.add('onizle');}},240);}
     }
@@ -696,7 +696,7 @@ async function mgIndir(u){try{const r=await fetch(u);if(!r.ok)return null;const 
 async function loadCatalog(){
   /* hız: önce seçili dilin kataloğu, diğer dil sayfa çizildikten sonra arka planda */
   const al=(u,priority='auto')=>u==='cards_mg.json'?mgIndir(u):fetch(u,{cache:'no-cache',priority}).then(r=>r.ok?r.json():null).catch(()=>null);
-  const DOSYA={en:'cards.json',ja:'cards_ja.json',cp:'cards_cp.json',mg:'cards_mg.json'},ilk=DOSYA[DIL],digerleri=Object.keys(DOSYA).filter(k=>k!==DIL&&k!=='mg');
+  const DOSYA={en:'cards.json',ja:'cards_ja.json',cp:'cards_cp.json',oz:'cards_oz.json',mg:'cards_mg.json'},ilk=DOSYA[DIL],digerleri=Object.keys(DOSYA).filter(k=>k!==DIL&&k!=='mg');if(DIL==='en')digerleri.unshift(digerleri.splice(digerleri.indexOf('oz'),1)[0]);
   const A=await al(ilk);if(!A||!A.cards){if(DIL!=='en'){DIL='en';try{localStorage.setItem('kb_dil','en');}catch(e){}return loadCatalog();}throw new Error(ilk+' bulunamadı');}
   const ekle=D=>{D=mgKartAc(D);if(D.pfx){const P=D.pfx,ac=u=>typeof u==='string'&&u.charCodeAt(0)===126?P[+u[1]]+u.slice(2):u;for(const c of D.cards)c[13]=ac(c[13]);for(const x of D.sets){x[5]=ac(x[5]);x[6]=ac(x[6]);}}
     const enS=new Set(),kalS=new Set();D.cards=D.cards.filter(c=>{if(c[4]==='Energy'){enS.add(c[1]);return false;}kalS.add(c[1]);return true;});
@@ -717,19 +717,22 @@ async function loadCatalog(){
   window.__ikinciDil=new Promise(res=>{const bos=window.requestIdleCallback||(f=>setTimeout(f,600));bos(()=>res(),{timeout:2500});}).then(async()=>{
     for(const dil of digerleri){
       const B=await al(DOSYA[dil],dil===DIL?'auto':'low');
-      if(B?.cards){bitir(ekle(B));if(dil===DIL)etkinKataloguYenile();}
+      if(B?.cards){bitir(ekle(B));if(dil===DIL)etkinKataloguYenile();else if(dil==='oz')ozelGeldi();}
     }
   });
 }
 /* ---------- İngilizce / Japonca ---------- */
 let DIL=(()=>{try{const d=localStorage.getItem('kb_dil');return d==='ja'||d==='cp'||d==='mg'?d:'en';}catch(e){return 'en';}})();
+/* 15 Aralık 2026: özel İngilizce koleksiyonlar (cards_oz.json, en_ozel.py) ana katalogdan sonra yüklenir; set[7]==='oz'. Dili İngilizce sayılır,
+   ama setler listenin en altında, arama sonuçlarında asıl kartlardan sonra gelir ve kart taramaya katılmaz (asıl kartla aynı resim). */
+const ozMu=s=>!!s&&s[7]==='oz';
 const setDil=s=>s&&(s[7]==='ja'||s[7]==='cp'||s[7]==='mg')?s[7]:'en', dilOf=c=>setDil(CAT.sets[c[1]]);
 function setKapak(i){return CAT.setKartlari[i]?.kapak||'';}
 function dilKur(){
   const temizle=id=>{const s=$(id);if(!s)return null;const ilk=s.options[0];s.innerHTML='';if(ilk)s.append(ilk);return s;};
   const r=temizle('#cRar');[...new Set(CAT.cards.filter(c=>dilOf(c)===DIL).map(c=>c[3]).filter(Boolean))].sort().forEach(x=>r.append(el('option',{value:x,text:x})));
   const a=temizle('#cSet'),b=temizle('#pzSet');
-  CAT.sets.map((s,i)=>[s,i]).reverse().filter(([s])=>setDil(s)===DIL).forEach(([s,i])=>{const t=`${s[1]} (${(s[3]||'').slice(0,4)})`;a.append(el('option',{value:i,text:t}));if(b)b.append(el('option',{value:i,text:t}));});
+  CAT.sets.map((s,i)=>[s,i]).reverse().filter(([s])=>setDil(s)===DIL).sort((x,y)=>ozMu(x[0])-ozMu(y[0])).forEach(([s,i])=>{const t=s[1]+(s[3]&&!s[1].includes(s[3].slice(0,4))?` (${s[3].slice(0,4)})`:'');a.append(el('option',{value:i,text:t}));if(b)b.append(el('option',{value:i,text:t}));});
   $('#cq').placeholder=DIL==='ja'?'Kart adını yaz: ör. リザードン, Charizard, Pikachu…':'Kart adını yaz: ör. Charizard, Pikachu ex, Umbreon VMAX…';
   document.querySelectorAll('#dilSec button').forEach(x=>x.classList.toggle('on',x.dataset.d===DIL));
   if(typeof labelPriceSets==='function')labelPriceSets();}
@@ -739,21 +742,32 @@ function dilDegistir(d){if(d===DIL)return;DIL=d;try{localStorage.setItem('kb_dil
 (function(){const nav=document.querySelector('header nav');if(!nav||document.getElementById('dilSec'))return;
   const d=el('div',{id:'dilSec'});[['en','🇬🇧 İngilizce'],['ja','🇯🇵 Japonca']].forEach(([k,t])=>{const b=el('button',{onclick:()=>dilDegistir(k)},t);b.dataset.d=k;if(k===DIL)b.classList.add('on');d.append(b);});
   nav.parentNode.insertBefore(d,nav);})();
-function infoLine(){if(!CAT)return;const ss=CAT.sets.filter(s=>setDil(s)===DIL),last=ss[ss.length-1];
+function infoLine(){if(!CAT)return;const ss=CAT.sets.filter(s=>setDil(s)===DIL),last=ss.filter(s=>!ozMu(s)).pop();
   const a=active().filter(l=>BYID[l.card_id]!=null&&dilOf(CAT.cards[BYID[l.card_id]])===DIL);const n=CAT.setKartlari.reduce((top,k,i)=>top+(setDil(CAT.sets[i])===DIL?k.kartlar.length:0),0);
   $('#catInfo').textContent=last?`${DIL==='ja'?'Japonca · ':DIL==='cp'?'Cyberpunk TCG · ':DIL==='mg'?'Magic: The Gathering · ':''}${n.toLocaleString('tr-TR')} kart · ${ss.length} set · en yeni: ${last[1]} (${fmtDate(last[3])}) · satışta ${a.reduce((s,l)=>s+l.qty,0)} kart, ${a.length} ilan`:(DIL==='ja'?'Japonca kartlar hazırlanıyor; kısa süre sonra burada olacak.':DIL==='cp'?'Cyberpunk kartları hazırlanıyor; kısa süre sonra burada olacak.':DIL==='mg'?'Magic: The Gathering kartları yükleniyor…':'');}
 function crumb(){const b=$('#catCrumb');b.innerHTML='';if(catSet===null)return;const s=CAT.sets[catSet];
   b.append(el('div',{style:'display:flex;align-items:center;gap:16px;flex-wrap:wrap'},
     el('button',{class:'btn sec',onclick:()=>{$('#cSet').value='';runCat();}},'← Tüm setler'),
     s[5]?pxImg(s[5],440,85,{alt:s[1],style:'height:56px;max-width:200px;object-fit:contain'}):null,
-    el('div',{},el('div',{style:'font:700 20px "Space Grotesk",Inter',text:s[1]}),el('div',{class:'muted small',text:`${s[2]} · ${fmtDate(s[3])}`}))));}
+    el('div',{},el('div',{style:'font:700 20px "Space Grotesk",Inter',text:s[1]}),el('div',{class:'muted small',text:s[2]+(s[3]?' · '+fmtDate(s[3]):'')}))));}
 function openSet(i){if(CAT&&setDil(CAT.sets[i])!==DIL)dilDegistir(setDil(CAT.sets[i]));$('#cSet').value=String(i);$('#cq').value='';go('katalog');runCat();window.scrollTo(0,0);}
-function runCat(){
+/* özel koleksiyonlar arka planda gelince: sayfa baştan çizilmez, kaydırma ve seçili filtreler yerinde kalır */
+function ozelGeldi(){if(DIL!=='en')return;
+  const sec=['#cSet','#cRar','#pzSet'].map(x=>[$(x),$(x)?.value]);dilKur();sec.forEach(([s,v])=>{if(s&&v)s.value=v;});infoLine();
+  if(!$('#v-katalog').classList.contains('on'))return;
+  const bos=catSet===null&&!$('#cq').value.trim()&&!$('#cRar').value&&!$('#cSup').value&&!$('#cStock').checked;
+  if(bos){const a=$('#catArea');if(a&&!a.querySelector('.series.ozs'))seriCiz(a,true);}
+  else if(catSet===null){const n=catShown,onceki=catRes.length;runCatListe();catShown=n;
+    $('#catCount').textContent=catRes.length.toLocaleString('tr-TR')+' kart';
+    if(onceki<n&&catRes.length>onceki)drawCat();else $('#catMore').style.display=catRes.length>n?'inline-block':'none';}}
+function runCat(){if(!CAT)return;runCatListe();catShown=60;drawCat();}
+function runCatListe(){
   if(!CAT)return;
   const q=$('#cq').value.toLowerCase().trim().replace(/\s+/g,' '),st=$('#cSet').value,ra=$('#cRar').value,su=$('#cSup').value,onlyStock=$('#cStock').checked;
   catSet=st===''?null:+st;const terms=q.split(' ').filter(Boolean);catRes=[];
   if(catSet!==null||terms.length||ra||su||onlyStock){
-    for(let id=catSet??CAT.sets.length-1;id>=(catSet??0);id--){
+    const setSirasi=catSet!==null?[catSet]:CAT.sets.map((_,i)=>i).reverse().sort((a,b)=>ozMu(CAT.sets[a])-ozMu(CAT.sets[b]));
+    for(const id of setSirasi){
       if(setDil(CAT.sets[id])!==DIL)continue;
       for(const i of siraliSetKartlari(id)){
         const c=CAT.cards[i];
@@ -762,39 +776,43 @@ function runCat(){
       }
     }
   }
-  catShown=60;drawCat();
 }
 function tileFor(i,ilkSira=false){const c=CAT.cards[i],s=setOf(c),st=STOCKMAP[c[14]];
   const im=cardImg(c,false,null,ilkSira);{const rr=rarRozet(c[3]);if(rr&&!st)im.append(rr);}if(st){im.append(el('span',{class:'badge',text:tl(st.min)}),el('span',{class:'badge qtyb',text:st.qty+' adet'}));}
   const mv=OZET?mainValue(OZET.c[c[14]]):null;
   return el('div',{class:'ctile',style:c[7]&&TIP_TR[c[7]]?'--tc:var(--t-'+c[7]+')':'',onclick:()=>openCard(i)},im,el('div',{class:'cname',text:c[0]}),el('div',{class:'cset'},tipDot(c[7]),`${s[1]} · #${c[2]}`),mv?el('div',{class:'cval'},el('span',{text:(OZET.c[c[14]]?.[8]||'Piyasa')+' ≈ '+tlx(mv.tl)+' '}),chg(pct(mv.tl,mv.prev),true)):null);}
-function drawCat(){
-  const area=$('#catArea');area.innerHTML='';crumb();
-  const filtering=catSet!==null||$('#cq').value.trim()||$('#cRar').value||$('#cSup').value||$('#cStock').checked;
-  if(!filtering){
-    $('#catCount').textContent='Bir set seç ya da yukarıdan kart adı ara.';$('#catMore').style.display='none';
-    try{area.append(vitrin());}catch(e){console.warn('vitrin',e);}
+/* ana sayfadaki set listesi; yalnizOz=true: sadece sonradan yüklenen özel koleksiyonlar listenin altına eklenir */
+function seriCiz(area,yalnizOz=false){
     const by={},order=[];
-    CAT.sets.forEach((s,i)=>{if(setDil(s)!==DIL)return;if(!by[s[2]]){by[s[2]]=[];order.push(s[2]);}by[s[2]].push(i);});
-    order.sort((a,b)=>Math.max(...by[b])-Math.max(...by[a]));
+    CAT.sets.forEach((s,i)=>{if(setDil(s)!==DIL||yalnizOz&&!ozMu(s))return;if(!by[s[2]]){by[s[2]]=[];order.push(s[2]);}by[s[2]].push(i);});
+    const ozSeri=se=>ozMu(CAT.sets[by[se][0]]);
+    order.sort((a,b)=>ozSeri(a)-ozSeri(b)||Math.max(...by[b])-Math.max(...by[a]));
     if(DIL==='mg'){
       const rank=ad=>{const i=MG_SERI.indexOf(ad);return i<0?MG_SERI.length:i;};
       order.sort((a,b)=>rank(a)-rank(b));
     }
     const SRK=['#ffcb3d','#4fd1c5','#f2683a','#3d9bf0','#b06ce0','#5fbd58','#ef8cc4','#f7d02c','#c9763a','#7ab8ff','#ff7a7a','#9aa7b8'];
-    order.forEach((se,si)=>{const sc=SRK[si%SRK.length];area.append(el('div',{class:'series',lang:DIL,text:se,style:'--sc:'+sc}));const g=el('div',{class:'sets',style:'--sc:'+sc});
+    order.forEach((se,si)=>{const sc=SRK[si%SRK.length];area.append(el('div',{class:'series'+(ozSeri(se)?' ozs':''),lang:DIL,text:se,style:'--sc:'+sc}));const g=el('div',{class:'sets',style:'--sc:'+sc});
       const ids=by[se].slice().reverse();
       const ekle=i=>{const s=CAT.sets[i],logo=el('div',{class:'setlogo'});
         {const ls=s[5]||setKapak(i);if(ls){const im=pxImg(ls,s[5]?320:160,85,{alt:s[1]+' logosu'});if(!s[5])im.style.cssText='max-height:100%;width:auto;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.4)';logo.append(im);}}
         g.append(el('div',{class:'settile',style:'--sc:'+sc,onclick:()=>openSet(i)},logo,
           el('div',{class:'setname'},s[6]?pxImg(s[6],48,85,{alt:''}):null,el('span',{text:s[1]})),
-          el('span',{class:'muted small',text:`${fmtDate(s[3])} · ${CAT.setKartlari[i].kartlar.length} kart`})));
+          el('span',{class:'muted small',text:`${s[3]?fmtDate(s[3])+' · ':''}${CAT.setKartlari[i].kartlar.length} kart`})));
       };
       const sinir=DIL==='mg'?18:ids.length;
       ids.slice(0,sinir).forEach(ekle);
       area.append(g);
       if(ids.length>sinir){const dugme=el('button',{class:'btn sec',style:'margin:6px 0 18px',onclick:()=>{ids.slice(sinir).forEach(ekle);dugme.remove();}},`Bu serideki tüm setleri göster (${ids.length})`);area.append(dugme);}
     });
+}
+function drawCat(){
+  const area=$('#catArea');area.innerHTML='';crumb();
+  const filtering=catSet!==null||$('#cq').value.trim()||$('#cRar').value||$('#cSup').value||$('#cStock').checked;
+  if(!filtering){
+    $('#catCount').textContent='Bir set seç ya da yukarıdan kart adı ara.';$('#catMore').style.display='none';
+    try{area.append(vitrin());}catch(e){console.warn('vitrin',e);}
+    seriCiz(area);
     return;}
   $('#catCount').textContent=catRes.length.toLocaleString('tr-TR')+' kart';
   if(!catRes.length){area.append(el('div',{class:'card muted',text:$('#cStock').checked?'Bu filtrede satışta kart yok.':(DIL==='ja'?'Eşleşen kart yok. Kartın Japonca adını ya da Pokémon\'un İngilizce adını yaz (ör. リザードン ya da Charizard).':'Eşleşen kart yok. Yazımı kontrol et (kart adları İngilizce).')}));$('#catMore').style.display='none';return;}
@@ -1116,7 +1134,7 @@ function taraIzRenk(d){const N=256*352,gr=new Float64Array(N),cb=new Float64Arra
 function taraPc(x){x-=(x>>>1)&0x55555555;x=(x&0x33333333)+((x>>>2)&0x33333333);return (((x+(x>>>4))&0x0F0F0F0F)*0x01010101)>>>24;}
 function taraSimdi(){return DIL==='cp'?'cp':DIL==='mg'?'mg':'pk';}
 function taraOyunOf(id){return id.startsWith('cp-')?'cp':id.startsWith('mg-')?'mg':'pk';}
-function taraOyunda(i,oyun){const c=CAT?.cards[i];return !!c&&taraOyunOf(String(c[14]))===oyun;}
+function taraOyunda(i,oyun){const c=CAT?.cards[i];return !!c&&!String(c[14]).startsWith('tp-')&&taraOyunOf(String(c[14]))===oyun;}
 function taraDizin(j,K,oyun){
   const idx=[],izler=[];
   for(const [id,s] of Object.entries(j.d||{})){

@@ -1,0 +1,22 @@
+name: Özel koleksiyon denemesi (geçici, yayına dokunmaz)
+on:
+  push:
+    branches: [ozel-deneme]
+permissions:
+  contents: write
+jobs:
+  deneme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: site}
+      - run: git clone --depth 1 --branch fiyat-verisi "https://github.com/${{ github.repository }}.git" veri
+      - run: |
+          mkdir -p _site
+          python3 site/.github/scripts/en_ozel.py veri _site site/cards.json 2>&1 | tee gunluk.txt
+          mkdir cikti && cp gunluk.txt cikti/ && cp -r _site veri/ozel cikti/
+          cd cikti && git init -q -b ozel-cikti
+          git config user.name "KartBorsa"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "deneme çıktısı"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ozel-cikti

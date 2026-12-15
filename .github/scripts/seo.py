@@ -149,18 +149,19 @@ def fiyat(cid):
 
 
 OYUN = {"en": ("Pokémon TCG", "İngilizce"), "ja": ("Pokémon TCG", "Japonca"), "cp": ("Cyberpunk TCG", "İngilizce"),
+        "oz": ("Pokémon TCG", "İngilizce"),
         "mg": ("Magic: The Gathering", "İngilizce")}
-url_listesi = {"set": [], "en": [], "ja": [], "cp": [], "mg": []}
+url_listesi = {"set": [], "en": [], "ja": [], "cp": [], "oz": [], "mg": []}
 setler_ozet = []
 toplam = 0
 
 
 def kyol(c):
     cid = str(c[14])
-    return f"/kart/{cid}/" if GUVENLI_ID.match(cid) else f"/?kart={urllib.parse.quote(cid)}"
+    return f"/kart/{cid}/" if GUVENLI_ID.match(cid) and not cid.startswith("tp-") else f"/?kart={urllib.parse.quote(cid)}"
 
 
-for dosya, dil in (("cards.json", "en"), ("cards_ja.json", "ja"), ("cards_cp.json", "cp"), ("cards_mg.json", "mg")):
+for dosya, dil in (("cards.json", "en"), ("cards_ja.json", "ja"), ("cards_cp.json", "cp"), ("cards_oz.json", "oz"), ("cards_mg.json", "mg")):
     kat = oku(dosya)
     if not kat:
         continue
@@ -187,7 +188,7 @@ for dosya, dil in (("cards.json", "en"), ("cards_ja.json", "ja"), ("cards_cp.jso
         for i, c in enumerate(kartlar):
             cid = str(c[14])
             ad = c[0]
-            sayfali = dil != "mg" and bool(GUVENLI_ID.match(cid))   # "!" "?" gibi karakterli kimlikler (ör. Unown ex10-!) sayfa yerine siteye bağlanır
+            sayfali = dil not in ("mg", "oz") and bool(GUVENLI_ID.match(cid))   # "!" "?" gibi karakterli kimlikler (ör. Unown ex10-!) sayfa yerine siteye bağlanır
             k_yol = f"/kart/{cid}/" if sayfali else f"/?kart={urllib.parse.quote(cid)}"
             v, kaynak = fiyat(cid)
             if v:
@@ -237,11 +238,11 @@ for dosya, dil in (("cards.json", "en"), ("cards_ja.json", "ja"), ("cards_cp.jso
 
 # tüm setler
 bolumler = []
-for dil, baslik in (("en", "Pokémon (İngilizce)"), ("ja", "Pokémon (Japonca)"), ("cp", "Cyberpunk TCG"), ("mg", "Magic: The Gathering")):
+for dil, baslik in (("en", "Pokémon (İngilizce)"), ("oz", "Pokémon (İngilizce) özel koleksiyonlar"), ("ja", "Pokémon (Japonca)"), ("cp", "Cyberpunk TCG"), ("mg", "Magic: The Gathering")):
     ss = sorted([x for x in setler_ozet if x[0] == dil], key=lambda x: x[2], reverse=True)
     if ss:
         bolumler.append(f"<h2>{baslik}</h2><div class='s'>" + "".join(
-            f'<a href="/set/{x[3]}/">{e(x[4])} <span class="k">({x[5]} kart, {e(x[2][:4])})</span></a>' for x in ss) + "</div>")
+            f'<a href="/set/{x[3]}/">{e(x[4])} <span class="k">({x[5]} kart{", " + e(x[2][:4]) if x[2] else ""})</span></a>' for x in ss) + "</div>")
 yaz("/setler/", sayfa("Tüm Pokémon, Cyberpunk TCG ve Magic: The Gathering Setleri ve Kart Fiyatları | KartBorsa",
                       f"{len(setler_ozet)} Pokémon (İngilizce ve Japonca), Cyberpunk TCG ve Magic: The Gathering setinin kart listeleri ve güncel TL fiyatları.",
                       "/setler/", '<h1>Tüm setler</h1>' + "".join(bolumler)))

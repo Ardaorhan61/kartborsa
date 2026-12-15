@@ -49,7 +49,7 @@ def restore(root, today):
     prices = root / 'fiyat'
     changed = {}
     for summary_name, catalog_names in (
-        ('ozet.json', ('cards.json', 'cards_ja.json', 'cards_cp.json')),
+        ('ozet.json', ('cards.json', 'cards_ja.json', 'cards_cp.json', 'cards_oz.json')),
         ('ozet_mg.json', ('cards_mg.json',)),
     ):
         path = prices / summary_name

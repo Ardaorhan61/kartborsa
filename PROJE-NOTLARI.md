@@ -705,3 +705,12 @@ Kod: index.html sonunda `<style id="sade-2026">` + `<script id="sade-2026-js">`,
 - Cyberpunk, özel koleksiyonlar ve Aralık 2001 öncesi Japonca kartlarda arka yüz örneği yok → elle inceleme.
 **İlan şartı:** supabase-orijinallik.sql ÇALIŞTIRILINCA açılır (site orj sütununu kendisi algılar; yoksa ilan verme eskisi gibi). Derecesiz tek kart ilanı kontrolsüz kaydedilemez; dereceli ve kapalı ürün muaf; eski ilanlar yayında kalır. Yönetim → "🛡 Orijinallik": onayla / reddet. Betik yerel PostgreSQL 16'da denendi. Geri almak için listings_orj trigger'ını kaldırmak yeterli.
 - listings trigger ve kısıtları değiştiği için güvenlik izleme bir kez bilinen uyarı üretebilir.
+
+## 15 Aralık 2026 — Orijinallik kontrolü 2. sürüm (Arda: "çok iyi bir sistem geliştir"; commit 6c181c2). Yukarıdaki ön kontrol bölümünün eşiklerinin yerine geçer.
+- **Neden:** ilk sürüm gerçek bir sahte Lapras'ı (Bulbapedia, Counterfeit TCG comparison) geçirdi. Yeni orjDetay kartı 640 px'te küçük pencerelerle (yazı, sembol, çizgi) karşılaştırır, uymayan yerleri resimde turuncu kutuyla işaretler.
+- **Ölçüm:** eşikler bir grup kartla seçildi, başka kartlarla sınandı. Gerçek kartlar (Bulbagarden'daki bağımsız taramalar, telefonla çekilmiş gibi bozulmuş) 62/62 geçti. 5 gerçek sahte (Bulbapedia 2, Cardmarket 3) son sürümde 40 denemede 0 geçti. Arka yüz: gerçek 27/30, mor / soluk / logosu kaymış 0. Gerçek sahte ARKA YÜZ örneği bulunamadı. Gerçek telefonla denenmedi.
+- **Eşikler:** ön: uymayan ayrıntı (o) ≤ .045, kayma ≤ .2, netlik (n) ≥ .78; arka: o ≤ .08, kayma ≤ .2, n ≥ .8, ton ≤ 18°, doygunluk ≥ .78 (Japonca .6). Gevşetmeden önce sahte örneklerle yeniden ölç.
+- Base Set gibi eski setlerde katalog resmi 1. baskı olduğundan gerçek sonraki baskılar da takılabilir → elle inceleme (mesajda yazar).
+- **Adımlar (ilan):** ön, arka, eğik; 1.000 ₺ ve üstünde ayrıca kenar (koyu ara katman) ve kişiye özel kod (kb_orj_kod_al). Kenar ve kod otomatik yargılanmaz, yönetici bakar. Taramada yalnız ön + arka.
+- **Veritabanı (supabase-orijinallik.sql, 2. sürüm — ARDA'NIN ONAYI BEKLENİYOR):** incelemeye düşüren sebepleri sunucu belirler: ilk kontrollü ilan, ≥ 1.000 ₺, otomatik geçmeyen, önceki red (180 gün), başka ilandaki aynı fotoğraf, 3 farklı üyenin sahte şikayeti. Yerel PostgreSQL 16'da denendi. Site orj_foto sütununu görünce ilan şartı kendiliğinden açılır.
+- Alıcı, ilanda "🛡 Kontrol raporunu gör" ile sonuçları ve bütün fotoğrafları görür. Rehberde ışık testi "tek başına kesin değil" diye düzeltildi (Bulbapedia güvenilmez sayıyor), kenar testi eklendi.

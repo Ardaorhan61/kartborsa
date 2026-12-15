@@ -666,7 +666,7 @@ Arda kapattı; "devam" yazınca buradan sürer. Bu oturumda yapılanlar: genel k
 - SEO: özel setlerin set sayfası var, kart başına sayfa yok (Magic gibi).
 - Canlıda doğrulandı (15 Aralık 13:40): 5.256 özel kart yüklü, rastgele 60 resim açılıyor, 4 oyun/dil × 6 sekme hatasız, 404 yok. Geçici dallar `ozel-deneme` ve `ozel-cikti` silinebilir (bu oturumun silme yetkisi yoktu).
 
-## 15 Aralık 2026 (13:40 TR) — Günlük kontrol (elle; 10:58 görevi bilgisayar bağlı olmadığı için çalışmadı)
+## 15 Aralık 2026 (13:40 TR) — Günlük kontrol (elle; otomatik görev bilgisayar geç açıldığı için 13:31'de başladı, kendi notunu ayrıca yazar)
 - Actions: son 24 saatte hata yok; fiyat, Magic, Card Rush, yedek başarılı, güvenlik izleme 15/15. Açık güvenlik kaydı yok.
 - Fiyatsız (enerji hariç): EN 6 (aynı), JA 1.222 → 1.220, Cyberpunk 14 (aynı), Magic 1.568 → 1.587, özel koleksiyonlar 166 (yeni).
 - Güvenlik (Supabase): 26 saatte olay 0, cron hatası 0, RLS kapalı tablo 0, anon yazma yetkisi 0, yeni hesap 0, anonim hesap 1 (bilinen). Auth ayar sayfası bu kez açılmadı. E-posta gönderilmedi.

@@ -164,7 +164,11 @@ NO_EK = re.compile(r"\s+-\s+(?:[A-Z]{1,5}\s?)?\d+[a-z]?(?:/[A-Z]{0,5}\d+)?(?=\s*
 def ad_duz(ad, no, kit):
     """Addaki numara tekrarını atar; baskıyı ayıran ekler ("(League Promo)", "[Staff]") kalır."""
     ad = NO_EK.sub("", html.unescape(ad)).strip()
-    ilk = no.split("/")[0]
+    ilk, _, top = no.partition("/")
+    if ilk and top:
+        ad = re.sub(rf"\s+0*{re.escape(ilk)}/0*{re.escape(top)}(?=\s*(?:[(\[]|$))", "", ad)   # "Shelmet 11/101 (…)"
+    if ilk:
+        ad = re.sub(rf"\s+-0*{re.escape(ilk)}(?=\s*(?:[(\[]|$))", "", ad)                    # "Charizard ex -196"
     if kit and ilk:
         ad = re.sub(rf"\s*\(#?0*{re.escape(ilk)}\)", "", ad)                 # "Eevee (13)"
         ad = re.sub(rf"\(#0*{re.escape(ilk)}(?:\s*[-,]\s*|\s+)", "(", ad)     # "(#17 Non-Holo)", "(#25 - Bisharp)"
@@ -189,6 +193,12 @@ def maliyet(s):
     return renk + "C" * min(bos, 9)
 
 
+def yetenek(s):
+    """"Ability — Ad\\nmetin" → ([[ad, metin]], kalan kural metni)"""
+    m = re.match(r"(?:Ability|Pok[eé]mon Power|Pok[eé]-Power|Pok[eé]-Body)\s*[—–:-]+\s*([^\n]{1,60})\n([^\n]+)\n?", s)
+    return ([[m.group(1).strip(), m.group(2).strip()]], s[m.end():].strip()) if m else ([], s)
+
+
 def saldirilar(e):
     out = []
     for k in ("Attack 1", "Attack 2", "Attack 3", "Attack 4"):
@@ -198,9 +208,10 @@ def saldirilar(e):
         bas, _, yazi = t.partition("\n")
         m = re.match(r"((?:\s*\[[^\]]*\])*)\s*(.*)$", bas)
         ad, hasar = m.group(2).strip(), ""
-        h = re.search(r"\s*\((\d+\s*[x×+\-]?)\)\s*$", ad)
-        if h:
-            hasar, ad = h.group(1).replace("x", "×").replace(" ", ""), ad[:h.start()].strip()
+        h = re.match(r"(.*?)\s*\((\d+\s*[x×+\-]?)\)\s*(.*)$", ad)
+        if h:   # "Jet Wing (150) metin…" biçiminde metin aynı satırda da olabiliyor
+            ad, hasar = h.group(1).strip(), h.group(2).replace("x", "×").replace(" ", "")
+            yazi = (h.group(3) + "\n" + yazi).strip()
         if ad:
             out.append([ad, maliyet(m.group(1)), hasar, yazi.strip()])
     return out
@@ -238,8 +249,9 @@ def kart_yap(p, e, sid, no, ad):
     pokemon = bool(hp) or (tur and all(x in TIPLER for x in tipler))
     if pokemon:
         ev = EVRE.get(e.get("Stage", ""), e.get("Stage", ""))
+        yet, kural = yetenek(metin(e.get("CardText")))
         return [ad, 0, no, nad, "Pokémon", ev if ev in EVRELER else "", hp, "/".join(x for x in tipler if x in TIPLER), "",
-                saldirilar(e), [], metin(e.get("CardText")), "", img, cid]
+                saldirilar(e), yet, kural, "", img, cid]
     alt = re.sub(r"^Trainer\s*[-—–]?\s*", "", tur).replace("Pokemon Tool", "Pokémon Tool").strip()
     alt = {"Tool": "Pokémon Tool", "Support": "Supporter"}.get(alt, alt)
     return [ad, 0, no, nad, "Trainer" if tur else "", alt, "", "", "", [], [], metin(e.get("CardText")), "", img, cid]
@@ -276,6 +288,8 @@ def grup_al(gid, ad, seri, tarih):
         if no == "N/A":
             no = ""
         k = kart_yap(p, e, sid, no, ad_duz(isim, no, seri == KIT))
+        if k[4] == "Energy":
+            continue
         gr.setdefault(sid, [[sid, sad, seri, st, 0, "", "", "oz"], []])[1].append(k)
         fiyat[k[14]] = [fyt.get(p["productId"], {}), p.get("url") or f"https://www.tcgplayer.com/product/{p['productId']}"]
     for s, ks in gr.values():

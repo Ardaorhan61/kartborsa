@@ -693,3 +693,15 @@ Kod: index.html sonunda `<style id="sade-2026">` + `<script id="sade-2026-js">`,
 - Japonca kartlarda saldırı/yetenek metni kaynakta Japonca: maliyet ve hasar gösterilir, metin yerine kısa not. Google sayfaları (/kart, /set) değişmedi, iki dilli. Eski ilan/takas/bildirimlerdeki Japonca adlar ekranda İngilizceye çevrilir; kullanıcı notlarına dokunulmaz.
 - **İlan düzenleme:** `ilanDuzenle` (index.html sonu, ilan-duzenle-js). İlanlarım'da ve kendi ilanında "✏️ Düzenle": fiyat, adet, durum, dil, açıklama, fotoğraf (değiştir/kaldır); dereceli ve kapalı üründe kendi alanları. Kart değiştirilemez (teklifler bozulmasın). Veritabanı değişmedi: mevcut RLS yalnız sahibine izin veriyor.
 - Test: yerelde sahte oturumla (kayıt, hata, fotoğraf, dereceli, kapalı, başkasının ilanı) 390/1280 px; gerçek hesapla denenmedi.
+
+## 15 Aralık 2026 — İlanda dil seçeneği yalnız İngilizce / Japonca (commit 3cf1a69)
+İlan ver, ilan düzenle ve takas formlarında.
+
+## 15 Aralık 2026 — Kart tarama yenilendi + orijinallik ön kontrolü (Arda istedi; commit 0bd38a2)
+**Tarama:** iz (pHash) ile bulunan ilk 8 aday, katalog resimleriyle piksel piksel hizalanır (KH modülü, taraTani) ve baskılar yalnız birbirinden ayrıldıkları yerlerde karşılaştırılır. Yazı okuma (Tesseract) yalnız yedek. Kabul: genel ≥ .7 ve fark ≥ .1 ya da genel ≥ .45 ve fark ≥ .18; emin değilse sorar. iPhone Safari için taraBolge filter'sız da çalışır. Oyun ayrımı (cpOf / TARA.oyunCp, taraOyunda), set kilidi, seri ve çoklu korunur.
+- Ölçüm (50 gerçek kart, bilgisayarda telefon fotoğrafı gibi bozulmuş): orta 48/50, zor 47/50 doğru, yanlış 0, ~0,7 sn (eski: orta 8/24, 4,3 sn). Gerçek telefonla denenmedi.
+**Ön kontrol (script id orijinallik-js):** orjOn (ön yüz: doğru kart mı, baskı uyumu, yerleşim kayması), orjArkaBak (arka yüz: desen, logo, mavi tonu). Pencere orjKontrol; taramada "🛡 Orijinal mi?". Aynı tür ölçüm: asıl ön yüz 49/50 geçti, asıl arka 18/20; başka kart 0/25, yazısı kaymış 2/25, mor / soluk / logosu kaymış arka 0/36 geçti.
+- SINIR: taranmış resimden basılmış, hizası doğru sahteyi ve kâğıt kalitesini ayıramaz. Arayüz bunu söyler; "kesin orijinal" yazma. Ölçüm kullanıcının cihazında yapılır, kötü niyetli kişi taklit edebilir → fotoğraflar ilanda durur ve ≥ 1.000 ₺ kartlar yönetici onayına düşer.
+- Cyberpunk, özel koleksiyonlar ve Aralık 2001 öncesi Japonca kartlarda arka yüz örneği yok → elle inceleme.
+**İlan şartı:** supabase-orijinallik.sql ÇALIŞTIRILINCA açılır (site orj sütununu kendisi algılar; yoksa ilan verme eskisi gibi). Derecesiz tek kart ilanı kontrolsüz kaydedilemez; dereceli ve kapalı ürün muaf; eski ilanlar yayında kalır. Yönetim → "🛡 Orijinallik": onayla / reddet. Betik yerel PostgreSQL 16'da denendi. Geri almak için listings_orj trigger'ını kaldırmak yeterli.
+- listings trigger ve kısıtları değiştiği için güvenlik izleme bir kez bilinen uyarı üretebilir.

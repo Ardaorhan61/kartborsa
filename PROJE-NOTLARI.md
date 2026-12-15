@@ -676,3 +676,14 @@ Arda kapattı; "devam" yazınca buradan sürer. Bu oturumda yapılanlar: genel k
 
 ### ⏸ 15 Aralık 2026 – DEVAM NOKTASI
 Özel koleksiyonlar bitti ve yayında. Açık işler: Arda'nın gerçek hesapla telefonda/iPad'de denemesi; ME07 Flowing Fists (6 Şubat 2027); Resend anahtarı, IBAN, PayTR başvurusu (Arda'da).
+
+## 15 Aralık 2026 — Sade görünüm yayında (Arda: "bütün bu dediklerini eksiksiz yap", "al yayına")
+Kod: index.html sonunda `<style id="sade-2026">` + `<script id="sade-2026-js">`, ayrıca vitrin / seriCiz / derBolum / marketSection içinde yerinde değişiklik. Yalnız görünüm; veri ve hesaplara dokunmaz. Geri almak için commit 7e5be07 geri alınır.
+1. **Vitrin:** özel koleksiyonlar (ozMu: jumbo vb.) vitrine, Günün kartı'na ve Bugün yükselenler'e girmez.
+2. **Ana sayfa kısa:** önce en yeni 8 set (geniş ekranda 10), seriler başlığına dokununca açılır (`kbseri`; açık seriler sessionStorage kb_seri). Telefonda ~40 → ~7 ekran boyu. 16 ve daha az seti olan oyunda (Cyberpunk) eski düz liste.
+3. **Kart detayı:** Fiyat / Bilgi / İlanlar sekmeleri (`detaySade`), düğmeler altta sabit (`kdbar`); grafik fiyatların hemen altında, gün gün tablo kapalı açılır bölümde. Fiyatı olmayan kart Bilgi sekmesiyle açılır.
+4. **Dereceli fiyatlar:** PSA / CGC / BGS birer satır; not düğmeleri eBay satılanları açar, sitede ilan varsa fiyatı yazar.
+5. **İlan ↔ piyasa etiketi:** `piyasaEtiket` — yalnız derecesiz, Mint/Near Mint, dili kartla aynı ve piyasası ≥ 20 ₺ olan ilanlarda; şüpheli ucuz ilan (ucuzMu) uyarıyla gösterilir.
+6. **Yeni ilanlar** şeridi (ana sayfa). 7. **Aramada resimli öneriler** (`#kbOneri`; ok tuşları, Enter, Esc). 8. **Telefonda 5 düğmeli menü**; Takas, Rehber, Desteler, Yönetim, profil "Daha fazla"da, profil ayrıca üstte. 9. **Kar** herkeste kapalı başlar (yeni anahtar kb_kar2).
+- Test: 320 / 390 / 820 / 1280 px (yerel) + canlıda telefon boyutu, 4 katalog × kart detayı, tüm sekmeler: JS hatası 0, 404 0, taşma 0. Giriş yapılmış hesapla denenmedi (koleksiyona ekle, takip) → Arda deneyecek.
+- `sade-gorunum` dalı artık gereksiz, silinebilir.

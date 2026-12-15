@@ -480,7 +480,7 @@ body.oyun-cp .logo .dot{background:#fcee0a;color:#000}
           </div>
           <div class="row">
             <div><label>Durum</label><select id="lCond"><option>Mint</option><option selected>Near Mint</option><option>Excellent</option><option>Good</option><option>Played</option><option>Hasarlı</option></select></div>
-            <div><label>Dil</label><select id="lLang"><option>İngilizce</option><option>Japonca</option><option>Türkçe</option><option>Diğer</option></select></div>
+            <div><label>Dil</label><select id="lLang"><option>İngilizce</option><option>Japonca</option></select></div>
           </div>
           <label>Açıklama</label><textarea id="lNote" maxlength="300" placeholder="ör. Kılıflı saklandı, PSA'ya uygun, takas da olur"></textarea>
           <label>Kendi fotoğrafın (isteğe bağlı)</label>
@@ -2790,7 +2790,7 @@ window.drawColl=function(area){_dcl.apply(this,arguments);if(!COLL.length||!CAT)
 /* ---------- İlan Ver: tek kart / derecelendirilmiş kart / kapalı ürün ---------- */
 let MOD='kart';
 function formKur(){const f=$('#lForm');if(!f||$('#lMod'))return;
-  const lang=$('#lLang');['Korece','Çince'].forEach(x=>{if(![...lang.options].some(o=>o.value===x))lang.insertBefore(el('option',{},x),lang.lastElementChild);});
+  
   const seg=el('div',{class:'subtabs',id:'lMod',style:'margin-bottom:6px'},el('button',{type:'button','data-m':'kart',class:'on'},'🃏 Tek kart'),el('button',{type:'button','data-m':'kapali'},'📦 Kapalı ürün (booster, kutu, ETB…)'));
   seg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)modKur(b.dataset.m);});f.prepend(seg);
   const kartLbl=[...f.querySelectorAll('label')].find(x=>x.textContent==='Kart *');if(kartLbl)kartLbl.classList.add('kartalan');
@@ -3212,7 +3212,7 @@ function alarmSatir(a,sonra){const v=fiyatTL(a.card_id);const ulasti=v!=null&&(a
 /* ---------- 6: takas ---------- */
 function takasForm(i){if(!profilGerekli())return;const c=CAT.cards[i],id=kartId(c);const istenen=[];
   const cond=el('select',{},...['Mint','Near Mint','Excellent','Good','Played','Hasarlı'].map(x=>el('option',x==='Near Mint'?{selected:''}:{},x)));
-  const lang=el('select',{},...['İngilizce','Japonca','Türkçe','Korece','Çince','Diğer'].map(x=>el('option',{},x)));lang.value=dilOf(c)==='ja'?'Japonca':'İngilizce';
+  const lang=el('select',{},...['İngilizce','Japonca'].map(x=>el('option',{},x)));lang.value=dilOf(c)==='ja'?'Japonca':'İngilizce';
   const nt=el('textarea',{maxlength:300,placeholder:'ör. Charizard ex ya da aynı değerde herhangi bir Mega kart; ya da "teklife açığım"'});
   const city=el('input',{maxlength:40,value:(PROFILE&&PROFILE.city)||''});
   const chips=el('div',{class:'k2chips'});
@@ -5673,7 +5673,7 @@ window.ilanDuzenle=function(l){
     fiyat=el('input',{type:'number',min:1,max:10000000,step:1,inputmode:'numeric',value:l.price}),
     adet=el('input',{type:'number',min:l.status==='sold'?0:1,max:999,step:1,inputmode:'numeric',value:l.qty}),
     durum=der?null:sec(kap?['Jelatinli','Jelatinsiz','Kutusu hasarlı']:['Mint','Near Mint','Excellent','Good','Played','Hasarlı'],l.cond),
-    dil=sec(['İngilizce','Japonca','Türkçe','Korece','Çince','Diğer'],l.lang),
+    dil=sec(['İngilizce','Japonca'],l.lang),
     not=el('textarea',{maxlength:'300',placeholder:'ör. Kılıflı saklandı, takas da olur'}),
     dosya=el('input',{type:'file',accept:'image/*'}),oniz=el('div',{style:'margin:8px 0'}),
     uyari=el('div',{class:'note small',style:'margin-top:8px;display:none'}),msg=el('div',{class:'small',role:'status',style:'margin-top:10px;color:var(--danger)'}),

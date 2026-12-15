@@ -378,8 +378,13 @@ jobs:
         id: cp
         timeout-minutes: 10
         run: python3 site/.github/scripts/cyberpunk.py veri _site
-      - name: Cyberpunk fiyatlarını kaydet
-        if: steps.cp.outcome == 'success'
+      - name: Özel İngilizce koleksiyonlar (Trainer Kit, damgalı baskılar, promolar, turnuva desteleri; TCGplayer / tcgcsv.com)
+        continue-on-error: true
+        id: ozel
+        timeout-minutes: 15
+        run: python3 site/.github/scripts/en_ozel.py veri _site site/cards.json
+      - name: Cyberpunk ve özel koleksiyon fiyatlarını kaydet
+        if: steps.cp.outcome == 'success' || steps.ozel.outcome == 'success'
         run: |
           cd veri
           rm -rf .git

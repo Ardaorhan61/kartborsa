@@ -657,3 +657,10 @@ Arda kapattı; "devam" yazınca buradan sürer. Bu oturumda yapılanlar: genel k
 - Kataloglar: EN 182 set / 21.019 kart (en yeni Delta Reign, güncel; ME07 Flowing Fists 6 Şubat 2027), JA 255 / 23.113 (en yeni M7 Aura Seeker, güncel), CP 14 / 528, Magic 111.118. Kartsız set 0, placeholder 0, nadirliksiz EN 280 / JA 1.250 (aynı).
 - Fiyatsız (enerji hariç): EN 6 (aynı), JA 1.212 → 1.222, Cyberpunk 14 (aynı), Magic 1.565 → 1.568. ozet.json u=2026-12-14; kart geçmişlerinde bugünün kaydı var. Bugün elle yazılan fiyat 0.
 - Güvenlik: son 26 saatte olay yok, cron hatası 0, RLS kapalı tablo yok, anon yazma yetkisi yok, yeni hesap 0, anonim hesap 1 (bilinen). Auth: anonim giriş kapalı, manual linking kapalı, e-posta onayı açık. E-posta gönderilmedi.
+
+## 15 Aralık 2026 — Özel İngilizce koleksiyonlar eklendi (Arda 13 Aralık'ta dördünü de onaylamıştı)
+- Yeni betik `.github/scripts/en_ozel.py` (yayin.yml, Cyberpunk'tan sonra): tcgcsv.com kategori 3'teki 33 özel grup → 50 set, 5.256 kart (Trainer Kit'ler, damgalı baskılar, promolar, 2004–2023 Dünya Şampiyonası desteleri yıl yıl, Jumbo / lig / deste özel / çeşitli). EX Trainer Kit 1–2 zaten vardı (tk1a–tk2b), eklenmedi.
+- Ayrı katalog: `cards_oz.json` (set[7]='oz'), ana katalogdan sonra yüklenir; setler listenin en altında, aramada asıl kartlardan sonra. Kart taramaya katılmaz (resimler asıl kartla aynı). Kart kimliği `tp-<grup>-<TCGplayer ürün>`; fiyatlar her gün TCGplayer'dan, geçmiş `set/tp-*.json`. Aynı gün ikinci yayında tcgcsv'ye yeniden gidilmez.
+- Eklenmeyenler: enerji kartları (sitede gizli), TCGplayer'da resmi olmayan 379 ürün (255'i Dünya Şampiyonası; resim gelince kendiliğinden eklenir), numarasız ürünler (My First Battle vb.). Resmi olmayan 96 Trainer Kit kartının resmi Scrydex'ten (gözle doğrulandı).
+- Asıl kartla ad+numara+set toplamı+HP birebir tutan kartların saldırı/çizer bilgisi asıl karttan; diğerlerininki TCGplayer metninden. Fiyatı olmayan özel kart: 166.
+- SEO: özel setlerin set sayfası var, kart başına sayfa yok (Magic gibi).

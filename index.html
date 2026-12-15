@@ -2172,7 +2172,7 @@ async function googleButton(gbox,msg){
     }catch(err){msg.style.color='var(--danger)';msg.textContent='Google ile giriş olmadı: '+(err.message||err);}
   }});
   gbox.innerHTML='';
-  google.accounts.id.renderButton(gbox,{theme:'filled_black',size:'large',text:'continue_with',shape:'pill',locale:'tr',width:Math.max(220,Math.min(380,gbox.clientWidth||320))});
+  google.accounts.id.renderButton(gbox,{theme:'filled_black',size:'large',text:'continue_with',shape:'pill',locale:window.KB_ARAYUZ==='en'?'en':'tr',width:Math.max(220,Math.min(380,gbox.clientWidth||320))});
 }
 function authForm(area){
   /* iki seçenek: Giriş Yap (var olan hesap) / Kayıt Ol (yeni hesap: ad, soyad, kullanıcı adı, e-posta, şifre) */

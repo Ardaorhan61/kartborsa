@@ -12,11 +12,12 @@ def trmi(s):
 def kimlik(s):
     t=s.strip()
     if not t: return True
-    if re.search(r"\b(function|return|const|let|var|new|typeof)\b|=>|document\.|\$\(|\.style|addEventListener|\(\)|&&|\|\|",t): return True
+    if re.search(r"\bfunction\s*\(|\breturn\s|\bconst\s+\w|\blet\s+\w|\bvar\s+\w+\s*[=;,]|\bnew\s+[A-Z]|\btypeof\s|=>|document\.|\$\(|\.style|addEventListener|\(\)|&&|\|\|",t): return True
     if re.search(r"\{[^}]*:[^}]*;",t) or re.search(r"^[.#@\[][\w-]",t): return True
     if ' ' not in t and not TRCH.search(t) and not t[:1].isupper(): return True
     if re.fullmatch(r"[a-z0-9_\-]+(\s+[a-z0-9_\-]+)*",t) and not any(w in TRW for w in t.split()): return True
     if re.match(r"^(https?:|/|\w+\.(json|png|svg|js|html))",t): return True
+    if 'var(--' in t or re.search(r'(^|;)\s*[a-z-]+:[^;]+;',t): return True
     return False
 items={}
 def ekle(s,tur,kaynak):
@@ -45,6 +46,14 @@ def sablon(body,kaynak):
         elif body[i]=='\\' and i+1<len(body): out+=body[i:i+2];i+=2
         else: out+=body[i];i+=1
     return out,n
+def _regex_mi(src,i):
+    j=i-1
+    while j>=0 and src[j] in ' \t\r\n': j-=1
+    if j<0: return True
+    if src[j] in '(,=:[!&|?{};+-*%<>~^': return True
+    k=j
+    while k>=0 and (src[k].isalnum() or src[k]=='_'): k-=1
+    return src[k+1:j+1] in ('return','typeof','case','in','of','void','delete')
 def tara(src,kaynak):
     i=0;L=len(src)
     while i<L:
@@ -74,6 +83,15 @@ def tara(src,kaynak):
                 j+=1
             body=src[i+1:j]; t,n=sablon(body,kaynak)
             ekle(t,'t' if n else 's',kaynak)
+            i=j+1
+        elif c=='/' and i+1<L and src[i+1] not in '/*' and _regex_mi(src,i):
+            j=i+1;sinif=False
+            while j<L and src[j]!='\n':
+                if src[j]=='\\': j+=2;continue
+                if src[j]=='[': sinif=True
+                elif src[j]==']': sinif=False
+                elif src[j]=='/' and not sinif: break
+                j+=1
             i=j+1
         elif c=='/' and i+1<L and src[i+1]=='/':
             j=src.find('\n',i); i=L if j<0 else j

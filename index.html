@@ -5,6 +5,20 @@
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <script>/* güvenlik: site başka bir sitenin içine gömülemez (tıklama tuzağı koruması) */if(window.top!==window.self){try{window.top.location.replace(window.self.location.href);}catch(e){document.documentElement.style.display='none';}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script id="arayuz-dili">/* 16 Aralık 2026: arayüz dili. Tarayıcı dili Türkçe değilse (ya da ?lang=en / seçim) İngilizce: dil-en.js sayfayı çevirir,
+   fiyatlar seçilen para biriminde ($ / € / ₺) gösterilir. Türkçe kullanıcılar için hiçbir şey değişmez. Arama motoru botları hep Türkçe görür. */
+(function(){var L=null;try{L=localStorage.getItem('kb_arayuz');}catch(e){}
+var q=(location.search.match(/[?&]lang=(en|tr)(?:&|$)/)||[])[1];if(q){L=q;try{localStorage.setItem('kb_arayuz',q);}catch(e){}}
+if(L!=='en'&&L!=='tr'){var bot=/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent||'');
+  var ls=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'tr']).map(function(x){return String(x).toLowerCase();});
+  L=(!bot&&!ls.some(function(x){return x.indexOf('tr')===0;}))?'en':'tr';}
+window.KB_ARAYUZ=L;document.documentElement.lang=L;
+if(L==='en'){var p=null;try{p=localStorage.getItem('kb_para');}catch(e){}
+  if(!/^(USD|EUR|TRY)$/.test(p||'')){var dl=String(navigator.language||'').split('-'),bol=(dl[1]||'').toUpperCase();
+    p=/^(AT|BE|CY|DE|EE|ES|FI|FR|GR|HR|IE|IT|LT|LU|LV|MT|NL|PT|SI|SK)$/.test(bol)||(!bol&&/^(de|fr|it|es|nl|fi|el|et|lv|lt|sk|sl|mt|ga|hr)$/.test(dl[0]))?'EUR':'USD';}
+  window.KB_PARA=p;
+  document.documentElement.classList.add('kb-en');document.write('<script src="/dil-en.js?v=__SURUM__"><\/script>');}
+})();</script>
 <title>KartBorsa – Pokémon Kartları</title>
 <meta name="description" content="Pokémon (İngilizce ve Japonca), Cyberpunk TCG ve Magic: The Gathering kartlarının güncel TL fiyatları, fiyat geçmişi, satış ilanları, takas ve koleksiyon takibi. Kartını tara, değerini gör, güvenle al-sat.">
 <link rel="canonical" href="https://www.kartborsa.com/">
@@ -525,7 +539,7 @@ const $=s=>document.querySelector(s);
 const zayifSifre=p=>p.length<8?'Şifre en az 8 karakter olmalı.':(!/[A-Za-z]/.test(p)||!/[0-9]/.test(p))?'Şifre en az bir harf ve bir rakam içermeli.':null;
 const guvenliUrl=u=>/^https:\/\//i.test(String(u||''))?String(u):'#';
 const el=(tag,attrs={},...kids)=>{const e=document.createElement(tag);if(tag==='img')e.referrerPolicy='no-referrer';for(const[k,v]of Object.entries(attrs)){if(v==null)continue;if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v);}kids.flat().forEach(k=>k!=null&&e.append(k.nodeType?k:document.createTextNode(k)));return e;};
-const tl=n=>(n==null||isNaN(n))?'—':Number(n).toLocaleString('tr-TR',{maximumFractionDigits:0})+' ₺';
+const tl=n=>(n==null||isNaN(n))?'—':window.kbPara?window.kbPara(n,0):Number(n).toLocaleString('tr-TR',{maximumFractionDigits:0})+' ₺';
 const norm=s=>(s||'').toString().toLocaleLowerCase('tr').trim().replace(/\s+/g,' ');
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>t.style.display='none',3000);};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch{return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}};
@@ -1934,7 +1948,7 @@ const pct=(a,b)=>(a==null||b==null||!b)?null:(a-b)/b*100;
 function chg(p,small){if(p==null||!isFinite(p))return el('span',{class:'chg flat',text:small?'':'—'});
   const r=Math.round(p*10)/10;if(Math.abs(r)<0.05)return el('span',{class:'chg flat',text:'= %0'});
   return el('span',{class:'chg '+(r>0?'up':'down'),text:(r>0?'▲ %':'▼ %')+Math.abs(r).toLocaleString('tr-TR',{maximumFractionDigits:1})});}
-function tlx(n){if(n==null||isNaN(n))return'—';return n<10?n.toLocaleString('tr-TR',{maximumFractionDigits:2,minimumFractionDigits:2})+' ₺':tl(n);}
+function tlx(n){if(n==null||isNaN(n))return'—';if(window.kbPara)return window.kbPara(n,n<10?1:0);return n<10?n.toLocaleString('tr-TR',{maximumFractionDigits:2,minimumFractionDigits:2})+' ₺':tl(n);}
 const VAR_TR={holofoil:'Holo',normal:'Normal',reverseHolofoil:'Reverse Holo','1stEditionHolofoil':'1. Baskı Holo','1stEditionNormal':'1. Baskı Normal',unlimitedHolofoil:'Unlimited Holo','1stEdition':'1. Baskı',unlimited:'Unlimited'};
 
 function sparkSVG(points,w=560,h=150){ // points: [{d, a(tl), b(tl)}]
@@ -2953,7 +2967,7 @@ window.pickForListing=function(i){if($('#lMod')&&MOD!=='kart')modKur('kart');ret
 $('#lPhoto').addEventListener('change',()=>setTimeout(kapaliOnizle,300));
 
 /* ---------- Rehber ---------- */
-const REHBER=JSON.parse(document.getElementById('rehber-veri').textContent);
+const REHBER=(window.KB_EN&&window.KB_EN.r)||JSON.parse(document.getElementById('rehber-veri').textContent);
 function rehberKur(){if($('#v-rehber'))return;
   const v=el('section',{class:'view',id:'v-rehber'});$('main').append(v);
   const nb=el('button',{'data-v':'rehber'},'Rehber');nb.addEventListener('click',()=>go('rehber'));
@@ -6023,6 +6037,50 @@ window.ilanDuzenle=function(l){
       el('div',{style:'display:flex;gap:10px;margin-top:16px;flex-wrap:wrap'},kaydet,el('button',{class:'btn sec',type:'button',onclick:closeModal},'Vazgeç'))));
   b.querySelectorAll('.ilanduz label').forEach((x,n)=>{const y=x.nextElementSibling;if(y&&/^(INPUT|SELECT|TEXTAREA)$/.test(y.tagName)){y.id='idz'+n;x.htmlFor=y.id;}});
   cizFoto();dilBak();$('#modal').classList.add('on');};
+})();
+</script>
+<style id="arayuz-dili-css">
+/* 16 Aralık 2026: dil / para birimi düğmesi (üst çubukta, tema düğmelerinin yanında) */
+.kbtema.kbdil{font:800 11.5px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;width:auto!important;min-width:34px;padding:0 9px}
+.kbdilmenu{position:fixed;z-index:10050;background:var(--panel,#171b2e);color:var(--text,#eef0fa);border:1px solid var(--line,#2a3052);border-radius:14px;padding:8px;box-shadow:0 14px 40px rgba(0,0,0,.45);min-width:210px;max-width:min(92vw,280px);font:14px/1.3 Inter,system-ui,sans-serif}
+.kbdilmenu b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted,#9aa1c3);margin:6px 8px 4px}
+.kbdilmenu button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;padding:10px;border-radius:9px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-align:left;min-height:40px}
+.kbdilmenu button:hover,.kbdilmenu button:focus-visible{background:var(--panel2,#1f2440);outline:none}
+.kbdilmenu button.on{font-weight:700}
+.kbdilmenu button.on::after{content:'✓';color:var(--accent,#ffcb3d)}
+.kbdilmenu small{display:block;color:var(--muted,#9aa1c3);font-size:11.5px;margin:6px 8px 4px;line-height:1.4}
+.kbdilmenu hr{border:0;border-top:1px solid var(--line,#2a3052);margin:6px 4px}
+</style>
+<script id="arayuz-dili-js">
+/* 16 Aralık 2026: Türkçe / English seçimi ve (İngilizcede) para birimi. Seçim tarayıcıda saklanır, sayfa yeniden yüklenir.
+   Bu öğe çevrilmez (data-notr). */
+(function(){
+var L=window.KB_ARAYUZ==='en'?'en':'tr',P=window.KB_PARA||'USD';
+function sec(k,v){try{localStorage.setItem(k,v);}catch(e){}
+  var u=new URL(location.href);u.searchParams.delete('lang');location.replace(u.toString());}
+function menuKapat(){var m=document.getElementById('kbDilMenu');if(m)m.remove();document.removeEventListener('pointerdown',disari,true);document.removeEventListener('keydown',esc,true);}
+function disari(e){var m=document.getElementById('kbDilMenu');if(m&&!m.contains(e.target)&&e.target.id!=='kbDilBtn')menuKapat();}
+function esc(e){if(e.key==='Escape')menuKapat();}
+function dugme(yazi,on,f){var b=document.createElement('button');b.type='button';b.textContent=yazi;if(on){b.className='on';b.setAttribute('aria-checked','true');}b.setAttribute('role','menuitemradio');b.onclick=f;return b;}
+function menu(e){e.stopPropagation();if(document.getElementById('kbDilMenu')){menuKapat();return;}
+  var m=document.createElement('div');m.id='kbDilMenu';m.className='kbdilmenu';m.setAttribute('data-notr','');m.setAttribute('role','menu');
+  var h=document.createElement('b');h.textContent=L==='en'?'Language':'Dil / Language';m.append(h);
+  m.append(dugme('Türkçe',L==='tr',function(){sec('kb_arayuz','tr');}),dugme('English',L==='en',function(){sec('kb_arayuz','en');}));
+  if(L==='en'){m.append(document.createElement('hr'));var h2=document.createElement('b');h2.textContent='Currency';m.append(h2);
+    [['USD','$ US dollar'],['EUR','€ Euro'],['TRY','₺ Turkish lira']].forEach(function(x){m.append(dugme(x[1],P===x[0],function(){sec('kb_para',x[0]);}));});
+    var n=document.createElement('small');n.textContent='Market prices come from TCGplayer (USD) and Cardmarket (EUR). Listing prices are set by sellers in Turkish lira and converted at the daily rate.';m.append(n);}
+  document.body.append(m);
+  var r=document.getElementById('kbDilBtn').getBoundingClientRect(),w=m.offsetWidth,hh=m.offsetHeight;
+  var x=Math.min(Math.max(8,r.right-w),innerWidth-w-8),y=r.bottom+8;if(y+hh>innerHeight-8)y=Math.max(8,r.top-hh-8);
+  m.style.left=x+'px';m.style.top=y+'px';
+  setTimeout(function(){document.addEventListener('pointerdown',disari,true);document.addEventListener('keydown',esc,true);var o=m.querySelector('button.on')||m.querySelector('button');if(o)o.focus();},0);}
+function kur(){if(document.getElementById('kbDilBtn'))return true;var bar=document.querySelector('header .bar');if(!bar)return false;
+  var k=bar.querySelector('.kbtemalar');if(!k)return false;
+  var b=document.createElement('button');b.id='kbDilBtn';b.type='button';b.className='kbtema kbdil';b.setAttribute('data-notr','');
+  b.setAttribute('aria-haspopup','menu');b.textContent=L==='en'?(P==='EUR'?'EN · €':P==='TRY'?'EN · ₺':'EN · $'):'TR';
+  b.title=L==='en'?'Language and currency':'Dil / Language';b.setAttribute('aria-label',b.title);b.onclick=menu;
+  k.insertBefore(b,k.firstChild);return true;}
+if(!kur()){var n=0,t=setInterval(function(){if(kur()||++n>80)clearInterval(t);},250);}
 })();
 </script>
 </body>

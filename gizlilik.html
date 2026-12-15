@@ -61,5 +61,13 @@ nav.yasal{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:0 0 18p
 <h2>İletişim</h2>
 <p>E-posta: <a href="mailto:bilgi@kartborsa.com">bilgi@kartborsa.com</a> · Instagram: @Ardaorhan61</p>
 </main>
+<script id="arayuz-dili-not">/* 16 Aralık 2026: İngilizce arayüz seçenlere bu metnin şimdilik yalnız Türkçe olduğu söylenir. */
+(function(){var L=null;try{L=localStorage.getItem('kb_arayuz');}catch(e){}
+if(L!=='en'&&L!=='tr'){var ls=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'tr']).map(function(x){return String(x).toLowerCase();});
+  L=ls.some(function(x){return x.indexOf('tr')===0;})||/bot|crawl|spider|headless/i.test(navigator.userAgent||'')?'tr':'en';}
+if(L!=='en')return;var h=document.querySelector('h1');if(!h)return;var d=document.createElement('p');
+d.setAttribute('lang','en');d.style.cssText='background:#fff7d6;color:#3d2c00;border:1px solid #e8c95a;border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.45';
+d.textContent='This document is currently available in Turkish only. You can use your browser\'s translate feature to read it in English.';
+h.parentNode.insertBefore(d,h.nextSibling);})();</script>
 </body>
 </html>

@@ -611,7 +611,7 @@ function rarSeviye(r){if(!r)return 0;const x=String(r).toLowerCase().trim();
   if(/rare|holo|promo|^r$|レア/.test(x))return 2;if(/uncommon|^u$/.test(x))return 1;return 0;}
 function rarRozet(r){if(!r)return null;const v=rarSeviye(r);return el('span',{class:'rar r'+v,title:r},RAR_G[v]);}
 function gunKarti(){const ad=new Date().toISOString().slice(0,10)+DIL;let h=0;for(const ch of ad)h=(h*31+ch.charCodeAt(0))>>>0;
-  const aday=[];for(let i=0;i<CAT.cards.length;i++){const c=CAT.cards[i];if(dilOf(c)===DIL&&c[13]&&!/placeholder/.test(c[13])&&rarSeviye(c[3])>=3)aday.push(i);}
+  const aday=[];for(let i=0;i<CAT.cards.length;i++){const c=CAT.cards[i];if(dilOf(c)===DIL&&!ozMu(setOf(c))&&c[13]&&!/placeholder/.test(c[13])&&rarSeviye(c[3])>=3)aday.push(i);}
   return aday.length?aday[h%aday.length]:null;}
 const VITRIN_VERI=new Map();
 function vitrinVeri(){
@@ -621,9 +621,10 @@ function vitrinVeri(){
   const sirayaEkle=(liste,kayit,sinir)=>{if(liste.length===sinir&&kayit[0]<=liste.at(-1)[0])return;
     const i=liste.findIndex(x=>x[0]<kayit[0]);if(i===-1)liste.push(kayit);else liste.splice(i,0,kayit);if(liste.length>sinir)liste.pop();};
   for(let i=0;i<CAT.cards.length;i++){const c=CAT.cards[i];if(dilOf(c)!==DIL)continue;n++;
+    if(ozMu(setOf(c)))continue; /* 15 Aralık 2026: jumbo ve özel koleksiyonlar vitrine çıkmaz */
     const mv=OZET?mainValue(OZET.c[c[14]]):null;if(!mv||!c[13])continue;sirayaEkle(kart,[mv.tl,i],11);const p=pct(mv.tl,mv.prev);if(p!=null&&p>0.5&&mv.tl>=50)sirayaEkle(yuk,[p,i,mv.tl],6);}
   const g=gunKarti();let one=kart.slice(0,5).map(x=>x[1]);
-  if(one.length<5){for(let i=CAT.cards.length-1;i>=0&&one.length<5;i--){const c=CAT.cards[i];if(dilOf(c)===DIL&&c[13]&&rarSeviye(c[3])>=3&&i!==g&&!one.includes(i))one.push(i);}}
+  if(one.length<5){for(let i=CAT.cards.length-1;i>=0&&one.length<5;i--){const c=CAT.cards[i];if(dilOf(c)===DIL&&!ozMu(setOf(c))&&c[13]&&rarSeviye(c[3])>=3&&i!==g&&!one.includes(i))one.push(i);}}
   const v={kart,yuk,g,one,n,uzunluk:CAT.cards.length,ozet:OZET,magic:OZET?.__mg,gun:bugun};VITRIN_VERI.set(DIL,v);return v;
 }
 function vitrin(){
@@ -651,7 +652,20 @@ function vitrin(){
   if(!yuk.length){kart.slice(5,11).forEach(([v,i])=>{const c=CAT.cards[i];top.append(el('div',{onclick:()=>openCard(i)},pxImg(imgLarge(c),96,80,{alt:''}),el('span',{class:'n',text:c[0]}),el('span',{class:'v',text:tlx(v)})));});
     if(!kart.length)top.append(el('div',{class:'muted small',style:'cursor:default',text:OZET?'Fiyat bilgisi yok.':'Fiyatlar yükleniyor…'}));}
   row.append(el('div',{class:'kbbox'},el('h3',{},yuk.length?'🔥 Bugün yükselenler':'💎 En değerli kartlar'),top,OZET?el('div',{style:'margin-top:8px'},el('a',{href:'#',class:'small',onclick:e=>{e.preventDefault();go('piyasa');}},'Tüm piyasa →')):null));
-  return el('div',{},hero,row);}
+  return el('div',{},hero,yeniIlanlar(),row);}
+/* 15 Aralık 2026: ana sayfada en yeni ilanlar (yana kayan şerit) */
+function yeniIlanlar(){const a=active().filter(l=>BYID[l.card_id]!=null&&dilOf(CAT.cards[BYID[l.card_id]])===DIL).sort((x,y)=>new Date(y.created_at)-new Date(x.created_at)).slice(0,12);
+  if(!a.length)return '';
+  return el('section',{class:'kbilan'},el('div',{class:'bas'},el('h3',{class:'kbbolum',text:'Yeni ilanlar'}),el('a',{href:'#',class:'small',onclick:e=>{e.preventDefault();go('al');}},'Tüm ilanlar →')),
+    el('div',{class:'sira'},...a.map(l=>{const im=cardImg(CAT.cards[BYID[l.card_id]],false,l.photo_url||null);im.append(el('span',{class:'badge',text:tl(l.price)}));
+      return el('div',{class:'ctile',onclick:()=>openListing(l)},im,el('div',{class:'cname',text:l.card_name}),el('div',{class:'cset',text:[l.cond,l.city].filter(Boolean).join(' · ')}),piyasaEtiket(l));})));}
+/* 15 Aralık 2026: ilan fiyatı ↔ kartın piyasa değeri. Yalnız karşılaştırılabilir ilanlarda (derecesiz tek kart, Mint/Near Mint, aynı dil, piyasa ≥ 20 ₺);
+   şüpheli derecede ucuz ilan "fırsat" gibi değil uyarıyla gösterilir (ucuzMu). */
+function piyasaDeger(l){try{if(!l||l.grade_co||l.product_type||!OZET||BYID[l.card_id]==null)return null;const dil=dilOf(CAT.cards[BYID[l.card_id]]);
+  if(l.lang&&l.lang!==(dil==='ja'?'Japonca':'İngilizce'))return null;return mainValue(OZET.c[l.card_id]);}catch(e){return null;}}
+function piyasaEtiket(l){if(typeof ucuzMu==='function'&&ucuzMu(l))return el('div',{class:'pfark dikkat',text:'⚠️ Çok ucuz, dikkat'});
+  const v=piyasaDeger(l);if(!v||v.tl<20||!/^(Near )?Mint$/.test(l.cond||''))return null;const f=Math.round((1-l.price/v.tl)*100);
+  return f>=5?el('div',{class:'pfark',text:'Piyasadan %'+f+' ucuz'}):f>-5?el('div',{class:'pfark ayni',text:'Piyasa fiyatında'}):null;}
 
 /* ---------- listings helpers ---------- */
 const active=()=>LIST.filter(l=>l.status==='active'&&l.qty>0);
@@ -792,19 +806,26 @@ function seriCiz(area,yalnizOz=false){
       order.sort((a,b)=>rank(a)-rank(b));
     }
     const SRK=['#ffcb3d','#4fd1c5','#f2683a','#3d9bf0','#b06ce0','#5fbd58','#ef8cc4','#f7d02c','#c9763a','#7ab8ff','#ff7a7a','#9aa7b8'];
-    order.forEach((se,si)=>{const sc=SRK[si%SRK.length];area.append(el('div',{class:'series'+(ozSeri(se)?' ozs':''),lang:DIL,text:se,style:'--sc:'+sc}));const g=el('div',{class:'sets',style:'--sc:'+sc});
-      const ids=by[se].slice().reverse();
-      const ekle=i=>{const s=CAT.sets[i],logo=el('div',{class:'setlogo'});
+    /* 15 Aralık 2026: önce en yeni 8 set; seriler başlığına dokununca açılır (sayfa telefonda ~40 ekran boyuydu). Açık seriler oturum boyunca hatırlanır. */
+    const kisa=yalnizOz||CAT.sets.filter(s=>setDil(s)===DIL).length>16;
+    if(kisa&&!yalnizOz){const yeni=[];for(let i=CAT.sets.length-1;i>=0&&yeni.length<(innerWidth>1160?10:8);i--){const s=CAT.sets[i];if(setDil(s)===DIL&&!ozMu(s)&&(DIL!=='mg'||s[2]===order[0]))yeni.push(i);}
+      area.append(el('h3',{class:'kbbolum',text:'En yeni setler'}));const g=el('div',{class:'sets'});yeni.forEach(i=>setKutusu(g,i,SRK[Math.max(0,order.indexOf(CAT.sets[i][2]))%SRK.length]));area.append(g,el('h3',{class:'kbbolum',text:'Tüm seriler'}));}
+    order.forEach((se,si)=>{const sc=SRK[si%SRK.length],ids=by[se].slice().reverse(),g=el('div',{class:'sets',style:'--sc:'+sc});
+      const ekle=i=>setKutusu(g,i,sc),sinir=DIL==='mg'?18:ids.length;let dugme=null;
+      const doldur=()=>{ids.slice(0,sinir).forEach(ekle);if(ids.length>sinir)dugme=el('button',{class:'btn sec',style:'margin:6px 0 18px',onclick:()=>{ids.slice(sinir).forEach(ekle);dugme.remove();dugme=null;}},`Bu serideki tüm setleri göster (${ids.length})`);};
+      if(!kisa){area.append(el('div',{class:'series',lang:DIL,text:se,style:'--sc:'+sc}),g);doldur();if(dugme)area.append(dugme);return;}
+      const k=DIL+'|'+se,bas=el('button',{type:'button',class:'series kbseri'+(ozSeri(se)?' ozs':''),lang:DIL,style:'--sc:'+sc},el('span',{text:se}),el('span',{class:'sy',text:ids.length+' set'}));
+      const goster=a=>{bas.setAttribute('aria-expanded',a);if(a){if(!g.childElementCount)doldur();bas.after(g);if(dugme)g.after(dugme);}else{g.remove();if(dugme)dugme.remove();}};
+      bas.addEventListener('click',()=>{const a=!SERI_ACIK.has(k);if(a)SERI_ACIK.add(k);else SERI_ACIK.delete(k);try{sessionStorage.setItem('kb_seri',JSON.stringify([...SERI_ACIK]));}catch(e){}goster(a);});
+      area.append(bas);goster(SERI_ACIK.has(k));
+    });
+}
+const SERI_ACIK=new Set((()=>{try{return JSON.parse(sessionStorage.getItem('kb_seri'))||[];}catch(e){return [];}})());
+function setKutusu(g,i,sc){const s=CAT.sets[i],logo=el('div',{class:'setlogo'});
         {const ls=s[5]||setKapak(i);if(ls){const im=pxImg(ls,s[5]?320:160,85,{alt:s[1]+' logosu'});if(!s[5])im.style.cssText='max-height:100%;width:auto;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.4)';logo.append(im);}}
         g.append(el('div',{class:'settile',style:'--sc:'+sc,onclick:()=>openSet(i)},logo,
           el('div',{class:'setname'},s[6]?pxImg(s[6],48,85,{alt:''}):null,el('span',{text:s[1]})),
           el('span',{class:'muted small',text:`${s[3]?fmtDate(s[3])+' · ':''}${CAT.setKartlari[i].kartlar.length} kart`})));
-      };
-      const sinir=DIL==='mg'?18:ids.length;
-      ids.slice(0,sinir).forEach(ekle);
-      area.append(g);
-      if(ids.length>sinir){const dugme=el('button',{class:'btn sec',style:'margin:6px 0 18px',onclick:()=>{ids.slice(sinir).forEach(ekle);dugme.remove();}},`Bu serideki tüm setleri göster (${ids.length})`);area.append(dugme);}
-    });
 }
 function drawCat(){
   const area=$('#catArea');area.innerHTML='';crumb();
@@ -872,11 +893,12 @@ function derBolum(c){try{const s=setOf(c)||[],cp=String(c[14]).startsWith('cp-')
   const ilan=(typeof LIST!=='undefined'?LIST:[]).filter(l=>l.card_id===c[14]&&l.grade_co&&l.status==='active'&&l.qty>0);
   const enUcuz={};for(const l of ilan){const k=l.grade_co+(l.grade!=null?' '+(+l.grade):'');if(!enUcuz[k]||l.price<enUcuz[k])enUcuz[k]=l.price;}
   const notlar=['PSA 10','PSA 9','PSA 8','CGC 10','CGC 9.5','BGS 9.5','BGS 10'];for(const k of Object.keys(enUcuz))if(!notlar.includes(k))notlar.push(k);
-  const sat=g=>el('div',{class:'dersat'},el('b',{text:g}),enUcuz[g]!=null?el('span',{class:'dersite',text:'Sitede: '+tl(enUcuz[g])}):el('span',{class:'muted small',text:'Sitede ilan yok'}),el('a',{href:ebay(g),target:'_blank',rel:'noopener'},'eBay satılanlar ↗'));
+  const grup={};for(const g of notlar){const k=g.split(' ')[0];(grup[k]||(grup[k]=[])).push(g);}
+  const sat=k=>el('div',{class:'dersatir'},el('b',{text:k}),...grup[k].sort((a,b)=>parseFloat(b.slice(k.length))-parseFloat(a.slice(k.length))).map(g=>el('a',{href:ebay(g),target:'_blank',rel:'noopener',title:g+': eBay’de satılmış ilanlar'},g.slice(k.length+1)||g,enUcuz[g]!=null?el('small',{text:'sitede '+tl(enUcuz[g])}):null)));
   return el('div',{class:'derfiyat'},el('div',{style:'display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline'},el('b',{},'🏅 Dereceli (graded) fiyatlar'),
       el('a',{class:'small',href:`https://www.pricecharting.com/search-products?q=${encodeURIComponent(temel.replace(/\s+/g,' ').trim())}&type=prices`,target:'_blank',rel:'noopener'},'PriceCharting: tüm notlar ↗')),
-    el('div',{class:'muted small',style:'margin:4px 0 8px'},'Dereceli kartın fiyatı nota göre çok değişir. "eBay satılanlar" bu kartın o notla gerçekten satılmış ilanlarını açar; "Sitede" KartBorsa\'daki en ucuz dereceli ilandır.'),
-    el('div',{class:'dergrid'},...notlar.map(sat)));}catch(e){console.warn('derBolum',e);return null;}}
+    el('div',{class:'muted small',style:'margin-top:4px'},'Nota dokun: bu kartın o notla eBay’de satılmış ilanları açılır.'),
+    ...Object.keys(grup).map(sat));}catch(e){console.warn('derBolum',e);return null;}}
 function openSifre(rec){
   if(!USER)return needLogin();
   const p1=el('input',{type:'password',autocomplete:'new-password',placeholder:'Yeni şifre (en az 8 karakter, harf ve rakam)'}),
@@ -983,6 +1005,7 @@ function openListing(l){const b=$('#modalBody');b.innerHTML='';const i=BYID[l.ca
   b.append(el('div',{style:'display:flex;justify-content:space-between;gap:10px;margin-bottom:12px'},el('h2',{text:l.card_name}),el('button',{class:'btn sec',onclick:closeModal},'Kapat')),
     el('div',{class:'detail'},el('div',{},cardImg(c,true,l.photo_url||null),l.photo_url?el('div',{class:'muted small',style:'margin-top:6px',text:'Satıcının kendi fotoğrafı'}):null),
       el('div',{},listingRow(l,false),
+        (()=>{const v=piyasaDeger(l);return v?el('div',{class:'small',style:'margin-top:10px'},'Kartın piyasa değeri ≈ ',el('b',{text:tlx(v.tl)}),' ('+v.src+') ',piyasaEtiket(l)):null;})(),
         kartAlKutu(l),
         el('button',{class:'btn sec',style:'margin-top:14px',onclick:()=>openCard(i)},'Kart bilgileri ve diğer ilanlar'),
         el('div',{class:'note',style:'margin-top:14px',text:'Ödemeyi ve kargoyu satıcıyla sen ayarlarsın. Kartı görmeden ya da güvenmediğin birine peşin ödeme yapma.'}))));
@@ -1884,8 +1907,17 @@ function marketSection(c){
       tiles.prepend(el('div',{class:'mtile'},el('div',{class:'muted small',text:`TCGplayer (ABD) piyasa · ${VAR_TR[rec.v]||rec.v}`}),el('div',{class:'big',text:tlx(usdTL(usd))}),
         el('div',{class:'small'},el('span',{class:'muted',text:`$${(usd??0).toLocaleString('tr-TR')} · dünden `}),chg(p))));}
     box.append(tiles);
+    const magic=String(c[14]).startsWith('mg-');let gunluk=null;
+    // günlük geçmiş
+    if(h.length){
+      const pts=h.map(r=>{const k=kurDay(r[0]);return{d:r[0],a:r[1]!=null?r[1]*k[0]:null,b:r[2]!=null?r[2]*k[1]:null};});
+      box.append(el('div',{class:'muted small',style:'margin-top:14px'},'Günlük fiyat geçmişi ',el('span',{style:'color:#4fd1c5',text:'■ Cardmarket'}),' ',el('span',{style:'color:#ffcb3d',text:'■ TCGplayer'})));
+      const sv=sparkSVG(pts);box.append(sv||el('div',{class:'muted small',text:`Fiyat takibi ${h[0][0].split('-').reverse().join('.')} tarihinde başladı; grafik birkaç gün sonra oluşacak.${magic?'':' O zamana kadar aşağıdaki Cardmarket ortalamaları eğilimi gösteriyor.'}`}));
+      const rows=pts.slice(-14).reverse();
+      gunluk=(el('table',{class:'mt'},el('thead',{},el('tr',{},el('th',{},'Tarih'),el('th',{},'Cardmarket'),el('th',{},'Değişim'),el('th',{},'TCGplayer'),el('th',{},'Değişim'))),
+        el('tbody',{},...rows.map((p,i)=>{const q=pts[pts.length-1-i-1];return el('tr',{},el('td',{text:p.d.split('-').reverse().join('.')}),
+          el('td',{text:tlx(p.b)}),el('td',{},chg(q?pct(p.b,q.b):null,true)),el('td',{text:tlx(p.a)}),el('td',{},chg(q?pct(p.a,q.a):null,true)));}))));}
     // Cardmarket ortalamaları → eğilim
-    const magic=String(c[14]).startsWith('mg-');
     if(rec.m&&!magic){const[avgSell,low,trend,a1,a7,a30]=rec.m;
       box.append(el('div',{class:'muted small',style:'margin-top:12px'},'Cardmarket ortalama satış fiyatları'),
         el('table',{class:'mt'},el('thead',{},el('tr',{},el('th',{},'Dönem'),el('th',{},'Ortalama'),el('th',{},'Bugünkü trende göre'))),
@@ -1895,15 +1927,7 @@ function marketSection(c){
     if(rec.t){box.append(el('div',{class:'muted small',style:'margin-top:12px'},'TCGplayer fiyatları (varyantlara göre)'),
       el('table',{class:'mt'},el('thead',{},el('tr',{},el('th',{},'Varyant'),el('th',{},'Düşük'),el('th',{},'Orta'),el('th',{},'Yüksek'),el('th',{},'Piyasa'))),
         el('tbody',{},...Object.entries(rec.t).map(([v,a])=>el('tr',{},el('td',{text:VAR_TR[v]||v}),...a.map(x=>el('td',{text:tlx(usdTL(x))})))))));}
-    // günlük geçmiş
-    if(h.length){
-      const pts=h.map(r=>{const k=kurDay(r[0]);return{d:r[0],a:r[1]!=null?r[1]*k[0]:null,b:r[2]!=null?r[2]*k[1]:null};});
-      box.append(el('div',{class:'muted small',style:'margin-top:14px'},'Günlük fiyat geçmişi ',el('span',{style:'color:#4fd1c5',text:'■ Cardmarket'}),' ',el('span',{style:'color:#ffcb3d',text:'■ TCGplayer'})));
-      const sv=sparkSVG(pts);box.append(sv||el('div',{class:'muted small',text:`Fiyat takibi ${h[0][0].split('-').reverse().join('.')} tarihinde başladı; grafik birkaç gün sonra oluşacak.${magic?'':' O zamana kadar yukarıdaki Cardmarket ortalamaları eğilimi gösteriyor.'}`}));
-      const rows=pts.slice(-14).reverse();
-      box.append(el('table',{class:'mt'},el('thead',{},el('tr',{},el('th',{},'Tarih'),el('th',{},'Cardmarket'),el('th',{},'Değişim'),el('th',{},'TCGplayer'),el('th',{},'Değişim'))),
-        el('tbody',{},...rows.map((p,i)=>{const q=pts[pts.length-1-i-1];return el('tr',{},el('td',{text:p.d.split('-').reverse().join('.')}),
-          el('td',{text:tlx(p.b)}),el('td',{},chg(q?pct(p.b,q.b):null,true)),el('td',{text:tlx(p.a)}),el('td',{},chg(q?pct(p.a,q.a):null,true)));}))));}
+    if(gunluk)box.append(el('details',{},el('summary',{},'Gün gün fiyatlar (son 14 gün)'),gunluk));
     box.append(el('div',{class:'muted small',style:'margin-top:10px',text:`Son güncelleme: ${(OZET&&OZET.u||'').split('-').reverse().join('.')} · Kur: 1 $ = ${KUR.USD.toLocaleString('tr-TR',{maximumFractionDigits:2})} ₺, 1 € = ${KUR.EUR.toLocaleString('tr-TR',{maximumFractionDigits:2})} ₺. Fiyatlar ABD ve Avrupa pazarlarından alınıp TL'ye çevrilmiştir; Türkiye'deki satış fiyatları farklı olabilir.`}));
     if(magic)box.append(el('div',{class:'muted small',style:'margin-top:6px',text:'Magic fiyatları Scryfall üzerinden TCGplayer ve Cardmarket’ten alınır.'}));
   })();
@@ -2610,7 +2634,7 @@ window.drawAl=function(){alFiltreleri();
     const o=revOzet(l.owner);
     g.append(el('div',{class:'ctile',onclick:()=>openListing(l)},im,el('div',{class:'cname',text:l.card_name}),
       el('div',{class:'cset',text:k?`${l.product_type}${l.set_name?' · '+l.set_name:''} · ${l.cond}`:`${l.set_name||''} · ${isDer(l)?derYazi(l):l.cond} · ${l.qty} adet`}),
-      el('div',{class:'cset'},`${l.seller_name}${l.city?' · '+l.city:''}`,o.n?el('span',{class:'stars sm',text:' ★'+o.ort.toLocaleString('tr-TR',{maximumFractionDigits:1})}):null,o.guvenilir?el('span',{class:'guven sm',title:'Güvenilir satıcı',text:'✓'}):null,typeof mgzRozet==='function'?mgzRozet(l.owner):null)));});
+      el('div',{class:'cset'},`${l.seller_name}${l.city?' · '+l.city:''}`,o.n?el('span',{class:'stars sm',text:' ★'+o.ort.toLocaleString('tr-TR',{maximumFractionDigits:1})}):null,o.guvenilir?el('span',{class:'guven sm',title:'Güvenilir satıcı',text:'✓'}):null,typeof mgzRozet==='function'?mgzRozet(l.owner):null),piyasaEtiket(l)||''));});
   area.append(g);};
 
 const _ol=window.openListing;
@@ -3658,7 +3682,7 @@ const kisMi=zorla==='kis'||zorla==='yilbasi'||ay===11||(ay===0&&gun<=7);
 const yilbasiMi=zorla==='yilbasi'||(ay===11&&gun===31)||(ay===0&&gun===1);
 let kar=null;
 const dokunmatik=/iPad|iPhone|Android/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-function karBaslat(){if(kar||azHareket()||sakla('kb_kar')==='0'||(dokunmatik&&sakla('kb_kar')!=='1'))return;const cv=document.createElement('canvas');cv.id='kbKar';document.body.append(cv);const x=cv.getContext('2d');
+function karBaslat(){if(kar||azHareket()||sakla('kb_kar2')!=='1')return; /* 15 Aralık 2026: kar kapalı başlar, ❄️ düğmesiyle açılır */ const cv=document.createElement('canvas');cv.id='kbKar';document.body.append(cv);const x=cv.getContext('2d');
   let W,H;const boy=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;};boy();addEventListener('resize',boy);
   const dok=matchMedia('(pointer: coarse)').matches,n=innerWidth<700?14:dok?24:40,tane=[];let kayiyor=0;addEventListener('scroll',()=>{kayiyor=performance.now();},{passive:true});for(let i=0;i<n;i++)tane.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,v:.35+Math.random()*.9,s:Math.random()*6});
   let son=0,id=0;const ciz=t=>{id=requestAnimationFrame(ciz);if(document.hidden||t-son<42||t-kayiyor<350)return;son=t;x.clearRect(0,0,W,H);x.fillStyle=document.body.classList.contains('acik')?'rgba(150,170,210,.75)':'rgba(255,255,255,.8)';
@@ -3694,7 +3718,7 @@ function koleksiyonSar(){const a=window.addToCollection;if(typeof a!=='function'
 function dugmeler(){const bar=document.querySelector('header .bar');if(!bar||document.getElementById('kbTemaBtn'))return;const k=document.createElement('div');k.className='kbtemalar';
   const t=document.createElement('button');t.id='kbTemaBtn';t.className='kbtema';t.onclick=()=>{sakla('kb_tema',document.body.classList.contains('acik')?'koyu':'acik');temaUygula();};k.append(t);
   if(kisMi&&!azHareket()){const s=document.createElement('button');s.className='kbtema';const g=()=>{s.textContent='❄️';s.style.opacity=kar?'1':'.45';s.title=kar?'Kar yağışını kapat':'Kar yağışını aç';};
-    s.onclick=()=>{if(kar){kar.dur();sakla('kb_kar','0');}else{sakla('kb_kar','1');karBaslat();}g();};g();k.append(s);}
+    s.onclick=()=>{if(kar){kar.dur();sakla('kb_kar2','0');}else{sakla('kb_kar2','1');karBaslat();}g();};g();k.append(s);}
   bar.append(k);temaUygula();}
 function basla(){temaUygula();dugmeler();
   if(kisMi){document.body.classList.add('kis');document.querySelectorAll('.ejlogo').forEach(i=>{i.onerror=function(){this.onerror=null;this.src='img/logo-128.png'};i.src='img/logo-kis.svg';});karBaslat();dugmeler();const s=document.querySelector('.kbtemalar .kbtema+.kbtema');if(s)s.style.opacity=kar?'1':'.45';}
@@ -5431,6 +5455,168 @@ body.acik .view>h2,body.acik .authcard h2,body.acik #modalBody h2{background-ima
   const _dc=window.drawCat;if(typeof _dc!=='function')return;
   window.drawCat=function(){try{oku();}catch(e){}const r=_dc.apply(this,arguments);try{uygula();}catch(e){}return r;};
 }catch(e){console.warn('hiz-setler',e);}})();
+</script>
+<style id="sade-2026">
+/* ===== 15 Aralık 2026: sade ve kullanışlı görünüm (yalnız görünüm; veri ve hesaplara dokunmaz) ===== */
+/* --- ana sayfa: seriler dokununca açılır --- */
+button.series.kbseri,body.t3 button.series.kbseri{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:14px 16px;background:var(--panel);border:2px solid var(--line);border-left:6px solid var(--sc,var(--accent));border-radius:12px;color:var(--text);text-align:left;cursor:pointer;font-size:19px;line-height:1.2}
+button.series.kbseri .sy{margin-left:auto;font:600 13px Figtree,Inter,sans-serif;color:var(--muted);white-space:nowrap;letter-spacing:0;text-transform:none}
+button.series.kbseri::after,body.t3 button.series.kbseri::after{content:'';display:block;flex:0 0 auto;width:9px;height:9px;margin:0 4px 4px 4px;background:none;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg);transition:transform .18s}
+button.series.kbseri[aria-expanded=true]::after,body.t3 button.series.kbseri[aria-expanded=true]::after{transform:rotate(225deg);margin:4px 4px 0}
+button.series.kbseri:hover{background:var(--panel2)}
+button.series.kbseri:focus-visible,.kdsek button:focus-visible,#kbDaha button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.series.kbseri+.sets{margin:4px 0 22px}
+.kbbolum{margin:26px 0 12px;font:800 22px/1.15 "Bricolage Grotesque","Space Grotesk",Inter,sans-serif;color:var(--text)}
+/* --- ana sayfa: yeni ilanlar şeridi --- */
+.kbilan .bas{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.kbilan .sira{display:grid;grid-auto-flow:column;grid-auto-columns:158px;justify-content:start;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:2px 2px 12px;scrollbar-width:thin}
+.kbilan .ctile{scroll-snap-align:start}
+/* --- ilanlarda piyasa karşılaştırması --- */
+.pfark{display:inline-block;order:9;align-self:flex-start;margin-top:6px;padding:3px 8px;border-radius:6px;font:700 12px/1.3 Figtree,Inter,sans-serif;background:#1d6b3c;color:#fff}
+.pfark.ayni{background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+.pfark.dikkat{background:#8a4b00;color:#fff}
+/* --- aramada resimli öneriler --- */
+#kbOneri{position:absolute;left:0;right:0;z-index:35;max-height:min(62vh,470px);overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border:2px solid var(--line);border-radius:12px;box-shadow:0 18px 40px -12px rgba(0,0,0,.65);padding:6px}
+#kbOneri[hidden]{display:none}
+#kbOneri button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:6px 10px;background:none;border:0;border-radius:8px;color:var(--text);text-align:left;cursor:pointer;font:600 15px/1.25 Figtree,Inter,sans-serif}
+#kbOneri button:hover,#kbOneri button.sec{background:var(--panel2)}
+#kbOneri img{flex:0 0 auto;width:38px;height:53px;object-fit:contain;border-radius:3px}
+#kbOneri .setimg{width:56px;height:34px}
+#kbOneri .o{flex:1;min-width:0}
+#kbOneri .o>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kbOneri .f{flex:0 0 auto;font-weight:700;white-space:nowrap}
+#kbOneri .tum{justify-content:center;min-height:44px;color:var(--accent)}
+/* --- kart detayı: sekmeler ve altta sabit düğmeler --- */
+#modalBody .kdsek{display:flex;gap:4px;margin:0 0 14px;padding:4px;background:var(--bg,var(--panel2));border:2px solid var(--line);border-radius:12px}
+#modalBody .kdsek button{flex:1;min-height:42px;padding:8px 6px;background:none;border:0;border-radius:8px;color:var(--muted);font:700 15px Figtree,Inter,sans-serif;cursor:pointer}
+#modalBody .kdsek button[aria-selected=true]{background:var(--panel2);color:var(--text);box-shadow:inset 0 -3px 0 var(--accent)}
+#modalBody .kdpan[hidden],#modalBody .kdyer{display:none!important}
+#modalBody .kdpan>:first-child{margin-top:0!important}
+#modalBody .kdpan .market{margin-top:0;padding-top:0;border-top:0}
+#modalBody .kdpan .market h3{font-size:20px;margin-top:0}
+#modalBody .kdpan .mtiles{display:flex;gap:8px}
+#modalBody .kdpan .mtile{flex:1 1 0;min-width:0}
+#modalBody .kdpan table.mt{width:100%}
+#modalBody .spark>.muted.small{column-gap:10px}
+#modalBody .kdpan .market details{margin-top:14px}
+#modalBody .kdpan .market details>summary{cursor:pointer;font-weight:700;padding:10px 0}
+#modalBody .kdbar{position:sticky;bottom:0;z-index:9;display:flex;gap:8px;justify-content:flex-end;margin:20px -28px 0;padding:12px 28px calc(12px + env(safe-area-inset-bottom));background:var(--panel);border-top:2px solid var(--line)}
+#modalBody .kdbar .btn{min-height:46px;white-space:nowrap}
+#modalBody:has(>.kdbar),body.t3 .modal>#modalBody:has(>.kdbar){padding-bottom:0}
+/* dereceli fiyatlar: her şirket tek satır */
+.dersatir{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.dersatir>b{flex:0 0 42px}
+.dersatir a{display:inline-flex!important;align-items:center;min-height:38px;padding:0 13px!important;border:2px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);font-weight:700;text-decoration:none}
+.dersatir a:hover{border-color:var(--accent)}
+.dersatir a small{margin-left:7px;color:var(--accent);font-weight:700}
+/* --- telefon: 5 düğmeli alt menü --- */
+#navDaha,#kbProfilUst,#kbDaha{display:none}
+@media (max-width:760px){
+  body header nav button:is([data-v=takas],[data-v=rehber],[data-v=deste],[data-v=yonetim],#navProfil),body.t3 header nav button:is([data-v=takas],[data-v=rehber],[data-v=deste],[data-v=yonetim],#navProfil):not(.x){display:none!important}
+  body header nav #navDaha{display:flex;order:9}
+  body.t3 header nav #navDaha::before{-webkit-mask-image:var(--uc);mask-image:var(--uc);--uc:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='5' cy='12' r='2.2'/%3E%3Ccircle cx='12' cy='12' r='2.2'/%3E%3Ccircle cx='19' cy='12' r='2.2'/%3E%3C/svg%3E")}
+  body.t3 header nav button:not(.x){min-height:52px;font-size:12px!important}
+  body.t3 header .bar{column-gap:6px}body.t3 header .kbtemalar{top:0!important;right:0!important;gap:4px;align-self:center}body.t3 header .kbtemalar .kbtema{width:32px;min-width:32px;padding:0}
+  #kbProfilUst{display:inline-flex;align-items:center;align-self:center;gap:5px;min-height:38px;max-width:108px;padding:0 8px;border:2px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);font:700 12.5px Figtree,Inter,sans-serif;cursor:pointer}
+  #kbProfilUst span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #kbDaha.on{display:block;position:fixed;inset:0;z-index:39;background:rgba(0,0,0,.55)}
+  #kbDaha .ic{position:absolute;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));padding:8px;background:var(--panel);border:2px solid var(--line);border-radius:14px}
+  #kbDaha .ic button{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:8px 14px;background:none;border:0;border-radius:9px;color:var(--text);font:700 16px Figtree,Inter,sans-serif;text-align:left;cursor:pointer}
+  #kbDaha .ic button.on{background:var(--panel2)}
+  .kbilan .sira{grid-auto-columns:138px;gap:10px}
+  button.series.kbseri,body.t3 button.series.kbseri{font-size:17px;padding:13px 14px;margin:0 0 8px}
+  body.t3 .detail>div:first-child{max-width:200px}
+  #modalBody .kdbar{margin:16px -16px 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  #modalBody .kdbar .btn{flex:1 1 auto;min-width:0;padding:0 10px;font-size:14px;line-height:1.15;white-space:normal}
+  #modalBody .kdbar .kdtakip{flex:0 0 46px;justify-content:flex-start;text-align:left;padding:0 0 0 12px;font-size:19px;white-space:nowrap;word-spacing:40px;overflow:hidden}
+  #modalBody .kdpan .mtile{padding:10px}#modalBody .kdpan .mtile .big{font-size:21px}
+}
+@media (max-width:374px){body.t3 header .logo h1{font-size:18px!important}#kbProfilUst span{display:none}#modalBody .kdbar .btn{font-size:13px;padding:0 7px}}
+</style>
+<script id="sade-2026-js">
+/* 15 Aralık 2026: sade görünüm — kart detayı sekmeleri, resimli arama önerileri, 5 düğmeli telefon menüsü (PROJE-NOTLARI.md) */
+(function(){
+/* ---------- kart detayı: Fiyat / Bilgi / İlanlar + altta sabit düğmeler ---------- */
+let sonKart=null,sonSekme=null;
+function sekmeSec(b,k){b.querySelectorAll('.kdsek button').forEach(x=>{const a=x.dataset.k===k;x.setAttribute('aria-selected',a);x.tabIndex=a?0:-1;});
+  b.querySelectorAll('.kdpan').forEach(p=>{p.hidden=p.dataset.k!==k;});sonSekme=k;}
+function detaySade(i){
+  const b=$('#modalBody'),c=CAT.cards[i],d=b&&b.querySelector('.detail');if(!d||!c||b.querySelector('.kdsek'))return;
+  const sag=d.children[1],market=b.querySelector('.market'),buy=sag&&sag.querySelector('.buybox'),st=stockOf(c[14]);if(!sag||!buy)return;
+  const pan={};for(const k of ['fiyat','bilgi','ilan'])pan[k]=el('div',{class:'kdpan','data-k':k,role:'tabpanel',id:'kdpan-'+k});
+  const link=sag.querySelector('[data-kart-fiyat-linkleri]'),der=sag.querySelector('.derfiyat'),k2=sag.querySelector('.k2islem');
+  const bar=el('div',{class:'kdbar'}),dg=[...buy.querySelectorAll('button')];
+  const bul=r=>dg.find(x=>r.test(x.textContent)&&!x.closest('.lrow'));
+  const al=bul(/satın al/i),ver=bul(/ilan ver/i),takip=bul(/takib|takipte/i),kol=bul(/koleksiyon/i);
+  if(al&&!al.disabled){al.textContent='Satın al · '+tl(st.min);bar.append(al);}else{if(al)al.remove();if(ver){ver.className='btn';ver.textContent='İlan ver';bar.append(ver);}}
+  if(kol){kol.title='Koleksiyonuna ekle';bar.append(kol);}
+  if(takip){takip.classList.add('kdtakip');takip.setAttribute('aria-label','Takip listesine ekle ya da çıkar');takip.title='Takip listesi';bar.append(takip);}
+  buy.querySelectorAll(':scope>div').forEach(x=>{if(!x.classList.contains('lrow')&&!x.textContent.trim())x.remove();});
+  const linkKutu=link&&link.parentNode;
+  if(market)pan.fiyat.append(market);if(linkKutu)pan.fiyat.append(linkKutu);if(der)pan.fiyat.append(der);
+  pan.ilan.append(buy);
+  [...sag.childNodes].forEach(n=>{if(n!==k2)pan.bilgi.append(n);});
+  const n=st.list.length,ad={fiyat:'Fiyat',bilgi:'Bilgi',ilan:'İlanlar'+(n?' ('+n+')':'')};
+  const sek=el('div',{class:'kdsek',role:'tablist'},...Object.keys(ad).map(k=>el('button',{type:'button',role:'tab','data-k':k,'aria-controls':'kdpan-'+k,onclick:()=>sekmeSec(b,k)},ad[k])));
+  sek.addEventListener('keydown',e=>{const y=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!y)return;const s=[...sek.children],j=(s.indexOf(document.activeElement)+y+s.length)%s.length;s[j].focus();sekmeSec(b,s[j].dataset.k);});
+  /* .kdyer: "Desteye ekle" (magic-deste.js) ilk .buybox'un arkasına gelir → sekmelerin üstünde görünür */
+  sag.prepend(el('div',{class:'buybox kdyer'}),sek,pan.fiyat,pan.bilgi,pan.ilan);
+  b.append(bar);
+  const fiyatli=!OZET||mainValue(OZET.c[c[14]]);
+  sekmeSec(b,sonKart===i&&sonSekme?sonSekme:fiyatli?'fiyat':'bilgi');sonKart=i;
+}
+const _o=window.openCardNow;
+window.openCardNow=function(i){const acik=$('#modal').classList.contains('on');if(!acik)sonSekme=null;const r=_o.apply(this,arguments);try{detaySade(i);}catch(e){console.warn('detaySade',e);}return r;};
+document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest('.kbbasfiyat'),b=$('#modalBody');if(f&&b.querySelector('.kdsek'))sekmeSec(b,'fiyat');},true);
+
+/* ---------- aramada resimli öneriler ---------- */
+(function(){
+  const q=$('#cq');if(!q)return;const kap=q.closest('.card');kap.style.position='relative';
+  const kutu=el('div',{id:'kbOneri',hidden:''});kap.append(kutu);let t=0,sec=-1;
+  const kapat=()=>{clearTimeout(t);kutu.hidden=true;sec=-1;};
+  function yaz(){const s=q.value.toLowerCase().trim().replace(/\s+/g,' ');
+    if(!CAT||document.activeElement!==q||s.length<(/[^\u0000-ɏ]/.test(s)?1:2)){kapat();return;}
+    const par=s.split(' '),setler=[];
+    if(catSet===null)for(let i=CAT.sets.length-1;i>=0&&setler.length<40;i--){const x=CAT.sets[i],a=x[1].toLowerCase();if(setDil(x)===DIL&&par.every(p=>a.includes(p)))setler.push(i);}
+    setler.sort((a,b)=>ozMu(CAT.sets[a])-ozMu(CAT.sets[b])||(CAT.sets[b][1].toLowerCase()===s)-(CAT.sets[a][1].toLowerCase()===s));
+    const en=[];for(const i of catRes){const c=CAT.cards[i],mv=OZET?mainValue(OZET.c[c[14]]):null;
+      const p=(ozMu(setOf(c))?0:4)+(CAT.keys[i].startsWith(s)?2:0)+(STOCKMAP[c[14]]?1:0),v=mv?mv.tl:0;
+      if(en.length<6||p>en[5].p||p===en[5].p&&v>en[5].v){en.push({i,p,v});en.sort((a,b)=>b.p-a.p||b.v-a.v);if(en.length>6)en.pop();}}
+    if(!en.length&&!setler.length){kapat();return;}
+    const git=f=>()=>{kapat();q.blur();f();};
+    kutu.replaceChildren(...setler.slice(0,2).map(i=>{const x=CAT.sets[i],l=x[5]||setKapak(i);return el('button',{type:'button',onclick:git(()=>openSet(i))},l?pxImg(l,96,80,{alt:'',class:'setimg'}):null,el('span',{class:'o'},el('span',{text:x[1]}),el('span',{class:'muted small',text:'Set · '+CAT.setKartlari[i].kartlar.length+' kart'})));}),
+      ...en.map(({i,v})=>{const c=CAT.cards[i],st=STOCKMAP[c[14]];return el('button',{type:'button',onclick:git(()=>openCard(i))},miniImg(c),el('span',{class:'o'},el('span',{text:c[0]}),el('span',{class:'muted small',text:setOf(c)[1]+' · #'+c[2]+(st?' · satışta '+tl(st.min):'')})),v?el('span',{class:'f',text:tlx(v)}):null);}),
+      catRes.length>en.length?el('button',{type:'button',class:'tum',onclick:git(()=>{})},'Tüm sonuçları gör ('+catRes.length.toLocaleString('tr-TR')+')'):'');
+    sec=-1;kutu.style.top=(q.getBoundingClientRect().bottom-kap.getBoundingClientRect().top-kap.clientTop+6)+'px';kutu.style.maxHeight=Math.max(230,Math.min(470,innerHeight-q.getBoundingClientRect().bottom-(innerWidth<=760?84:20)))+'px';kutu.hidden=false;kutu.scrollTop=0;}
+  q.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(yaz,190);});
+  q.addEventListener('focus',()=>{if(q.value.trim().length>1){clearTimeout(t);t=setTimeout(yaz,60);}});
+  q.addEventListener('keydown',e=>{const s=[...kutu.querySelectorAll('button')];
+    if(e.key==='Escape'&&!kutu.hidden){e.stopPropagation();kapat();}
+    else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&!kutu.hidden&&s.length){e.preventDefault();sec=(sec+(e.key==='ArrowDown'?1:-1)+s.length)%s.length;s.forEach((x,j)=>x.classList.toggle('sec',j===sec));s[sec].scrollIntoView({block:'nearest'});}
+    else if(e.key==='Enter'){if(!kutu.hidden&&sec>=0)s[sec].click();else{kapat();q.blur();}}});
+  document.addEventListener('pointerdown',e=>{if(!kutu.hidden&&e.target!==q&&!kutu.contains(e.target))kapat();});
+  for(const f of ['go','dilDegistir']){const o=window[f];window[f]=function(){kapat();return o.apply(this,arguments);};}
+})();
+
+/* ---------- telefon: 5 düğmeli alt menü; Takas, Rehber, Desteler, Yönetim ve profil "Daha fazla" içinde, profil ayrıca üstte ---------- */
+(function(){
+  const nav=document.querySelector('header nav'),bar=document.querySelector('header .bar'),prof=$('#navProfil');if(!nav||!bar||!prof)return;
+  const yazi=b=>b.textContent.replace(/^[^\p{L}]+/u,'').trim();
+  const IK={profil:'👤',takas:'🔁',deste:'🗂️',rehber:'📖',yonetim:'🛡️'};
+  const ic=el('div',{class:'ic',role:'menu'}),kat=el('div',{id:'kbDaha'},ic);document.body.append(kat);
+  const daha=el('button',{type:'button',id:'navDaha','aria-haspopup':'menu','aria-expanded':'false'},'Daha fazla');nav.append(daha);
+  const gor=()=>{const v=document.querySelector('.view.on');daha.classList.toggle('on',!!v&&v.id.slice(2) in IK);};
+  const ac=a=>{kat.classList.toggle('on',a);daha.setAttribute('aria-expanded',a);if(a)ic.replaceChildren(...Object.keys(IK).map(k=>nav.querySelector('button[data-v="'+k+'"]')).filter(b=>b&&b.style.display!=='none').map(b=>el('button',{type:'button',role:'menuitem',class:b.classList.contains('on')?'on':'',onclick:()=>{ac(false);b.click();}},IK[b.dataset.v]+' ',yazi(b))));};
+  daha.addEventListener('click',()=>ac(!kat.classList.contains('on')));
+  kat.addEventListener('click',e=>{if(e.target===kat)ac(false);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')ac(false);});
+  const ust=el('button',{type:'button',id:'kbProfilUst',onclick:()=>prof.click()});
+  const esit=()=>{const s=prof.textContent.trim();ust.setAttribute('aria-label',yazi(prof)||'Profil');ust.replaceChildren(el('i',{style:'font-style:normal;display:inline-flex'},'👤'),el('span',{text:s.replace(/^👤\s*/u,'')}));};
+  esit();new MutationObserver(esit).observe(prof,{childList:true,characterData:true,subtree:true});
+  const yer=()=>{const k=bar.querySelector('.kbtemalar');if(k){k.after(ust);ust.style.order=getComputedStyle(k).order;}else bar.append(ust);};yer();addEventListener('load',yer);
+  const _g=window.go;window.go=function(){ac(false);const r=_g.apply(this,arguments);gor();return r;};gor();
+})();
+})();
 </script>
 </body>
 </html>

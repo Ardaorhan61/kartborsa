@@ -670,6 +670,9 @@ Arda kapattı; "devam" yazınca buradan sürer. Bu oturumda yapılanlar: genel k
 - Actions: son 24 saatte hata yok; fiyat, Magic, Card Rush, yedek başarılı, güvenlik izleme 15/15. Açık güvenlik kaydı yok.
 - Fiyatsız (enerji hariç): EN 6 (aynı), JA 1.222 → 1.220, Cyberpunk 14 (aynı), Magic 1.568 → 1.587, özel koleksiyonlar 166 (yeni).
 - Güvenlik (Supabase): 26 saatte olay 0, cron hatası 0, RLS kapalı tablo 0, anon yazma yetkisi 0, yeni hesap 0, anonim hesap 1 (bilinen). Auth ayar sayfası bu kez açılmadı. E-posta gönderilmedi.
+- Otomatik görev (aynı saatte, 13:31–13:45 TR) ekleri: Auth ayarları da kontrol edildi — anonim giriş kapalı, manual linking kapalı, e-posta onayı açık, şifre ≥8 + harf ve rakam. "guvenlik" issue'ları #1–#5 kapalı, yeni yok.
+- Katalog: EN 21.019 / 182 set, JA 23.113 / 255, Cyberpunk 528 / 14, Magic 111.137 / 1.008 (+19), özel 5.256 / 50. Resimsiz 0 (EN'de boş resim alanı kimlikten üretilir), kartsız set 0; logosuz JA MCD02/MCD10 + Cyberpunk 14 (bilinen). Nadirliksiz EN 280, JA 1.250 (aynı). Scryfall'da eksik fiziksel set yok.
+- Fiyat araması: Scryfall'da 1.587 Magic kartının hiçbirinde fiyat yok; EN 6 kart TCGdex'te fiyatsız (Pokémon TCG API 500 verdi); Cyberpunk 14 kartın TCGplayer'da Market Price'ı yok (yalnız tek satıcı ilanları: 718556 $12.000, 729981 ve 729982 $400 → satış olmadığı için yazılmadı). Yeni yazılan fiyat 0; süresi yarın dolacak cp-24860-715247 (Adam Smasher promo, $29,49) TCGplayer sayfasında yeniden doğrulandı, tarihi yenilendi (ek_fiyat.json kaydı 14 gün geçerli; bir sonraki yenileme en geç 29 Aralık).
 
 ### ⏸ 15 Aralık 2026 – DEVAM NOKTASI
 Özel koleksiyonlar bitti ve yayında. Açık işler: Arda'nın gerçek hesapla telefonda/iPad'de denemesi; ME07 Flowing Fists (6 Şubat 2027); Resend anahtarı, IBAN, PayTR başvurusu (Arda'da).

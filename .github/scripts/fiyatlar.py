@@ -391,7 +391,7 @@ for sid, lst in by_set.items():
         if not t and not m and (prev.get("t") or prev.get("m")) and yakin(prev):
             # bu çalıştırmada fiyat gelmedi: son bilinen fiyat korunur
             eski = True
-            for k in ("t", "v", "tu", "m", "mu"):
+            for k in ("t", "v", "tu", "m", "mu", "tc", "url"):
                 if k in prev:
                     rec[k] = prev[k]
         if t:
@@ -420,6 +420,8 @@ for cid, v in old_ozet.items():
         ozet[cid] = v
 # ---- son çare: fiyatı hâlâ olmayan kartlar için TCGplayer'ın günlük dökümü (tcgcsv.com, kategori 3) ----
 # Şart: aynı set (adla), aynı kart numarası ve aynı kart adı; aynı numarada birden çok ürün varsa doldurulmaz.
+# Bugün fiyatı gelmediği için eski fiyatı korunan, yalnız TCGplayer fiyatlı kartlar da buradan tazelenir
+# (16.12.2026: mep-111…117 bir kez fiyatlanıp 4 Aralık'ta donmuştu).
 TCGCSV = "https://tcgcsv.com/tcgplayer/3"
 TCGCSV_ALT = {"Normal": "normal", "Holofoil": "holofoil", "Reverse Holofoil": "reverseHolofoil",
               "1st Edition Holofoil": "1stEditionHolofoil", "1st Edition": "1stEditionNormal",
@@ -449,9 +451,19 @@ def tc_ad_genis(s):
 
 try:
     eksik_set = {}
+    _dosya = {}
+
+    def bayat(cid):
+        sid = cid.rsplit("-", 1)[0]
+        if sid not in _dosya:
+            _dosya[sid] = load(f"{OUT}/set/{sid}.json", {"c": {}}).get("c", {})
+        rec = _dosya[sid].get(cid) or {}
+        h = rec.get("h") or []
+        return bool(rec.get("t") and not rec.get("m") and h and h[-1][0] < TODAY)
+
     for x in site.get("cards", []):
         cid = x[-1]
-        if cid not in ozet:
+        if cid not in ozet or bayat(cid):
             eksik_set.setdefault(cid.rsplit("-", 1)[0], []).append((cid, x[0], x[2]))
     if eksik_set:
         gruplar = {}

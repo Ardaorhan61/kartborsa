@@ -264,7 +264,7 @@ def kart_yap(sid, k, on=''):
     nd = b[1] if b else ''
     nk = re.sub(r'[^0-9A-Za-z]', '', no) or 'x'
     return [ja, None, sade(no), nd, kategori(ad, ja), '', '', '', '', [], [], [], '', r, f'{sid}-{on}{nk}', ad, 'pl'], \
-        (b[2] if b else None)
+        ((b[2], b[3]) if b and b[2] is not None else None)
 
 
 fiyat = {}
@@ -280,7 +280,7 @@ for c, sid, h in tcg_detay:
         c[0] = b[0]
         detay_ad += 1
     if b[2] is not None and c[14] not in fiyatli:
-        fiyat.setdefault(sid, {})[c[14]] = b[2]
+        fiyat.setdefault(sid, {})[c[14]] = (b[2], b[3])
         detay_fiyat += 1
 print(f'TCGdex kartları: nadirlik {detay_nadir}, Japonca ad {detay_ad}, fiyat {detay_fiyat} tamamlandı', flush=True)
 for si, sid, k in tcg_ek:
@@ -336,14 +336,14 @@ say = 0
 for sid, kartlar in fiyat.items():
     yol = f'{VERI}/set/{sid}.json'
     dosya = load(yol, {'u': TODAY, 'c': {}})
-    for cid, eur in kartlar.items():
+    for cid, (eur, gun) in kartlar.items():   # gun: Pokellector sayfasının okunduğu gün (sitede fiyat tarihi olarak görünür)
         if cid in dosya['c'] and dosya['c'][cid].get('pl') is None:
             continue  # TCGdex fiyatı varsa ona dokunma
         hist = [h for h in dosya['c'].get(cid, {}).get('h', []) if h[0] != TODAY]
         if not hist or hist[-1][2] != eur:
             hist.append([TODAY, None, eur])
         hist = hist[-400:]
-        dosya['c'][cid] = {'h': hist, 'm': [None, None, eur, None, None, None, None], 'mu': TODAY.replace('-', '/'),
+        dosya['c'][cid] = {'h': hist, 'm': [None, None, eur, None, None, None, None], 'mu': gun.replace('-', '/'),
                            'pl': 1}
         once = hist[-2] if len(hist) >= 2 else [None, None, None]
         ozet['c'][cid] = [None, eur, None, None, once[1], once[2], once[0]]

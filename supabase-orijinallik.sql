@@ -44,6 +44,7 @@ create or replace function public.listings_orj() returns trigger language plpgsq
 declare yeniden boolean; neden text[] := '{}'; kok text; u text; k text; iz text; yon boolean := public.kb_yonetici_mi();
 begin
   if tg_op = 'UPDATE' and (auth.uid() is null or current_setting('kb.orj', true) = '1' or (yon and new.owner <> auth.uid()) or (yon and new.orj in ('onay','red') and new.orj is distinct from old.orj)) then
+    if new.orj = 'onay' and new.orj_ozet is not null then new.orj_ozet := new.orj_ozet - 'neden'; end if;  -- inceleme sebebi alıcıya görünmesin
     return new;  -- yönetici kararı ya da veritabanının kendi işi
   end if;
   if tg_op = 'INSERT' then
@@ -144,3 +145,7 @@ end $f$;
 revoke all on function public.sikayet_orj() from public, anon, authenticated;
 drop trigger if exists sikayet_orj on public.sikayetler;
 create trigger sikayet_orj after insert on public.sikayetler for each row execute function public.sikayet_orj();
+
+-- incelemedeki ya da reddedilmiş ilanı ve fotoğraflarını yalnız sahibi ve yönetici okuyabilir (eskiden kural "herkes okur: true" idi)
+drop policy if exists "herkes okur" on public.listings;
+create policy "herkes okur" on public.listings for select using (status <> 'inceleme' or owner = auth.uid() or public.kb_yonetici_mi());

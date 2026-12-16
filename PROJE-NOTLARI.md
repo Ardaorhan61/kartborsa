@@ -738,3 +738,12 @@ Kod: index.html sonunda `<style id="sade-2026">` + `<script id="sade-2026-js">`,
 - Son 24 saatte hatalı iş yok; fiyat, Magic, Card Rush ve yedek bugünün. Açık güvenlik kaydı yok. Ana sayfa: 404 yok. Supabase denetimi yapılmadı.
 - Fiyatsız (enerji hariç): EN 6, JA 1.209 (dün 1.220), Cyberpunk 14, özel 163 (dün 166).
 - Açık: supabase-orijinallik.sql Arda'nın onayını bekliyor.
+
+## 16 Aralık 2026 — Ziyaretçi sayacı (yalnız Arda görür) + orijinallik şartı AÇILDI (Arda ikisini de onayladı)
+- **Sayaç:** `supabase-ziyaret.sql` çalıştırıldı. `kb_ziyaret_sayac` (gün, olay: ziyaret / yeni / uye, kaynak, cihaz, sayı): yalnız toplam; IP, kullanıcı, kimlik yok. Yazma `kb_say()` (anon açık, günde en çok 60 farklı kaynak); okuma yalnız `kb_ziyaret_ozet()` ve yalnız ArdaOrhan61 uuid'si (başka yönetici eklense bile göremez). Arda "sadece benim şahsi hesabıma" dedi → bu kuralı gevşetme.
+- Site: index.html sonunda `ziyaret-js`; Yönetim → "📈 Ziyaretçiler" (ME===ZY_SAHIP). Kaynak `?k=instagram-reklam` gibi bağlantıdan (adresten silinir) ya da geldiği siteden. Arda'nın girişleri sayılmaz (kb_sayma). Statik /kart, /set sayfalarının kendisi sayılmaz; oradan siteye geçen "Kart ve set sayfaları" olur. Biri sayıları bilerek şişirebilir (kimlik tutulmadığı için engellenemez), okuyamaz.
+- **Orijinallik:** `supabase-orijinallik.sql` (2. sürüm) çalıştırıldı; derecesiz tek kart ilanı fotoğraflı kontrolsüz açılamaz. Ek: `listings` okuma kuralı artık incelemedeki ilanı yalnız sahibine ve yöneticiye gösterir (eskiden herkes okuyabiliyordu); onayda inceleme sebebi silinir. Önce geri alınan denemeyle gerçek veritabanında sınandı: 15 kontrolün hepsi doğru. Eski 5 ilan yayında kaldı.
+- Geri almak: `drop trigger listings_orj on public.listings;` (site ilan formundaki şartı sütunu gördükçe ister; tam geri alma için orj_foto sütunu da kaldırılmalı).
+- gizlilik.html, kvkk.html, kosullar.html güncellendi (sayaç, kontrol fotoğrafları, "yayından önce denetlemeyiz" cümlesi düzeltildi).
+- **Güvenlik izleme bugün ~12:30 TR'de bilinen uyarı üretir** (RLS politikaları, tablo, fonksiyon, yetki) = bu kurulum.
+- Denenmedi: gerçek hesapla telefondan fotoğraflı ilan verme ve Ziyaretçiler sekmesini açma (Arda deneyecek).

@@ -2162,7 +2162,7 @@ async function googleButton(gbox,msg){
     msg.style.color='';msg.textContent='Google ile giriş yapılıyor…';
     try{
       const{data:cur}=await SB.auth.getSession();if(cur.session&&cur.session.user.is_anonymous)await SB.auth.signOut();
-      const r=await SB.auth.signInWithIdToken({provider:'google',token:resp.credential,nonce:raw});if(r.error)throw r.error;
+      const r=await SB.auth.signInWithIdToken({provider:'google',token:resp.credential,nonce:raw});if(r.error)throw r.error;if(window.kbSay&&Date.now()-Date.parse(r.data.user.created_at)<180000)kbSay('uye');
       USER=r.data.user;ME=USER.id;await loadMine();
       let yeni=false;
       if(!PROFILE){const md=USER.user_metadata||{};const nm=String(md.full_name||md.name||(USER.email||'').split('@')[0]||'Kullanıcı').slice(0,40);
@@ -2236,6 +2236,7 @@ function authForm(area){
         await temizle();
         const r=await SB.auth.signUp({email:E,password:pw.value,options:{data:{ad:A,soyad:S,kullanici_adi:K,sehir:sehir.value.trim()||null},emailRedirectTo:location.origin+location.pathname}});
         if(r.error)throw r.error;
+        if(r.data.user&&(r.data.user.identities||[]).length&&window.kbSay)kbSay('uye');
         if(!r.data.session){card.innerHTML='';card.append(el('h2',{text:'📧 E-postanı onayla'}),el('p',{},E+' adresine bir onay bağlantısı gönderdik. Bağlantıya tıkladıktan sonra "Giriş Yap" ile girebilirsin; profilin kendiliğinden oluşturulacak.'),
           el('button',{class:'btn',type:'button',onclick:()=>{mode='giris';draw();}},'Giriş Yap\'a git'));return;}
         USER=r.data.session.user;ME=USER.id;await profilTamamla();await loadMine();updateNav();refreshAll();toast('Hoş geldin '+A+'! 🎉');profTab='ayarlar';drawProfil();
@@ -3919,8 +3920,9 @@ let GR=null;const GR_KOK='https://raw.githubusercontent.com/Ardaorhan61/kartbors
 const GR_REHBER=[
   ['Önce ücretsiz paylaşım, sonra reklam','Her gün "Günün kartı"nı gönderi, "Bu kart kaç TL?"yi hikaye olarak paylaş. İki hafta sonunda en çok kaydedilen ve paylaşılan gönderi, reklama dönüştüreceğin gönderidir.'],
   ['Neyi öne çıkar','Sitede ilan sayısı azken "kart satın al" diye reklam verme; gelen kişi boş raf görür. "Kartın kaç TL?" ve "Kartını kamerayla tara" herkesin hemen işine yarar.'],
+  ['Sonucu ölç','Reklamın bağlantısına "Ziyaretçiler" sekmesindeki hazır adresi yapıştır. Böylece hangi reklamın kaç ziyaret ve kaç kayıt getirdiğini görürsün.'],
   ['Küçük bütçeyle dene','Günlük küçük bir bütçeyle 7 gün, iki farklı görsel yayınla. Ortasında değiştirme. Sonunda tıklama başına maliyeti yüksek olanı kapat, diğerini sürdür.'],
-  ['Kime göster','Türkiye, 18 yaş ve üstü; ilgi alanı: Pokémon Ticaret Kart Oyunu, Magic: The Gathering, koleksiyonculuk. Amaç olarak "Trafik" seç, bağlantıya kartborsa.com yaz.'],
+  ['Kime göster','Türkiye, 18 yaş ve üstü; ilgi alanı: Pokémon Ticaret Kart Oyunu, Magic: The Gathering, koleksiyonculuk. Amaç olarak "Trafik" seç, bağlantıya hazır reklam adresini yapıştır.'],
   ['Ücretli reklamda kart resmi kullanma','Kart çizimleri ve oyun logoları başkasının markası; reklam reddedilebilir ya da şikâyet gelebilir. Ücretli reklam için bu sayfadaki sarı görselleri ya da kendi çektiğin videoyu kullan. Resmî ya da onaylı bir Pokémon sitesi gibi görünme.'],
   ['Asla yazma','"Kesin kazanç", "yatırım fırsatı", "değeri artacak", "%100 orijinal". Fiyat yazdığında kaynağı ve tarihi görselde kalsın.'],
   ['Tanınan hesaplarla çalışırsan','Para ya da ücretsiz kart verdiğin kişi paylaşımında "reklam" ya da "iş birliği" yazmak zorunda. Yazmasını sen de iste; sorumluluk ikinizde.']
@@ -3943,7 +3945,7 @@ async function gunlukCiz(kutu,secili){
   const blok=(baslik,alt,gs,ms)=>el('section',{class:'gr-b'},el('div',{class:'gr-bb'},el('h4',{text:baslik}),el('span',{class:'small muted',text:alt})),el('div',{class:'gr-ic'},el('div',{class:'gr-gs'},...gs),el('div',{class:'gr-ms'},...ms)));
   G.paylasim.forEach(p=>c.append(blok(p.saat+' · '+p.ad,p.yer,p.ikili?[gorsel(p.gonderi,'Soru'),gorsel(p.hikaye,'Cevap')]:[gorsel(p.gonderi,'Gönderi (4:5)'),gorsel(p.hikaye,'Hikaye (9:16)')],[metin('Paylaşım metni',p.metin)])));
   const U=G.ucretli;
-  if(U)c.append(blok('Ücretli reklam','Kart resmi içermez; Instagram, Facebook ve TikTok reklamı için',[gorsel(U.gonderi,'Akış (4:5)'),gorsel(U.hikaye,'Hikaye ve Reels (9:16)')],[metin('Ana metin',U.metin),metin('Başlık',U.baslik),metin('Açıklama',U.aciklama),metin('Bağlantı',U.adres)]));
+  if(U)c.append(blok('Ücretli reklam','Kart resmi içermez; Instagram, Facebook ve TikTok reklamı için',[gorsel(U.gonderi,'Akış (4:5)'),gorsel(U.hikaye,'Hikaye ve Reels (9:16)')],[metin('Ana metin',U.metin),metin('Başlık',U.baslik),metin('Açıklama',U.aciklama),...(ME===ZY_SAHIP?ZY_BAG.slice(0,2).map(([k,a])=>metin('Bağlantı: '+a,zyAdres(k))):[metin('Bağlantı',U.adres)])]));
   if(G.diger&&G.diger.length)c.append(el('details',{class:'gr-d'},el('summary',{text:'Diğer oyunların yükselenleri'}),...G.diger.map(p=>blok(p.ad,'Instagram gönderi',[gorsel(p.gonderi,'Gönderi (4:5)')],[metin('Paylaşım metni',p.metin)]))));
   c.append(el('details',{class:'gr-d'},el('summary',{text:'Reklam nasıl yapılır?'}),el('ol',{class:'gr-r'},...GR_REHBER.map(([b,t])=>el('li',{},el('b',{text:b}),el('div',{text:t}))))));
 }
@@ -3971,7 +3973,7 @@ const KB_YONETICILER=['3ce1d5d7-d228-41fd-829a-e3ac58c08d26'];
 let YONETICI=false,_ymKimin=null,_ymSekme='ozet';
 async function yoneticiKontrol(){
   const kim=USER?USER.id:null;if(kim===_ymKimin)return YONETICI;_ymKimin=kim;YONETICI=false;
-  if(kim&&SB){try{const r=await SB.rpc('kb_yonetici_mi');YONETICI=r.data===true;}catch(e){}}
+  if(kim&&SB){try{const r=await SB.rpc('kb_yonetici_mi');YONETICI=r.data===true;if(YONETICI)localStorage.setItem('kb_sayma','1');}catch(e){}}
   const b=document.getElementById('navYonetim');if(b)b.style.display=YONETICI?'':'none';
   if(!YONETICI&&document.getElementById('v-yonetim').classList.contains('on'))go('katalog');
   return YONETICI;
@@ -4002,9 +4004,10 @@ async function drawYonetim(){
   const area=document.getElementById('ymArea');if(!area)return;area.innerHTML='';
   if(!(await yoneticiKontrol())){area.append(el('div',{class:'card muted',text:'Bu sayfa sadece yöneticiye açık.'}));return;}
   const sekmeler=[['ozet','📊 Özet'],['kullanici','👥 Kullanıcılar'],['ilan','🃏 İlanlar'],['yorum','⭐ Yorumlar'],['takas','🔁 Takas / Aranan'],['magaza','🏪 Mağazalar'],['orj','🛡 Orijinallik'],['sikayet','🚩 Şikayetler'],['rapor','📣 Günlük reklam']];
+  if(ME===ZY_SAHIP)sekmeler.splice(1,0,['ziyaret','📈 Ziyaretçiler']);else if(_ymSekme==='ziyaret')_ymSekme='ozet';
   const t=el('div',{class:'ymtab'});sekmeler.forEach(([k,a])=>t.append(el('button',{type:'button',class:k===_ymSekme?'on':'',onclick:()=>{_ymSekme=k;drawYonetim();},text:a})));
   const ic=el('div',{class:'card'},el('div',{class:'muted',text:'Yükleniyor…'}));area.append(t,ic);
-  try{await ({ozet:ymOzet,kullanici:ymKullanicilar,ilan:ymIlanlar,yorum:ymYorumlar,takas:ymTakas,magaza:ymMagazalar,orj:ic=>window.ymOrijinallik(ic),sikayet:ic=>window.ymSikayetler(ic),rapor:async ic=>{GR=null;await gunlukCiz(ic);}}[_ymSekme])(ic);}
+  try{await ({ozet:ymOzet,ziyaret:ymZiyaret,kullanici:ymKullanicilar,ilan:ymIlanlar,yorum:ymYorumlar,takas:ymTakas,magaza:ymMagazalar,orj:ic=>window.ymOrijinallik(ic),sikayet:ic=>window.ymSikayetler(ic),rapor:async ic=>{GR=null;await gunlukCiz(ic);}}[_ymSekme])(ic);}
   catch(e){ic.innerHTML='';ic.append(el('div',{class:'muted',text:'Yüklenemedi: '+((e&&e.message)||e)}));}
 }
 async function ymOzet(ic){
@@ -6075,6 +6078,55 @@ function kur(){if(document.getElementById('kbDilBtn'))return true;var bar=docume
   k.insertBefore(b,k.firstChild);return true;}
 if(!kur()){var n=0,t=setInterval(function(){if(kur()||++n>80)clearInterval(t);},250);}
 })();
+</script>
+<style id="ziyaret-css">
+.zy h4{margin:22px 0 8px;font-size:16px}
+.zy-g{display:flex;align-items:flex-end;gap:3px;height:150px;border-bottom:1px solid var(--line)}.zy-g>div{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end}.zy-g i{display:block;width:100%;background:var(--accent);border-radius:3px 3px 0 0;min-height:0}
+.zy-e{display:flex;justify-content:space-between;margin-top:4px}
+.zy table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.zy td,.zy th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}.zy td:first-child,.zy th:first-child{text-align:left}.zy th{font-weight:600;font-size:13px;color:var(--muted)}
+.zy-b{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}.zy-b>div{min-width:0}.zy-b code{display:block;overflow-wrap:anywhere;font-size:13px;color:var(--muted)}
+</style>
+<script id="ziyaret-js">
+/* ---------- Ziyaretçi sayacı: kişi değil günlük toplam (supabase-ziyaret.sql). Sayıları yalnız site sahibi görür; kural veritabanında. ---------- */
+const ZY_SAHIP='3ce1d5d7-d228-41fd-829a-e3ac58c08d26';
+const ZY_BAG=[['instagram-reklam','Instagram reklamı'],['tiktok-reklam','TikTok reklamı'],['instagram-profil','Instagram profili'],['tiktok-profil','TikTok profili'],['hikaye','Instagram hikayesi'],['whatsapp','WhatsApp ve gruplar'],['google-reklam','Google reklamı']];
+const ZY_AD=Object.assign(Object.fromEntries(ZY_BAG),{dogrudan:'Doğrudan (adresi yazan ya da uygulamadan)',google:'Google araması',arama:'Diğer arama siteleri','kart-sayfasi':'Kart ve set sayfaları',instagram:'Instagram (bağlantısı işaretsiz)',tiktok:'TikTok (bağlantısı işaretsiz)',facebook:'Facebook',youtube:'YouTube',x:'X (Twitter)',diger:'Diğer siteler'});
+const zyAdres=k=>'https://www.kartborsa.com/?k='+k;
+(function(){
+  const u=new URL(location.href),p=(u.searchParams.get('k')||u.searchParams.get('utm_source')||'').toLowerCase();let k='';
+  if(/^[a-z0-9-]{1,24}$/.test(p))k=p;
+  if(u.searchParams.has('k')){u.searchParams.delete('k');try{history.replaceState(history.state,'',u);}catch(e){}}
+  if(!k){let h='',y='';try{const r=new URL(document.referrer);h=r.hostname;y=r.pathname;}catch(e){}
+    k=!h?'dogrudan':/(^|\.)kartborsa\.com$/.test(h)?(/^\/(kart|set|rehber)\b/.test(y)?'kart-sayfasi':'dogrudan'):/(^|\.)google\./.test(h)?'google':/bing|yandex|duckduckgo|yahoo|ecosia/.test(h)?'arama':/instagram/.test(h)?'instagram':/tiktok/.test(h)?'tiktok':/facebook|fb\.com/.test(h)?'facebook':/youtu/.test(h)?'youtube':/(^|\.)(t\.co|x\.com|twitter\.com)$/.test(h)?'x':/whatsapp|wa\.me/.test(h)?'whatsapp':'diger';}
+  let ilk=false,yeni=false;
+  try{ilk=!sessionStorage.getItem('kb_zk');if(ilk)sessionStorage.setItem('kb_zk',k);else k=sessionStorage.getItem('kb_zk');yeni=+(localStorage.getItem('kb_ziyaret')||0)<=1;}catch(e){}
+  const cihaz=/iPad|Tablet/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)||(/Android/i.test(navigator.userAgent)&&!/Mobile/i.test(navigator.userAgent))?'tablet':/iPhone|iPod|Android|Mobile/i.test(navigator.userAgent)?'telefon':'bilgisayar';
+  const sayma=()=>{try{return !/(^|\.)kartborsa\.com$/.test(location.hostname)||navigator.webdriver||/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent)||localStorage.getItem('kb_sayma')==='1';}catch(e){return true;}};
+  window.kbSay=olay=>{if(sayma())return;try{fetch(SUPABASE_URL+'/rest/v1/rpc/kb_say',{method:'POST',keepalive:true,headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_olay:olay,p_kaynak:k,p_cihaz:cihaz})}).catch(()=>{});}catch(e){}};
+  if(!ilk)return;
+  const say=()=>{kbSay('ziyaret');if(yeni)kbSay('yeni');};
+  let oturum=false;try{oturum=!!localStorage.getItem('kb_auth');}catch(e){}
+  if(!oturum)say();else setTimeout(async()=>{try{await yoneticiKontrol();}catch(e){}say();},5000);   // site sahibinin kendi girişleri sayılmaz
+})();
+async function ymZiyaret(ic){
+  const r=await SB.rpc('kb_ziyaret_ozet');if(r.error)throw r.error;ic.innerHTML='';
+  const S=r.data.satir,bugun=r.data.bugun,gunAdi=n=>{const d=new Date(bugun+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-n);return d.toISOString().slice(0,10);};
+  const top=(olay,bas,bit=0,f=()=>true)=>{const a=gunAdi(bas),b=gunAdi(bit);return S.reduce((t,x)=>t+(x[1]===olay&&x[0]>=a&&x[0]<=b&&f(x)?x[4]:0),0);};
+  const sy=n=>n.toLocaleString('tr-TR'),k=(n,a)=>el('div',{},el('b',{text:sy(n)}),el('span',{class:'muted small',text:a}));
+  const c=el('div',{class:'zy'});ic.append(c);
+  c.append(el('div',{class:'muted small',style:'margin-bottom:12px',text:'Bu sekmeyi ve sayıları yalnız senin hesabın görür. Kendi girişlerin sayılmaz. Sayım 16 Aralık 2026\'da başladı.'}),
+    el('div',{class:'ymstat'},k(top('ziyaret',0),'bugün ziyaret'),k(top('ziyaret',1,1),'dün ziyaret'),k(top('ziyaret',6),'son 7 gün ziyaret'),k(top('ziyaret',29),'son 30 gün ziyaret'),k(top('yeni',29),'son 30 gün ilk kez gelen'),k(top('uye',29),'son 30 gün kayıt')));
+  const G=Array.from({length:30},(_,i)=>{const n=29-i;return [gunAdi(n),top('ziyaret',n,n)];}),enb=Math.max(1,...G.map(g=>g[1]));
+  const tr=g=>new Date(g+'T12:00:00Z').toLocaleDateString('tr-TR',{day:'numeric',month:'short'});
+  c.append(el('h4',{text:'Günlük ziyaret'}),el('div',{class:'zy-g',role:'img','aria-label':'Son 30 günün günlük ziyaret sayısı'},...G.map(g=>el('div',{title:tr(g[0])+': '+sy(g[1])},el('i',{style:'height:'+(g[1]/enb*100)+'%'})))),
+    el('div',{class:'zy-e small muted'},el('span',{text:tr(G[0][0])}),el('span',{text:'en yüksek gün: '+sy(enb===1&&!G.some(g=>g[1])?0:enb)}),el('span',{text:'bugün'})));
+  const tablo=(baslik,i,ad)=>{const a=[...new Set(S.filter(x=>x[0]>=gunAdi(29)).map(x=>x[i]))].map(v=>[v,...['ziyaret','yeni','uye'].map(o=>top(o,29,0,x=>x[i]===v))]).sort((x,y)=>y[1]-x[1]||y[3]-x[3]);
+    c.append(el('h4',{text:baslik}));if(!a.length){c.append(el('div',{class:'muted',text:'Henüz ziyaret sayılmadı.'}));return;}
+    c.append(el('table',{},el('thead',{},el('tr',{},...['','Ziyaret','İlk kez','Kayıt'].map(t=>el('th',{text:t})))),el('tbody',{},...a.map(x=>el('tr',{},el('td',{text:ad(x[0])}),...x.slice(1).map(n=>el('td',{text:sy(n)})))))));};
+  tablo('Nereden geldiler? (30 gün)',2,v=>ZY_AD[v]||v);tablo('Hangi cihazdan? (30 gün)',3,v=>({telefon:'Telefon',tablet:'Tablet',bilgisayar:'Bilgisayar'})[v]);
+  c.append(el('h4',{text:'Reklam ve profil bağlantıların'}),el('div',{class:'muted small',text:'Her yere kendi bağlantısını koy; gelenler yukarıdaki tabloda ayrı görünür.'}),
+    ...ZY_BAG.map(([a,b])=>el('div',{class:'zy-b'},el('div',{},el('b',{text:b}),el('code',{text:zyAdres(a)})),el('button',{class:'btn sec',type:'button',onclick:()=>grKopyala(zyAdres(a)),text:'Kopyala'}))));
+}
 </script>
 </body>
 </html>

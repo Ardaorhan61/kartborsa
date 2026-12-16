@@ -724,3 +724,17 @@ Kod: index.html sonunda `<style id="sade-2026">` + `<script id="sade-2026-js">`,
 - **YENİ METİN EKLENİNCE (önemli):** `python3 .github/i18n/eksik.py` çevrilmemiş Türkçe metinleri listeler → `.github/i18n/en.json`'a çevirisiyle ekle → `python3 .github/i18n/uret.py` (dil-en.js'i yeniden üretir; dil-en.js elle düzenlenmez). Rehber metni değişirse `rehber_en.json` da güncellenmeli (uret.py uyarır). Çevrilmeyen metin İngilizce sayfada Türkçe görünür, site bozulmaz. Günlük kontrole eklenmeli.
 - Test (yerel, 4 kat yavaş CPU dahil): 1280 ve 390 px, Kartlar / set / kart detayı / Piyasa / Kart Al / İlan Ver / Profil / Takas / Rehber / Desteler + Japonca katalog: JS hatası 0, Türkçe kalan metin 0 (giriş yapılmamış hâl). Dil seçimi: tr-TR → Türkçe, en-US / de-DE → İngilizce ($ / €), Googlebot → Türkçe. Piyasa açılışı İngilizcede ~%15 yavaş (çeviri), aramada fark yok. Giriş yapılmış ekranlar (İlanlarım, Siparişler, Mağazam, Yönetim) sözlükle çevrili ama gerçek hesapla denenmedi.
 - Henüz İngilizce olmayanlar: Google sayfaları (/kart, /set), e-postalar (Supabase, Resend), hukuki metinler, Cyberpunk/Magic kart verisindeki birkaç Türkçe alan.
+
+## 16 Aralık 2026 — Haftalık rapor yerine günlük reklam paketi (Arda istedi; commit c73fcdf)
+- `.github/workflows/gunluk.yml` her gün 09:37 ve (fiyat gecikirse) 11:52 TR → `.github/scripts/gunluk.py` → `gunluk` dalı (tek kayıt, zorla yazılır, son 14 gün; kartborsa.com'da yayınlanmaz). **haftalik.yml ve haftalik.py kaldırıldı**; `haftalik` dalı arşiv olarak duruyor. Günlük kontrolde "haftalık görseller" yerine "Günlük reklam paketi" işine bak.
+- Elle yeniden üretme: `gh api -X POST repos/Ardaorhan61/kartborsa/actions/workflows/gunluk.yml/dispatches -f ref=main -F "inputs[zorla]=true"`.
+- Site: Yönetim → "📣 Günlük reklam" (`gunlukCiz`, yalnız YONETICI): Günün kartı 12:30, Bugün yükselenler 19:00, Bu kart kaç TL? 21:00, Ücretli reklam, diğer oyunlar, "Reklam nasıl yapılır?". Her görselde Paylaş / İndir, her metinde Kopyala.
+- Öne çıkan oyun: Pzt en (7 günlük değişim), Sal ja, Çar en, Per mg, Cum en, Cmt cp, Paz en. Yalnız TCGplayer fiyatı; 14 günde günlük 1,6 kattan büyük sıçraması olan kart alınmaz; görselde kaynak + tarih yazar. En az 3 yükselen yoksa o oyunun görseli üretilmez (Cyberpunk'ta sık olur).
+- Ücretli reklam görsellerinde bilerek kart resmi, oyun adı ve logosu yok (marka şikâyeti / reklam reddi riski). Kazanç vaadi yazılmaz.
+- Yazı tipleri: `.github/fonts` (Bricolage Grotesque, Figtree; OFL).
+- Sitede ziyaretçi ölçümü yok: hangi reklamın üye getirdiği görülemiyor → Arda'ya soruldu.
+
+## 16 Aralık 2026 (11:55 TR) — Kısa kontrol (günlük görev 10:58'de bilgisayar bağlı olmadığı için çalışmadı)
+- Son 24 saatte hatalı iş yok; fiyat, Magic, Card Rush ve yedek bugünün. Açık güvenlik kaydı yok. Ana sayfa: 404 yok. Supabase denetimi yapılmadı.
+- Fiyatsız (enerji hariç): EN 6, JA 1.209 (dün 1.220), Cyberpunk 14, özel 163 (dün 166).
+- Açık: supabase-orijinallik.sql Arda'nın onayını bekliyor.

@@ -1,0 +1,66 @@
+name: Günlük reklam paketi
+
+# Her sabah fiyatlar güncellendikten sonra paylaşıma hazır görseller ve metinler üretir.
+# "gunluk" dalına kaydedilir; kartborsa.com'da yayınlanmaz. Sitede yalnız yönetici görür: Yönetim > Günlük reklam.
+on:
+  schedule:
+    - cron: "37 6 * * *"   # her gün 09:37 (Türkiye saati)
+    - cron: "52 8 * * *"   # fiyat güncellemesi geciktiyse 11:52'de yeniden (paket güncelse bir şey yapmaz)
+  workflow_dispatch:
+    inputs:
+      zorla:
+        description: "Bugünün paketi hazır olsa da yeniden üret"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gunluk
+  cancel-in-progress: false
+
+jobs:
+  paket:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DEPO: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: kod
+      - name: Verileri al
+        run: |
+          echo "GUN=$(TZ=Europe/Istanbul date +%F)" >> "$GITHUB_ENV"
+          git clone -q --depth 1 --branch fiyat-verisi "$DEPO" fv
+          git clone -q --depth 1 --branch magic-verisi "$DEPO" mv || mkdir -p mv
+          git clone -q --depth 1 --branch gunluk "$DEPO" cikti || mkdir cikti
+          mkdir kat
+          for f in cards.json cards_ja.json cards_cp.json; do curl -sSfL --retry 3 --compressed "https://www.kartborsa.com/$f" -o "kat/$f"; done
+      - name: Hazır mı bak
+        id: bak
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          kur = max(json.load(open("fv/kur.json"))["gecmis"])
+          try: son = json.load(open("cikti/liste.json"))[0]
+          except Exception: son = {}
+          gun = os.environ["GUN"]
+          hazir = son.get("tarih") == gun and (son.get("veri") == gun or kur != gun)
+          print("uret=" + ("hayir" if hazir and "${{ inputs.zorla }}" != "true" else "evet"))
+          PY
+      - name: Görselleri üret
+        if: steps.bak.outputs.uret == 'evet'
+        run: |
+          pip install -q pillow
+          python3 kod/.github/scripts/gunluk.py kat fv mv kod cikti "$GUN"
+      - name: Kaydet
+        if: steps.bak.outputs.uret == 'evet'
+        run: |
+          # dal tek kayıttan oluşur; eski görseller depoda birikmesin
+          rm -rf cikti/.git && cd cikti && git init -q -b gunluk
+          git config user.name "KartBorsa günlük"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Günlük reklam paketi $GUN"
+          git push -qf "$DEPO" HEAD:gunluk

@@ -3880,22 +3880,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 @keyframes borsiNefes{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-3deg)}}
 @keyframes borsiZipla{from{transform:translateY(0)}to{transform:translateY(-10px) rotate(-4deg)}}
 /* kış: şapka artık Borsi'nin resminde (img/logo-kis.svg) */
-/* haftalık rapor */
-.hf{margin-bottom:14px}
-.hf-bas{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
-.hf-bas img{width:48px;height:48px;object-fit:contain}
-.hf-bas h3{margin:0;font-size:18px}
-.hf-bas select{margin-left:auto;width:auto}
-.hf-gorseller{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
-.hf-g{background:rgba(255,255,255,.04);border-radius:12px;padding:8px;text-align:center}
-.hf-g img{width:100%;border-radius:8px;cursor:zoom-in;display:block;background:#0f1220}
-.hf-g .row{justify-content:center;gap:6px;margin-top:8px}
-.hf-g .btn{padding:6px 10px;font-size:13px}
-.hf-sekme{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.hf-sekme button{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--text);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}.hf-sekme button.on{background:var(--accent);color:#1a1300;border-color:var(--accent);font-weight:700}
-.hf-liste{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;font-size:14px}
-.hf-liste div.s{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer}
-.hf-liste .up{color:#3cdc8c;font-weight:700}.hf-liste .dn{color:#ff5c5c;font-weight:700}
-@media (max-width:600px){.hf-liste{grid-template-columns:1fr}}
+/* günlük reklam paketi */
+.gr-bas{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}.gr-bas img{object-fit:contain}.gr-bas h3{margin:0;font-size:20px}.gr-bas select{margin-left:auto;width:auto;max-width:100%}
+.gr-b{padding:18px 0;border-top:1px solid var(--line)}.gr-bb{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin-bottom:12px}.gr-b h4{margin:0;font-size:17px}
+.gr-ic{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:20px;align-items:start}
+.gr-gs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}.gr-g{margin:0}.gr-g img{width:100%;height:auto;display:block;border-radius:10px;cursor:zoom-in;background:#101a3e;min-height:120px}
+.gr-g figcaption{margin:6px 0}.gr-g .row{display:flex;gap:6px;flex-wrap:wrap}.gr-g .btn,.gr-mb .btn{padding:8px 12px;font-size:14px}
+.gr-m{margin-bottom:12px}.gr-mb{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.gr-m pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px;line-height:1.5;background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 12px}
+.gr-d{border-top:1px solid var(--line);padding:14px 0}.gr-d summary{cursor:pointer;font-weight:700;font-size:16px;min-height:28px}.gr-d .gr-b:first-of-type{border-top:0}
+.gr-r{padding-left:22px;max-width:68ch}.gr-r li{margin:12px 0;line-height:1.5}
+@media (max-width:760px){.gr-ic{grid-template-columns:1fr}.gr-bas select{margin-left:0;width:100%}}
 @media (prefers-reduced-motion:reduce){.borsi-bos .borsi-img,.borsi-zipla{animation:none}}
 </style>
 <script>
@@ -3919,40 +3914,38 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   tara(document.body);
 })();
 
-/* ---------- Haftalık yükselen/düşen görselleri (Piyasa) ---------- */
-let HF=null,HF_KUTU=null;const HF_KOK='https://raw.githubusercontent.com/Ardaorhan61/kartborsa/haftalik/';
-async function haftalikCiz(secili,kutuArg){
-  const kutu=kutuArg||HF_KUTU;if(!kutu)return;HF_KUTU=kutu;
+/* ---------- Günlük reklam paketi (yalnız yönetici; görseller "gunluk" dalında, .github/scripts/gunluk.py) ---------- */
+let GR=null;const GR_KOK='https://raw.githubusercontent.com/Ardaorhan61/kartborsa/gunluk/';
+const GR_REHBER=[
+  ['Önce ücretsiz paylaşım, sonra reklam','Her gün "Günün kartı"nı gönderi, "Bu kart kaç TL?"yi hikaye olarak paylaş. İki hafta sonunda en çok kaydedilen ve paylaşılan gönderi, reklama dönüştüreceğin gönderidir.'],
+  ['Neyi öne çıkar','Sitede ilan sayısı azken "kart satın al" diye reklam verme; gelen kişi boş raf görür. "Kartın kaç TL?" ve "Kartını kamerayla tara" herkesin hemen işine yarar.'],
+  ['Küçük bütçeyle dene','Günlük küçük bir bütçeyle 7 gün, iki farklı görsel yayınla. Ortasında değiştirme. Sonunda tıklama başına maliyeti yüksek olanı kapat, diğerini sürdür.'],
+  ['Kime göster','Türkiye, 18 yaş ve üstü; ilgi alanı: Pokémon Ticaret Kart Oyunu, Magic: The Gathering, koleksiyonculuk. Amaç olarak "Trafik" seç, bağlantıya kartborsa.com yaz.'],
+  ['Ücretli reklamda kart resmi kullanma','Kart çizimleri ve oyun logoları başkasının markası; reklam reddedilebilir ya da şikâyet gelebilir. Ücretli reklam için bu sayfadaki sarı görselleri ya da kendi çektiğin videoyu kullan. Resmî ya da onaylı bir Pokémon sitesi gibi görünme.'],
+  ['Asla yazma','"Kesin kazanç", "yatırım fırsatı", "değeri artacak", "%100 orijinal". Fiyat yazdığında kaynağı ve tarihi görselde kalsın.'],
+  ['Tanınan hesaplarla çalışırsan','Para ya da ücretsiz kart verdiğin kişi paylaşımında "reklam" ya da "iş birliği" yazmak zorunda. Yazmasını sen de iste; sorumluluk ikinizde.']
+];
+async function grIndir(u,ad){try{const b=await (await fetch(u)).blob();const a=el('a',{href:URL.createObjectURL(b),download:ad});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);}catch(e){window.open(u,'_blank');}}
+async function grPaylas(u,ad){try{const f=new File([await (await fetch(u)).blob()],ad,{type:'image/jpeg'});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else grIndir(u,ad);}catch(e){if(!e||e.name!=='AbortError')window.open(u,'_blank');}}
+async function grKopyala(t){try{await navigator.clipboard.writeText(t);toast('Metin kopyalandı');}catch(e){prompt('Metni kopyala:',t);}}
+async function gunlukCiz(kutu,secili){
   if(typeof YONETICI==='undefined'||!YONETICI){kutu.innerHTML='';return;}
-  if(!HF){try{const r=await fetch(HF_KOK+'liste.json?'+Date.now(),{cache:'no-store'});HF=r.ok?await r.json():[];}catch(e){HF=[];}}
-  kutu.innerHTML='';
-  const bas=el('div',{class:'hf-bas'},el('img',{src:'img/logo-128.webp',alt:'Borsi'}),
-    el('div',{},el('h3',{text:'Borsi\'nin haftalık raporu'}),el('div',{class:'muted small',text:'Her pazartesi 10:07\'de hazırlanır: haftanın en çok yükselen ve düşen kartları (Pokémon İngilizce/Japonca, Cyberpunk, Magic). Sadece sen görürsün; sitede herkese açık değil.'})));
-  const c=el('div',{class:'hf'},bas);kutu.append(c);
-  if(!HF.length){c.append(el('div',{class:'muted small',text:'İlk haftalık rapor pazartesi sabahı hazırlanacak.'}));return;}
-  const h=HF.find(x=>x.tarih===secili)||HF[0];
-  const oy=h.oyunlar||{en:{etiket:'Pokémon (İngilizce)',dosyalar:h.dosyalar||[],yukselen:h.yukselen||[],dusen:h.dusen||[],eski:1}};
-  if(HF.length>1){const s=el('select',{onchange:e=>haftalikCiz(e.target.value)});HF.forEach(x=>{const o=el('option',{value:x.tarih,text:x.aralik});if(x.tarih===h.tarih)o.selected=true;s.append(o);});bas.append(s);}
-  else bas.append(el('span',{class:'muted small',style:'margin-left:auto',text:h.aralik}));
-  const kodlar=['en','ja','cp','mg'].filter(k=>oy[k]);
-  if(!kodlar.length){c.append(el('div',{class:'muted small',text:'Bu hafta için görsel yok.'}));return;}
-  let aktif=kodlar.includes(window.HF_OYUN)?window.HF_OYUN:(kodlar.includes(typeof DIL!=='undefined'?DIL:'en')?DIL:kodlar[0]);
-  const sekme=el('div',{class:'hf-sekme'});const icerik=el('div');c.append(sekme,icerik);
-  const adlar={'yukselen-kare.png':'Yükselenler · kare (gönderi)','yukselen-hikaye.png':'Yükselenler · hikaye','dusen-kare.png':'Düşenler · kare (gönderi)'};
-  const ciz=()=>{sekme.innerHTML='';kodlar.forEach(k=>sekme.append(el('button',{type:'button',class:k===aktif?'on':'',onclick:()=>{aktif=window.HF_OYUN=k;ciz();},text:oy[k].etiket})));
-    icerik.innerHTML='';const O=oy[aktif];const g=el('div',{class:'hf-gorseller'});
-    O.dosyalar.forEach(d=>{const u=HF_KOK+h.tarih+'/'+d;const dosyaAd='kartborsa-'+h.tarih+'-'+d;const tur=d.replace(/^(en|ja|cp|mg)-/,'');
-      const paylas=async()=>{try{const b=await (await fetch(u)).blob();const f=new File([b],dosyaAd,{type:'image/png'});
-          if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'KartBorsa haftalık rapor',text:'www.kartborsa.com'});
-          else window.open(u,'_blank');}catch(e){if(e&&e.name!=='AbortError')window.open(u,'_blank');}};
-      g.append(el('div',{class:'hf-g'},el('img',{src:u,alt:adlar[tur]||d,loading:'lazy',onclick:()=>window.open(u,'_blank')}),
-        el('div',{class:'small',style:'margin-top:6px',text:adlar[tur]||d}),
-        el('div',{class:'row'},el('button',{class:'btn sec',type:'button',onclick:async()=>{try{const b=await (await fetch(u)).blob();const a=el('a',{href:URL.createObjectURL(b),download:dosyaAd});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);}catch(e){window.open(u,'_blank');}},text:'⬇ İndir'}),el('button',{class:'btn',type:'button',onclick:paylas,text:'Paylaş'}))));});
-    const satir=(k,cls)=>el('div',{class:'s',title:k.kaynak,onclick:()=>{try{kartAc(k.id);}catch(e){}}},el('span',{text:k.ad+' · '+k.set}),el('span',{class:cls,text:(k.yuzde>0?'+':'')+String(k.yuzde).replace('.',',')+'%'}));
-    icerik.append(g,el('div',{class:'hf-liste'},
-      el('div',{},el('div',{class:'small muted',text:'🚀 Yükselenler'}),...O.yukselen.map(k=>satir(k,'up'))),
-      el('div',{},el('div',{class:'small muted',text:'📉 Düşenler'}),...O.dusen.map(k=>satir(k,'dn')))));};
-  ciz();
+  if(!GR){const r=await fetch(GR_KOK+'liste.json?'+Date.now(),{cache:'no-store'});if(!r.ok&&r.status!==404)throw new Error('Günlük paket alınamadı ('+r.status+')');GR=r.ok?await r.json():[];}
+  kutu.innerHTML='';const c=el('div',{class:'gr'});kutu.append(c);
+  const bas=el('div',{class:'gr-bas'},el('img',{src:'img/logo-128.webp',alt:'Borsi',width:48,height:48}),el('div',{},el('h3',{text:'Günlük reklam paketi'}),el('div',{class:'muted small',text:'Her sabah fiyatlar güncellenince hazırlanır. Yalnız sen görürsün.'})));c.append(bas);
+  if(!GR.length){c.append(el('div',{class:'muted',text:'İlk paket henüz hazır değil; her sabah 09:37\'den sonra burada olur.'}));return;}
+  const G=GR.find(x=>x.tarih===secili)||GR[0];
+  const s=el('select',{'aria-label':'Gün seç',onchange:e=>gunlukCiz(kutu,e.target.value)});GR.forEach(x=>{const o=el('option',{value:x.tarih,text:x.ad});if(x.tarih===G.tarih)o.selected=true;s.append(o);});bas.append(s);
+  const gorsel=(d,ad)=>{const u=GR_KOK+G.tarih+'/'+d,dosya='kartborsa-'+G.tarih+'-'+d;return el('figure',{class:'gr-g'},el('img',{src:u,alt:ad,loading:'lazy',onclick:()=>window.open(u,'_blank')}),el('figcaption',{class:'small muted',text:ad}),
+    el('div',{class:'row'},el('button',{class:'btn',type:'button',onclick:()=>grPaylas(u,dosya),text:'Paylaş'}),el('button',{class:'btn sec',type:'button',onclick:()=>grIndir(u,dosya),text:'İndir'})));};
+  const metin=(etiket,t)=>{const d=el('div',{class:'gr-m'},el('div',{class:'gr-mb'},el('span',{class:'small muted',text:etiket}),el('button',{class:'btn sec',type:'button',onclick:()=>grKopyala(t),text:'Kopyala'})),el('pre',{text:t}));d.lastChild.setAttribute('data-notr','');return d;};
+  const blok=(baslik,alt,gs,ms)=>el('section',{class:'gr-b'},el('div',{class:'gr-bb'},el('h4',{text:baslik}),el('span',{class:'small muted',text:alt})),el('div',{class:'gr-ic'},el('div',{class:'gr-gs'},...gs),el('div',{class:'gr-ms'},...ms)));
+  G.paylasim.forEach(p=>c.append(blok(p.saat+' · '+p.ad,p.yer,p.ikili?[gorsel(p.gonderi,'Soru'),gorsel(p.hikaye,'Cevap')]:[gorsel(p.gonderi,'Gönderi (4:5)'),gorsel(p.hikaye,'Hikaye (9:16)')],[metin('Paylaşım metni',p.metin)])));
+  const U=G.ucretli;
+  if(U)c.append(blok('Ücretli reklam','Kart resmi içermez; Instagram, Facebook ve TikTok reklamı için',[gorsel(U.gonderi,'Akış (4:5)'),gorsel(U.hikaye,'Hikaye ve Reels (9:16)')],[metin('Ana metin',U.metin),metin('Başlık',U.baslik),metin('Açıklama',U.aciklama),metin('Bağlantı',U.adres)]));
+  if(G.diger&&G.diger.length)c.append(el('details',{class:'gr-d'},el('summary',{text:'Diğer oyunların yükselenleri'}),...G.diger.map(p=>blok(p.ad,'Instagram gönderi',[gorsel(p.gonderi,'Gönderi (4:5)')],[metin('Paylaşım metni',p.metin)]))));
+  c.append(el('details',{class:'gr-d'},el('summary',{text:'Reklam nasıl yapılır?'}),el('ol',{class:'gr-r'},...GR_REHBER.map(([b,t])=>el('li',{},el('b',{text:b}),el('div',{text:t}))))));
 }
 
 </script>
@@ -4008,10 +4001,10 @@ async function ymIlanKaldir(l,sonra){
 async function drawYonetim(){
   const area=document.getElementById('ymArea');if(!area)return;area.innerHTML='';
   if(!(await yoneticiKontrol())){area.append(el('div',{class:'card muted',text:'Bu sayfa sadece yöneticiye açık.'}));return;}
-  const sekmeler=[['ozet','📊 Özet'],['kullanici','👥 Kullanıcılar'],['ilan','🃏 İlanlar'],['yorum','⭐ Yorumlar'],['takas','🔁 Takas / Aranan'],['magaza','🏪 Mağazalar'],['orj','🛡 Orijinallik'],['sikayet','🚩 Şikayetler'],['rapor','📣 Haftalık rapor']];
+  const sekmeler=[['ozet','📊 Özet'],['kullanici','👥 Kullanıcılar'],['ilan','🃏 İlanlar'],['yorum','⭐ Yorumlar'],['takas','🔁 Takas / Aranan'],['magaza','🏪 Mağazalar'],['orj','🛡 Orijinallik'],['sikayet','🚩 Şikayetler'],['rapor','📣 Günlük reklam']];
   const t=el('div',{class:'ymtab'});sekmeler.forEach(([k,a])=>t.append(el('button',{type:'button',class:k===_ymSekme?'on':'',onclick:()=>{_ymSekme=k;drawYonetim();},text:a})));
   const ic=el('div',{class:'card'},el('div',{class:'muted',text:'Yükleniyor…'}));area.append(t,ic);
-  try{await ({ozet:ymOzet,kullanici:ymKullanicilar,ilan:ymIlanlar,yorum:ymYorumlar,takas:ymTakas,magaza:ymMagazalar,orj:ic=>window.ymOrijinallik(ic),sikayet:ic=>window.ymSikayetler(ic),rapor:async ic=>{ic.innerHTML='';HF=null;await haftalikCiz(null,ic);}}[_ymSekme])(ic);}
+  try{await ({ozet:ymOzet,kullanici:ymKullanicilar,ilan:ymIlanlar,yorum:ymYorumlar,takas:ymTakas,magaza:ymMagazalar,orj:ic=>window.ymOrijinallik(ic),sikayet:ic=>window.ymSikayetler(ic),rapor:async ic=>{GR=null;await gunlukCiz(ic);}}[_ymSekme])(ic);}
   catch(e){ic.innerHTML='';ic.append(el('div',{class:'muted',text:'Yüklenemedi: '+((e&&e.message)||e)}));}
 }
 async function ymOzet(ic){

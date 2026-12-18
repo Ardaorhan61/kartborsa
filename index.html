@@ -2109,6 +2109,23 @@ function toplulukStat(){try{
       liste('🛒 En çok satışa çıkan kartlar',satista,([id,n])=>el('li',{},el('a',{href:'#',onclick:e=>{e.preventDefault();kartAc(id);}},kartAdi(id)),el('span',{class:'muted small',text:` · ${n} ilan`}))),
       liste('⭐ En aktif satıcılar',satici,([uid,n])=>el('li',{},el('a',{href:'#',onclick:e=>{e.preventDefault();if(typeof openSeller==='function')openSeller(uid);}},(PROFILES[uid]&&PROFILES[uid].display_name)||'Satıcı'),el('span',{class:'muted small',text:` · ${n} ilan`})))));
 }catch(e){return null;}}
+/* 18 Aralık 2026: yakında çıkacak setler takvimi */
+function setTakvimi(){try{const bugun=new Date().toISOString().slice(0,10);
+  const up=CAT.sets.filter(s=>s[3]&&String(s[3]).replace(/\//g,'-')>bugun).sort((a,b)=>String(a[3]).localeCompare(String(b[3]))).slice(0,8);
+  if(!up.length)return null;
+  return el('div',{class:'card',style:'margin-bottom:14px'},el('h3',{style:'font-size:17px;margin-top:0',text:'📅 Yakında çıkacak setler'}),
+    el('div',{style:'display:flex;flex-direction:column;gap:6px'},...up.map(s=>el('div',{style:'display:flex;justify-content:space-between;gap:10px;align-items:center'},
+      el('span',{style:'cursor:pointer',onclick:()=>{const i=CAT.sets.indexOf(s);if(i>=0&&typeof openSet==='function')openSet(i);}},s[1]),el('span',{class:'muted small',text:fmtDate(s[3])})))));
+}catch(e){return null;}}
+/* 18 Aralık 2026: en değerli koleksiyonlar (liderlik) */
+function liderlikKutu(){const box=el('div',{class:'card',style:'margin-bottom:14px'},el('h3',{style:'font-size:17px;margin-top:0',text:'🏆 En değerli koleksiyonlar'}),el('div',{class:'muted small',text:'Yükleniyor…'}));
+  (async()=>{try{let rows=[],from=0;for(;;){const r=await SB.from('koleksiyon_acik').select('owner,card_id,qty').range(from,from+999);if(r.error)break;rows=rows.concat(r.data);if(r.data.length<1000||from>=5000)break;from+=1000;}
+    const m={};rows.forEach(x=>{const v=cardValue(x.card_id);if(v&&v.tl!=null)m[x.owner]=(m[x.owner]||0)+v.tl*x.qty;});
+    const sir=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,10);if(box.lastChild)box.lastChild.remove();
+    if(!sir.length){box.append(el('div',{class:'muted small',text:'Henüz herkese açık koleksiyon yok. Profil Ayarları\'ndan koleksiyonunu herkese açarsan sen de buraya girersin.'}));return;}
+    box.append(el('ol',{style:'margin:0;padding-left:22px;line-height:1.9'},...sir.map(([uid,val])=>el('li',{},el('a',{href:'#',onclick:e=>{e.preventDefault();if(typeof openSeller==='function')openSeller(uid);}},(PROFILES[uid]&&PROFILES[uid].display_name)||'Koleksiyoncu'),el('span',{class:'muted small',text:' · '+tl(Math.round(val))})))));
+  }catch(e){try{if(box.lastChild)box.lastChild.remove();box.append(el('div',{class:'muted small',text:'Yüklenemedi'}));}catch(_){}}})();
+  return box;}
 /* 18 Aralık 2026: haftalık e-bülten abone kutusu */
 function bultenKutusu(){const inp=el('input',{type:'email',placeholder:'e-posta adresin',style:'max-width:240px'}),msg=el('span',{class:'small'});
   const btn=el('button',{class:'btn',onclick:async()=>{const e=inp.value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){msg.textContent='Geçerli bir e-posta gir';msg.style.color='var(--danger)';return;}
@@ -2124,7 +2141,7 @@ function drawPiyasa(){const area=$('#pzArea');area.innerHTML='';if(!CAT||!OZET){
   const key={val:'v',d1:'d1',d7:'d7',d30:'d30'}[sort.replace(/-(up|down)$/,'')]||'v',dir=sort.endsWith('-down')?1:-1;
   rows=rows.filter(r=>key==='v'||r[key]!=null);rows.sort((a,b)=>dir*((a[key]??-Infinity)-(b[key]??-Infinity)));
   $('#pzInfo').textContent=`${rows.length.toLocaleString('tr-TR')} kartın fiyatı · güncelleme ${OZET.u.split('-').reverse().join('.')} · 1 € = ${KUR.EUR.toLocaleString('tr-TR',{maximumFractionDigits:2})} ₺`;
-  if(!q&&st===''){try{const sx=toplulukStat();if(sx)area.append(sx);area.append(bultenKutusu());}catch(e){}}
+  if(!q&&st===''){try{const sx=toplulukStat();if(sx)area.append(sx);const tk=setTakvimi();if(tk)area.append(tk);area.append(liderlikKutu());area.append(bultenKutusu());}catch(e){}}
   if(!rows.length){const box=el('div',{class:'card'});area.append(box);
     if(st!==''){const s=CAT.sets[+st];box.append(el('h3',{style:'font-size:17px',text:s[1]}));
       const msg=el('p',{class:'muted',text:'Kontrol ediliyor…'});box.append(msg);
@@ -2395,6 +2412,34 @@ function confirmDelete(l){const b=$('#modalBody');b.innerHTML='';
       el('button',{class:'btn sec',onclick:closeModal},'Vazgeç')));$('#modal').classList.add('on');}
 
 /* ---------- koleksiyon ---------- */
+/* 18 Aralık 2026: koleksiyon araçları — paylaş, CSV indir/yükle */
+function kolCsvInd(){const rows=[['card_id','kart','set','no','adet','durum','alis','piyasa_tl']];
+  COLL.forEach(x=>{const i=BYID[x.card_id],c=i!=null?CAT.cards[i]:null,v=cardValue(x.card_id);rows.push([x.card_id,c?c[0]:'',c?setOf(c)[1]:'',c?c[2]:'',x.qty,x.cond,x.paid==null?'':x.paid,v&&v.tl!=null?Math.round(v.tl):'']);});
+  const csv=rows.map(r=>r.map(f=>{const s=String(f==null?'':f);return /[;"\n,]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(',')).join('\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv'}),a=el('a',{href:URL.createObjectURL(blob),download:'kartborsa-koleksiyonum.csv'});document.body.append(a);a.click();setTimeout(()=>{a.remove();},100);}
+function kolCsvYukle(){if(!USER)return needLogin('CSV yüklemek için giriş yap');const inp=el('input',{type:'file',accept:'.csv,text/csv',style:'display:none'});
+  inp.addEventListener('change',async()=>{const f=inp.files[0];if(!f)return;let txt='';try{txt=await f.text();}catch(e){toast('Dosya okunamadı');return;}
+    const lines=txt.split(/\r?\n/).filter(x=>x.trim());if(!lines.length){toast('Dosya boş');return;}
+    const parse=line=>{const out=[];let cur='',q=false;for(let i=0;i<line.length;i++){const ch=line[i];if(q){if(ch==='"'){if(line[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=ch;}else{if(ch==='"')q=true;else if(ch===','||ch===';'){out.push(cur);cur='';}else cur+=ch;}}out.push(cur);return out;};
+    const head=parse(lines[0]).map(h=>h.toLowerCase().trim());
+    const ci=head.indexOf('card_id'),ni=head.findIndex(h=>/kart|name|^ad$|isim/.test(h)),si=head.findIndex(h=>/set/.test(h)),qi=head.findIndex(h=>/adet|qty|count|miktar/.test(h)),di=head.findIndex(h=>/durum|cond/.test(h));
+    const basla=(ci>=0||ni>=0)?1:0,ekle=[];let atlandi=0;
+    for(let li=basla;li<lines.length;li++){const fr=parse(lines[li]);let cid=ci>=0?(fr[ci]||'').trim():null;
+      if(!(cid&&BYID[cid]!=null)){const nm=ni>=0?norm(fr[ni]||''):'';if(nm){let idx=null;for(let i=0;i<CAT.cards.length;i++){if(norm(CAT.cards[i][0])===nm&&dilOf(CAT.cards[i])===DIL&&(si<0||!fr[si]||norm(setOf(CAT.cards[i])[1])===norm(fr[si]))){idx=i;break;}}if(idx!=null)cid=CAT.cards[idx][14];}}
+      if(!(cid&&BYID[cid]!=null)){atlandi++;continue;}
+      const qn=qi>=0?Math.max(1,Math.round(+fr[qi]||1)):1,cond=di>=0&&KART_DURUM.includes((fr[di]||'').trim())?fr[di].trim():'Near Mint';
+      ekle.push({card_id:cid,qty:qn,cond});}
+    if(!ekle.length){toast('Eşleşen kart yok ('+atlandi+' satır atlandı). Kart adlarını İngilizce yaz ya da bizim CSV biçimini kullan.');return;}
+    if(!confirm(ekle.length+' kart koleksiyonuna eklenecek'+(atlandi?' ('+atlandi+' satır eşleşmedi)':'')+'. Devam edilsin mi?'))return;
+    let ok=0;for(let i=0;i<ekle.length;i+=100){const r=await SB.from('collection').insert(ekle.slice(i,i+100)).select();if(!r.error&&r.data){COLL.unshift(...r.data);ok+=r.data.length;}else if(r.error){toast('Eklenirken hata: '+hata(r.error));break;}}
+    toast(ok+' kart eklendi'+(atlandi?', '+atlandi+' eşleşmedi':'')+' ✓');drawProfil();});
+  inp.click();}
+function kolAraclari(){return el('div',{class:'card',style:'margin-bottom:14px'},el('h3',{style:'font-size:16px',text:'Koleksiyon araçları'}),
+  el('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:6px'},
+    el('button',{class:'btn sec',onclick:()=>{const url=location.origin+'/?koleksiyon='+USER.id;(async()=>{try{if(navigator.share)await navigator.share({title:'KartBorsa koleksiyonum',url});else{await navigator.clipboard.writeText(url);toast('Bağlantı kopyalandı ✓');}}catch(e){try{await navigator.clipboard.writeText(url);toast('Bağlantı kopyalandı ✓');}catch(_){}}})();}},'🔗 Koleksiyonumu paylaş'),
+    el('button',{class:'btn sec',onclick:kolCsvInd},'⬇️ CSV indir'),
+    el('button',{class:'btn sec',onclick:kolCsvYukle},'⬆️ CSV yükle')),
+  el('div',{class:'muted small',style:'margin-top:8px',text:'Paylaşım bağlantısının çalışması için Profil Ayarları\'nda "Koleksiyonumu herkese açık göster" açık olmalı.'}));}
 function collTotals(list){list=list||COLL;let qty=0,value=0,prev=0,paid=0,priced=0;
   list.forEach(x=>{qty+=x.qty;const mv=cardValue(x.card_id);if(mv){value+=mv.tl*x.qty;prev+=(mv.prev??mv.tl)*x.qty;priced+=x.qty;}if(x.paid!=null)paid+=x.paid*x.qty;});
   return{qty,value,prev,paid,priced};}
@@ -2444,6 +2489,7 @@ function drawColl(area){
     if(sonraki.length)box.append(el('div',{class:'muted small',style:'margin-top:10px'},el('b',{text:'🎯 Sonraki hedef: '}),sonraki[0]));
     area.append(box);
   })();}
+  area.append(kolAraclari());
   area.append(el('div',{class:'card',style:'margin-bottom:14px'},el('h3',{style:'font-size:16px',text:'Koleksiyona kart ekle'}),picker,
     el('div',{class:'row',style:'align-items:end'},el('div',{},el('label',{},'Adet'),qty),el('div',{},el('label',{},'Durum'),cond),el('div',{},el('label',{},'Tanesini kaça aldın? (₺)'),paid),
       el('div',{style:'flex:0'},el('button',{class:'btn',onclick:async()=>{if(pick==null){toast('Önce listeden bir kart seç');return;}
@@ -4566,7 +4612,8 @@ async function ymMagazalar(ic){
   let _kim;const _un=window.updateNav;window.updateNav=function(){const r=_un.apply(this,arguments);const k=USER?USER.id:null;if(k!==_kim){_kim=k;mgzYukle();}return r;};
   (window.__ilan||Promise.resolve()).then(async()=>{await mgzYukle();
     const q=location.search.match(/[?&]magaza=([A-Za-z0-9-]{3,40})/);if(q){await (window.__katalog||Promise.resolve());mgzAc(q[1]);}
-    const qi=location.search.match(/[?&]istek=([0-9a-fA-F-]{36})/);if(qi&&typeof istekAc==='function'){await (window.__katalog||Promise.resolve());istekAc(qi[1]);}});
+    const qi=location.search.match(/[?&]istek=([0-9a-fA-F-]{36})/);if(qi&&typeof istekAc==='function'){await (window.__katalog||Promise.resolve());istekAc(qi[1]);}
+    const qk=location.search.match(/[?&]koleksiyon=([0-9a-fA-F-]{36})/);if(qk&&typeof openSeller==='function'){await (window.__katalog||Promise.resolve());openSeller(qk[1]);}});
 })();
 </script>
 <script id="dec2-js">

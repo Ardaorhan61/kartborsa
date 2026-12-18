@@ -1808,5 +1808,15 @@
  "e-posta adresin": "your email address",
  "Geçerli bir e-posta gir": "Enter a valid email",
  "Kaydediliyor…": "Saving…",
- "Olmadı, sonra dene": "Didn't work, try later"
+ "Olmadı, sonra dene": "Didn't work, try later",
+ "Koleksiyon araçları": "Collection tools",
+ "🔗 Koleksiyonumu paylaş": "🔗 Share my collection",
+ "⬇️ CSV indir": "⬇️ Download CSV",
+ "⬆️ CSV yükle": "⬆️ Upload CSV",
+ "Paylaşım bağlantısının çalışması için Profil Ayarları'nda \"Koleksiyonumu herkese açık göster\" açık olmalı.": "For the share link to work, \"Show my collection publicly\" must be on in Profile Settings.",
+ "📅 Yakında çıkacak setler": "📅 Upcoming sets",
+ "🏆 En değerli koleksiyonlar": "🏆 Most valuable collections",
+ "Henüz herkese açık koleksiyon yok. Profil Ayarları'ndan koleksiyonunu herkese açarsan sen de buraya girersin.": "No public collections yet. Make your collection public in Profile Settings to appear here.",
+ "Bağlantı kopyalandı ✓": "Link copied ✓",
+ "Yüklenemedi": "Couldn't load"
 }

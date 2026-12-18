@@ -49,7 +49,7 @@ begin
   end if;
   if tg_op = 'INSERT' then
     new.orj_not := null;
-    if new.kind = 'kapali' or new.grade_co is not null then
+    if new.kind in ('kapali','lot','artirma') or new.grade_co is not null then
       new.orj := 'yok'; new.orj_ozet := null; new.arka_url := null; new.orj_foto := null;
       if new.status = 'inceleme' then new.status := 'active'; end if;
       return new;

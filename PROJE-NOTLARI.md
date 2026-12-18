@@ -793,3 +793,10 @@ Büyük paket; parça parça yayınlanıyor. 1. parti (commit 39a0458) canlı + 
 - **Fiyat trend okları:** Kart detayında Piyasa değeri altında "Son 7 gün / Son 30 gün" yüzde + ok (▲▼→) ve nötr eğilim yorumu ("yükselişte/düşüşte/yatay") + "geçmiş fiyat garanti değildir" uyarısı. Yalnız günlük geçmişi (h≥3) olan kartlarda; mağaza/ek fiyatlı kartlarda çıkmaz. TR+EN çeviri eklendi. Charizard ★δ'da doğrulandı.
 - **Rozetler + set tamamlama hedefleri:** Profil › Koleksiyonum'da "🏅 Rozetlerim" (kart sayısı 10/100/500/1000, değer 1k/10k/100k, tam set 1/5, farklı set 10/50, nadir kart) + "🎯 Sonraki hedef" (karta/değere/set tamamlamaya kalan). Tamamen istemci tarafı, COLL'den hesaplanır. (Koleksiyon değeri özeti zaten vardı.) TR+EN.
 Kalan (sırada, yeni Supabase tabloları gerektirir): açık artırma ilanı, lot/toplu satış, kargo takibi + sipariş durumu, işlem sonrası puanlama hatırlatması, herkese açık istek listesi linki, "en çok işlem gören / haftanın satıcısı" sıralamaları, haftalık e-bülten (gönderim Resend anahtarına bağlı — Arda'da bekliyor).
+
+## 18 Aralık 2026 (20:40 TR) — Kart Al "Yakında" (Arda: "benim hesabım dışı Kart Al kısmına Yakında yaz")
+- `window.drawAl` başına kontrol: `YONETICI` değilse Kart Al'da arama/filtre çubuğu gizlenir, #alArea'ya büyük "🛒 Yakında" kutusu basılır (TR+EN çeviri eklendi), #alInfo boşaltılır. Yönetici (ArdaOrhan61) normal pazarı görür.
+- `mgzSeritCiz` başına kontrol: YONETICI değilse #alArea üstündeki "🏪 Mağazalar / Mağazanı aç" şeridi kaldırılır (katalogdaki öne çıkan mağaza şeridi mgzKatalogSerit yine çalışır). Böylece Yakında ekranı sade.
+- `yoneticiKontrol` içine, YONETICI çözülünce Al görünümdeyse mgzSeritCiz()+drawAl() yeniden çağrısı eklendi (Arda giriş yapınca gerçek pazar anında gelsin).
+- Commit'ler 2a121ea + 2a53d89, canlıda giriş yapmamış ziyaretçide doğrulandı: Kart Al = temiz "Yakında". Konsol hatası yok.
+- NOT: Ana sayfadaki "Yeni ilanlar" şeridi ve kart detayındaki "İlanlar" sekmesi hâlâ ilan gösterir (Arda yalnız Kart Al dedi). İstenirse onlar da gizlenebilir.

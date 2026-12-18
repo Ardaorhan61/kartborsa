@@ -1113,7 +1113,7 @@ function testOdeme(id,ad,tutar){
     el('div',{class:'note',text:'TEST MODU: Gerçek sistemde burada PayTR\'nin güvenli ödeme penceresi açılacak ve kart bilgilerini oraya gireceksin; KartBorsa kart bilgini hiç görmeyecek. Şimdilik ödemenin sonucunu sen seç, gerçek para çekilmez.'}),
     el('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:14px'},el('button',{class:'btn',onclick:()=>yap(true)},'Ödeme başarılı (test)'),el('button',{class:'btn sec',onclick:()=>yap(false)},'Ödemeden vazgeç')),msg);
   $('#modal').classList.add('on');}
-async function ilanYenile(){try{let all=[],from=0;for(;;){const r=await SB.from('listings').select('*').order('created_at',{ascending:false}).range(from,from+999);if(r.error)return;all=all.concat(r.data);if(r.data.length<1000)break;from+=1000;}LIST=all;refreshAll();artTeklifYukle().then(()=>refreshAll());}catch(e){}}
+async function ilanYenile(){try{let all=[],from=0;for(;;){const r=await SB.from('listings').select('*').order('created_at',{ascending:false}).range(from,from+999);if(r.error)return;all=all.concat(r.data);if(r.data.length<1000)break;from+=1000;}LIST=all;refreshAll();(window.artTeklifYukle?window.artTeklifYukle():Promise.resolve()).then(()=>refreshAll());}catch(e){}}
 async function drawSiparisler(area){
   area.append(el('div',{class:'muted',text:'Yükleniyor…'}));
   const r=await SB.from('siparisler').select('*').order('olusturma',{ascending:false}).limit(200);
@@ -2624,7 +2624,7 @@ async function loadListings(){
   if(LINKERR){history.replaceState(null,'',location.pathname);toast('Şifre bağlantısının süresi dolmuş ya da kullanılmış. Girişte "Şifremi unuttum" ile yenisini iste.');}
   if(RECOVERY&&USER){history.replaceState(null,'',location.pathname);(window.__katalog||Promise.resolve()).then(()=>{go('profil');openSifre(true);});}
   let all=[],from=0;for(;;){const r=await SB.from('listings').select('*').order('created_at',{ascending:false}).range(from,from+999);if(r.error)throw r.error;all=all.concat(r.data);if(r.data.length<1000)break;from+=1000;}
-  LIST=all;refreshAll();artTeklifYukle().then(()=>refreshAll());
+  LIST=all;refreshAll();(window.artTeklifYukle?window.artTeklifYukle():Promise.resolve()).then(()=>refreshAll());
 }
 (async()=>{
   const pCat=loadCatalog();window.__katalog=pCat.catch(()=>{});
@@ -2735,6 +2735,8 @@ async function artTeklifYukle(){try{const ids=LIST.filter(isArt).map(l=>l.id);if
   const m={};for(let i=0;i<ids.length;i+=200){const r=await SB.from('teklif_artirma').select('listing_id,tutar,kullanici').in('listing_id',ids.slice(i,i+200));if(r.error)break;
     r.data.forEach(t=>{const e=m[t.listing_id];if(!e)m[t.listing_id]={max:t.tutar,veren:t.kullanici,sayi:1};else{e.sayi++;if(t.tutar>e.max){e.max=t.tutar;e.veren=t.kullanici;}}});}
   ART=m;}catch(e){}}
+window.artTeklifYukle=artTeklifYukle;
+try{Object.assign(window,{isKapali,isDer,isLot,isArt,artBitti,artGuncel,kalanSure});}catch(e){}
 function kalanSure(bitis){const d=new Date(bitis).getTime()-Date.now();if(d<=0)return'bitti';const g=Math.floor(d/86400000),s=Math.floor(d%86400000/3600000),dk=Math.floor(d%3600000/60000);
   return g>0?`${g}g ${s}s`:s>0?`${s}s ${dk}dk`:`${dk}dk`;}
 const derYazi=l=>`${l.grade_co}${l.grade!=null?' '+fmtGrade(l.grade):''}${l.grade_label?' · '+l.grade_label:''}`;

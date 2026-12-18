@@ -800,3 +800,17 @@ Kalan (sırada, yeni Supabase tabloları gerektirir): açık artırma ilanı, lo
 - `yoneticiKontrol` içine, YONETICI çözülünce Al görünümdeyse mgzSeritCiz()+drawAl() yeniden çağrısı eklendi (Arda giriş yapınca gerçek pazar anında gelsin).
 - Commit'ler 2a121ea + 2a53d89, canlıda giriş yapmamış ziyaretçide doğrulandı: Kart Al = temiz "Yakında". Konsol hatası yok.
 - NOT: Ana sayfadaki "Yeni ilanlar" şeridi ve kart detayındaki "İlanlar" sekmesi hâlâ ilan gösterir (Arda yalnız Kart Al dedi). İstenirse onlar da gizlenebilir.
+
+## 18 Aralık 2026 (gece) — İlan tipleri: açık artırma + lot (Arda: "ilan tiplerini yap")
+**Veritabanı** (supabase-ilan-tipleri.sql, canlıda çalıştırıldı — Supabase "destructive" uyarısını onaylayarak Run):
+- listings.kind genişledi: 'kart','kapali','artirma','lot'. Yeni kolonlar: bitis (timestamptz), min_artis (int), lot_kartlar (jsonb).
+- orijinallik tetikleyicisi (listings_orj) güncellendi: lot ve artirma da kapalı gibi fotoğraf-parmak izi kontrolünden MUAF (satıcı fotoğrafı zorunlu, orj='yok'). supabase-orijinallik.sql da güncellendi.
+- teklif_artirma tablosu (açık artırma teklifleri; RLS: herkes okur, yazma yok). artirma_teklif_ver(p_listing,p_tutar) RPC (SECURITY DEFINER, doğrulamalı: giriş, kendi artırması değil, süre dolmamış, en yüksek+min_artis'tan büyük; önceki en yükseğe 'sistem' bildirimi). bildirim tur='sistem' kullanıldı (tur check: aranan/alarm/takas/sistem).
+**İstemci** (index.html, commit fc9aa74):
+- İlan Ver'de 4 mod: 🃏 Tek kart · 🔨 Açık artırma · 📚 Lot · 📦 Kapalı. Açık artırma: kart seç + fiyat(başlangıç) + bitiş tarihi/saati + min artış + zorunlu foto (orj akışı yok). Lot: başlık + içindekiler + fiyat(toplam) + zorunlu foto (kart seçici yok).
+- isArt/isLot/artBitti/artGuncel/kalanSure yardımcıları; ART={} haritası teklif_artirma'dan yüklenir (ilanYenile + ilk yüklemede artTeklifYukle).
+- Kart Al grid: açık artırmada güncel teklif rozeti + "🔨 Xg Ys" sayaç; lotta "📚 Lot". Filtreye "🔨 Açık artırmalar" + "📚 Lotlar" eklendi; "Tek kartlar" artık açık artırma/lotu dışlar.
+- Detay (openListing sarmalayıcı, en sonda): açık artırma → kalan süre, güncel fiyat, teklif sayısı+en yüksek veren, "Teklif ver" (artirma_teklif_ver RPC), bitince kazanan + iletişim. Lot → içindekiler + fiyat + iletişim.
+- TR+EN çeviri eklendi. Sözdizimi 27 blok temiz, konsol hatasız, form modları canlıda doğrulandı.
+- **TEST EKSİK:** giriş gerektiren akış (açık artırma/lot OLUŞTURMA ve TEKLİF VERME) Arda'nın hesabıyla denenmeli (Kart Al şu an yönetici dışı "Yakında"; Claude giriş yapamıyor). İki hesapla: biri açık artırma açar, diğeri teklif verir.
+Kalan: kargo takibi + sipariş durumu (siparisler tablosunda kargo/kargo_zamani/teslim_zamani zaten var, ama site içi ödeme/sipariş akışı PayTR'ye bağlı), işlem sonrası puanlama hatırlatması, herkese açık istek listesi linki (aranan zaten herkese açık okunuyor), "en çok işlem gören/haftanın satıcısı" sıralamaları, haftalık e-bülten (Resend anahtarına bağlı).

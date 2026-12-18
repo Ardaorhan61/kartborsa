@@ -1113,7 +1113,7 @@ function testOdeme(id,ad,tutar){
     el('div',{class:'note',text:'TEST MODU: Gerçek sistemde burada PayTR\'nin güvenli ödeme penceresi açılacak ve kart bilgilerini oraya gireceksin; KartBorsa kart bilgini hiç görmeyecek. Şimdilik ödemenin sonucunu sen seç, gerçek para çekilmez.'}),
     el('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:14px'},el('button',{class:'btn',onclick:()=>yap(true)},'Ödeme başarılı (test)'),el('button',{class:'btn sec',onclick:()=>yap(false)},'Ödemeden vazgeç')),msg);
   $('#modal').classList.add('on');}
-async function ilanYenile(){try{let all=[],from=0;for(;;){const r=await SB.from('listings').select('*').order('created_at',{ascending:false}).range(from,from+999);if(r.error)return;all=all.concat(r.data);if(r.data.length<1000)break;from+=1000;}LIST=all;refreshAll();}catch(e){}}
+async function ilanYenile(){try{let all=[],from=0;for(;;){const r=await SB.from('listings').select('*').order('created_at',{ascending:false}).range(from,from+999);if(r.error)return;all=all.concat(r.data);if(r.data.length<1000)break;from+=1000;}LIST=all;refreshAll();artTeklifYukle().then(()=>refreshAll());}catch(e){}}
 async function drawSiparisler(area){
   area.append(el('div',{class:'muted',text:'Yükleniyor…'}));
   const r=await SB.from('siparisler').select('*').order('olusturma',{ascending:false}).limit(200);
@@ -2544,7 +2544,7 @@ async function loadListings(){
   if(LINKERR){history.replaceState(null,'',location.pathname);toast('Şifre bağlantısının süresi dolmuş ya da kullanılmış. Girişte "Şifremi unuttum" ile yenisini iste.');}
   if(RECOVERY&&USER){history.replaceState(null,'',location.pathname);(window.__katalog||Promise.resolve()).then(()=>{go('profil');openSifre(true);});}
   let all=[],from=0;for(;;){const r=await SB.from('listings').select('*').order('created_at',{ascending:false}).range(from,from+999);if(r.error)throw r.error;all=all.concat(r.data);if(r.data.length<1000)break;from+=1000;}
-  LIST=all;refreshAll();
+  LIST=all;refreshAll();artTeklifYukle().then(()=>refreshAll());
 }
 (async()=>{
   const pCat=loadCatalog();window.__katalog=pCat.catch(()=>{});
@@ -2645,6 +2645,18 @@ const hata=e=>{const m=(e&&(e.message||e.details))||String(e);return m.replace(/
 const fmtGrade=g=>g==null?'':(+g).toLocaleString('tr-TR',{maximumFractionDigits:1});
 const isKapali=l=>l&&l.kind==='kapali';
 const isDer=l=>l&&!!l.grade_co;
+/* 18 Aralık 2026: açık artırma + lot */
+const isArt=l=>l&&l.kind==='artirma';
+const isLot=l=>l&&l.kind==='lot';
+const artBitti=l=>isArt(l)&&l.bitis&&new Date(l.bitis).getTime()<=Date.now();
+let ART={};
+function artGuncel(l){const a=ART[l.id],mx=a&&a.max!=null?a.max:null;return{teklif:mx,sayi:a?a.sayi:0,veren:a?a.veren:null,guncel:mx!=null?mx:l.price};}
+async function artTeklifYukle(){try{const ids=LIST.filter(isArt).map(l=>l.id);if(!ids.length){ART={};return;}
+  const m={};for(let i=0;i<ids.length;i+=200){const r=await SB.from('teklif_artirma').select('listing_id,tutar,kullanici').in('listing_id',ids.slice(i,i+200));if(r.error)break;
+    r.data.forEach(t=>{const e=m[t.listing_id];if(!e)m[t.listing_id]={max:t.tutar,veren:t.kullanici,sayi:1};else{e.sayi++;if(t.tutar>e.max){e.max=t.tutar;e.veren=t.kullanici;}}});}
+  ART=m;}catch(e){}}
+function kalanSure(bitis){const d=new Date(bitis).getTime()-Date.now();if(d<=0)return'bitti';const g=Math.floor(d/86400000),s=Math.floor(d%86400000/3600000),dk=Math.floor(d%3600000/60000);
+  return g>0?`${g}g ${s}s`:s>0?`${s}s ${dk}dk`:`${dk}dk`;}
 const derYazi=l=>`${l.grade_co}${l.grade!=null?' '+fmtGrade(l.grade):''}${l.grade_label?' · '+l.grade_label:''}`;
 function sertLink(l){if(!l.cert_no)return null;const n=encodeURIComponent(l.cert_no);
   const u=l.grade_co==='PSA'?`https://www.psacard.com/cert/${n}`:l.grade_co==='CGC'?`https://www.cgccards.com/certlookup/${n}/`:l.grade_co==='BGS'?`https://www.beckett.com/grading/card-lookup?item_type=BGS&item_id=${n}`:null;
@@ -2782,7 +2794,7 @@ window.listingRow=function(l,showCard){const row=_lr.apply(this,arguments);
 function alFiltreleri(){if($('#sTur'))return;
   ['#sq','#sSort'].forEach(s=>{const o=$(s),n=o.cloneNode(true);o.replaceWith(n);});
   const host=$('#sq').parentNode;
-  const tur=el('select',{id:'sTur'},el('option',{value:''},'Tüm ilanlar'),el('option',{value:'kart'},'Tek kartlar'),el('option',{value:'der'},'Derecelendirilmiş kartlar'),el('option',{value:'kapali'},'Kapalı ürünler'));
+  const tur=el('select',{id:'sTur'},el('option',{value:''},'Tüm ilanlar'),el('option',{value:'kart'},'Tek kartlar'),el('option',{value:'artirma'},'🔨 Açık artırmalar'),el('option',{value:'lot'},'📚 Lotlar'),el('option',{value:'der'},'Derecelendirilmiş kartlar'),el('option',{value:'kapali'},'Kapalı ürünler'));
   const der=el('select',{id:'sDer',style:'display:none'},el('option',{value:''},'Tüm şirketler'),...DER_SIRKET.map(x=>el('option',{value:x},x)));
   const urun=el('select',{id:'sUrun',style:'display:none'},el('option',{value:''},'Tüm ürün türleri'),...KAPALI_TUR.map(x=>el('option',{value:x},x)));
   const guv=el('label',{class:'chk'},el('input',{type:'checkbox',id:'sGuv'}),' Sadece güvenilir satıcılar');
@@ -2809,17 +2821,19 @@ window.drawAl=function(){
   if(!SB){area.append(el('div',{class:'card muted',text:'İlanlar yüklenemedi.'}));return;}
   const q=norm($('#sq').value),sort=$('#sSort').value,tur=$('#sTur').value,dc=$('#sDer').value,ur=$('#sUrun').value,guv=$('#sGuv').checked;
   let a=active().filter(ilanDilUygun).filter(l=>!q||norm(`${l.card_name} ${l.set_name} ${l.city} ${l.seller_name} ${l.product_type||''} ${l.grade_co||''}`).includes(q));
-  if(tur==='kart')a=a.filter(l=>!isKapali(l)&&!isDer(l));else if(tur==='der')a=a.filter(l=>isDer(l)&&(!dc||l.grade_co===dc));else if(tur==='kapali')a=a.filter(l=>isKapali(l)&&(!ur||l.product_type===ur));
+  if(tur==='kart')a=a.filter(l=>!isKapali(l)&&!isDer(l)&&!isArt(l)&&!isLot(l));else if(tur==='der')a=a.filter(l=>isDer(l)&&(!dc||l.grade_co===dc));else if(tur==='kapali')a=a.filter(l=>isKapali(l)&&(!ur||l.product_type===ur));else if(tur==='artirma')a=a.filter(isArt);else if(tur==='lot')a=a.filter(isLot);
   if(guv)a=a.filter(l=>revOzet(l.owner).guvenilir);if($('#sOrj').checked)a=a.filter(l=>l.orj==='gecti'||l.orj==='onay');
   if(sort==='asc')a.sort((x,y)=>x.price-y.price);else if(sort==='desc')a.sort((x,y)=>y.price-x.price);else a.sort((x,y)=>new Date(y.created_at)-new Date(x.created_at));
   const ak=active();$('#alInfo').textContent=`${ak.length} ilan · toplam ${ak.reduce((s,l)=>s+l.qty,0)} ürün satışta · ${ak.filter(isDer).length} derecelendirilmiş kart · ${ak.filter(isKapali).length} kapalı ürün`;
   if(!a.length){area.append(el('div',{class:'card muted'},LIST.length?'Aramana uyan ilan yok.':'Henüz ilan yok. İlk ilanı sen ver! ',el('a',{href:'#',onclick:e=>{e.preventDefault();go('ver');}},'İlan ver →')));return;}
   const g=el('div',{class:'cgrid'});
-  a.forEach(l=>{const k=isKapali(l),c=k?null:CAT.cards[BYID[l.card_id]],im=k?kapaliResim(l):cardImg(c,false,l.photo_url||null);
-    im.append(el('span',{class:'badge',text:tl(l.price)}));if(isDer(l))im.append(el('span',{class:'gbadge',text:l.grade_co+(l.grade!=null?' '+fmtGrade(l.grade):'')}));if(k)im.append(el('span',{class:'gbadge kb',text:'📦'}));
+  a.forEach(l=>{const k=isKapali(l),lo=isLot(l),ar=isArt(l),c=(k||lo)?null:CAT.cards[BYID[l.card_id]],im=k?kapaliResim(l):lo?cardImg(null,false,l.photo_url||null):cardImg(c,false,l.photo_url||null);
+    const ag=ar?artGuncel(l):null;
+    im.append(el('span',{class:'badge',text:tl(ar?ag.guncel:l.price)}));if(isDer(l))im.append(el('span',{class:'gbadge',text:l.grade_co+(l.grade!=null?' '+fmtGrade(l.grade):'')}));if(k)im.append(el('span',{class:'gbadge kb',text:'📦'}));
+    if(ar)im.append(el('span',{class:'gbadge kb',text:artBitti(l)?'🔨 Bitti':'🔨 '+kalanSure(l.bitis)}));if(lo)im.append(el('span',{class:'gbadge kb',text:'📚 Lot'}));
     const o=revOzet(l.owner);
     g.append(el('div',{class:'ctile',onclick:()=>openListing(l)},im,el('div',{class:'cname',text:l.card_name}),
-      el('div',{class:'cset',text:k?`${l.product_type}${l.set_name?' · '+l.set_name:''} · ${l.cond}`:`${l.set_name||''} · ${isDer(l)?derYazi(l):l.cond} · ${l.qty} adet`}),
+      el('div',{class:'cset',text:k?`${l.product_type}${l.set_name?' · '+l.set_name:''} · ${l.cond}`:lo?`📚 Lot · ${l.lang}`:ar?`${l.set_name||''} · 🔨 Açık artırma${ag.sayi?' · '+ag.sayi+' teklif':''}`:`${l.set_name||''} · ${isDer(l)?derYazi(l):l.cond} · ${l.qty} adet`}),
       el('div',{class:'cset'},`${l.seller_name}${l.city?' · '+l.city:''}`,o.n?el('span',{class:'stars sm',text:' ★'+o.ort.toLocaleString('tr-TR',{maximumFractionDigits:1})}):null,o.guvenilir?el('span',{class:'guven sm',title:'Güvenilir satıcı',text:'✓'}):null,typeof mgzRozet==='function'?mgzRozet(l.owner):null),orjRozet(l,1)||'',piyasaEtiket(l)||''));});
   area.append(g);};
 
@@ -2948,7 +2962,7 @@ window.drawColl=function(area){_dcl.apply(this,arguments);if(!COLL.length||!CAT)
 let MOD='kart';
 function formKur(){const f=$('#lForm');if(!f||$('#lMod'))return;
   
-  const seg=el('div',{class:'subtabs',id:'lMod',style:'margin-bottom:6px'},el('button',{type:'button','data-m':'kart',class:'on'},'🃏 Tek kart'),el('button',{type:'button','data-m':'kapali'},'📦 Kapalı ürün (booster, kutu, ETB…)'));
+  const seg=el('div',{class:'subtabs',id:'lMod',style:'margin-bottom:6px'},el('button',{type:'button','data-m':'kart',class:'on'},'🃏 Tek kart'),el('button',{type:'button','data-m':'artirma'},'🔨 Açık artırma'),el('button',{type:'button','data-m':'lot'},'📚 Lot (toplu)'),el('button',{type:'button','data-m':'kapali'},'📦 Kapalı ürün (booster, kutu, ETB…)'));
   seg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)modKur(b.dataset.m);});f.prepend(seg);
   const kartLbl=[...f.querySelectorAll('label')].find(x=>x.textContent==='Kart *');if(kartLbl)kartLbl.classList.add('kartalan');
   $('#lq').parentNode.classList.add('kartalan');$('#lPicked').classList.add('kartalan');
@@ -2969,15 +2983,30 @@ function formKur(){const f=$('#lForm');if(!f||$('#lMod'))return;
         el('div',{},el('label',{},'Sertifika no *'),el('input',{id:'gSert',maxlength:30,placeholder:'Kutudaki etiket numarası'}))),
       el('div',{class:'muted small',style:'margin-top:6px',text:'Sertifika numarası alıcının kartı şirketin sitesinde doğrulamasını sağlar. Kutunun ön ve arka fotoğrafını eklemen önerilir.'})));
   const condSatir=$('#lCond').closest('.row');condSatir.after(der);
+  /* 18 Aralık 2026: açık artırma + lot alanları */
+  const aAlan=el('div',{id:'aAlan',style:'display:none;margin-top:4px'},
+    el('div',{class:'row'},
+      el('div',{},el('label',{},'Bitiş tarihi ve saati *'),el('input',{type:'datetime-local',id:'aBitis'})),
+      el('div',{},el('label',{},'Minimum teklif artışı (₺)'),el('input',{type:'number',id:'aMinArtis',min:1,value:10}))),
+    el('div',{class:'muted small',style:'margin-top:6px',text:'Fiyat kutusuna başlangıç fiyatını yaz. Süre bitince en yüksek teklifi veren kazanır; kazananla WhatsApp ya da Instagram\'dan anlaşırsın. Kendi fotoğrafın zorunludur.'}));
+  der.after(aAlan);
+  const lotAlan=el('div',{id:'lotAlan',style:'display:none;margin-top:4px'},
+    el('label',{},'Lot başlığı *'),el('input',{id:'lotAd',maxlength:80,placeholder:'ör. 50 kartlık Pokémon karışık lot'}),
+    el('label',{style:'margin-top:10px;display:block'},'İçindekiler *'),el('textarea',{id:'lotIcerik',maxlength:600,rows:4,style:'width:100%',placeholder:'Lotta hangi kartlar var? Önemli kartları, set ve adedi yaz.'}),
+    el('div',{class:'muted small',style:'margin-top:6px',text:'Fiyat kutusuna lotun toplam fiyatını yaz. Kendi fotoğrafın zorunludur (kartların hepsi görünecek şekilde).'}));
+  aAlan.after(lotAlan);
   $('#gVar').addEventListener('change',()=>{const v=$('#gVar').checked;$('#gIc').style.display=v?'':'none';$('#lCond').parentNode.style.display=v?'none':'';orjForm();});
   $('#kSet').addEventListener('change',kapaliOnizle);$('#kTur').addEventListener('change',kapaliOnizle);$('#kAd').addEventListener('input',kapaliOnizle);
   f.addEventListener('submit',ilanGonder,true);}
 function condSecenek(list,sec){const s=$('#lCond');const v=s.value;s.innerHTML='';list.forEach(x=>s.append(el('option',{selected:x===(list.includes(v)?v:sec)?'':null},x)));}
 function modKur(m){MOD=m;orjForm();$('#lMod').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
-  document.querySelectorAll('#lForm .kartalan').forEach(x=>x.style.display=m==='kart'?'':'none');$('#kAlan').style.display=m==='kapali'?'':'none';
-  condSecenek(m==='kapali'?KAPALI_DURUM:KART_DURUM,m==='kapali'?'Jelatinli':'Near Mint');$('#lCond').parentNode.style.display=(m==='kart'&&$('#gVar').checked)?'none':'';
+  const kartGoster=(m==='kart'||m==='artirma');
+  document.querySelectorAll('#lForm .kartalan').forEach(x=>x.style.display=kartGoster?'':'none');$('#kAlan').style.display=m==='kapali'?'':'none';
+  const aA=$('#aAlan');if(aA)aA.style.display=m==='artirma'?'':'none';const lA=$('#lotAlan');if(lA)lA.style.display=m==='lot'?'':'none';
+  condSecenek(m==='kapali'?KAPALI_DURUM:KART_DURUM,m==='kapali'?'Jelatinli':'Near Mint');$('#lCond').parentNode.style.display=(m==='lot'||(kartGoster&&$('#gVar').checked))?'none':'';
   if(m==='kapali'){kSetDoldur();cpAdListesi();$('#lLang').value=DIL==='ja'?'Japonca':'İngilizce';kapaliOnizle();}
-  else{const p=$('#lCardPrev');if(picked!=null)pickForListing(picked);else{p.innerHTML='';p.append(el('div',{class:'muted',text:'Seçtiğin kart burada görünecek.'}));}}}
+  else if(kartGoster){const p=$('#lCardPrev');if(picked!=null)pickForListing(picked);else{p.innerHTML='';p.append(el('div',{class:'muted',text:'Seçtiğin kart burada görünecek.'}));}}
+  else{const p=$('#lCardPrev');p.innerHTML='';p.append(el('div',{class:'muted',text:'Lot için başlık, içindekiler ve fotoğraf ekle.'}));}}
 function kapaliOnizle(){if(MOD!=='kapali')return;const p=$('#lCardPrev');p.innerHTML='';const si=setById($('#kSet').value);const s=si!=null?CAT.sets[si]:null;
   p.append(photoBlob?el('div',{class:'cimg kpimg'},el('img',{src:URL.createObjectURL(photoBlob),alt:'',class:'ok'})):kapaliResim({card_id:'kapali:'+$('#kSet').value}),
     el('div',{class:'cname',text:$('#kAd').value||'Ürün adı'}),el('div',{class:'cset',text:`📦 ${$('#kTur').value}${s?' · '+s[1]:''}`}));
@@ -2985,18 +3014,20 @@ function kapaliOnizle(){if(MOD!=='kapali')return;const p=$('#lCardPrev');p.inner
 async function ilanGonder(e){e.preventDefault();e.stopImmediatePropagation();
   const msg=$('#lMsg');msg.className='small';msg.style.color='';const fail=t=>{msg.textContent=t;msg.style.color='var(--danger)';};
   if(!SB)return fail('İlan sistemi şu an çalışmıyor.');
-  const kap=MOD==='kapali',der=!kap&&$('#gVar').checked;
-  if(!kap&&picked==null)return fail('Önce listeden bir kart seç.');
+  const kap=MOD==='kapali',art=MOD==='artirma',lot=MOD==='lot',der=(MOD==='kart'||art)&&$('#gVar').checked;
+  if(!kap&&!lot&&picked==null)return fail('Önce listeden bir kart seç.');
   const ad=kap?$('#kAd').value.trim():'';if(kap&&ad.length<3)return fail('Ürün adını yaz (ör. Surging Sparks Booster Box).');
   const price=Math.round(+$('#lPrice').value),qty=Math.round(+$('#lQty').value);
   if(!(price>0))return fail('Geçerli bir fiyat yaz.');if(!(qty>0&&qty<1000))return fail('Adet 1-999 arası olmalı.');
   let gr=null;if(der){const sert=$('#gSert').value.trim();if(!/^[A-Za-z0-9-]{4,30}$/.test(sert))return fail('Sertifika numarasını yaz (4–30 harf/rakam).');
     gr={grade_co:$('#gSir').value,grade:$('#gNot').value===''?null:+$('#gNot').value,grade_label:$('#gEt').value.trim()||null,cert_no:sert};}
   if(kap&&!photoBlob)return fail('Kapalı ürün için kendi fotoğrafını ekle.');
+  if(art){if(picked==null)return fail('Açık artırma için önce bir kart seç.');const _bt=$('#aBitis').value;if(!_bt)return fail('Bitiş tarihi ve saati seç.');const _btd=new Date(_bt);if(!(_btd.getTime()>Date.now()+5*60000))return fail('Bitiş zamanı en az 5 dakika sonra olmalı.');if(_btd.getTime()>Date.now()+90*86400000)return fail('Bitiş en fazla 90 gün sonra olabilir.');if(!photoBlob)return fail('Açık artırma için kendi fotoğrafını ekle.');}
+  if(lot){if($('#lotAd').value.trim().length<3)return fail('Lot başlığını yaz.');if($('#lotIcerik').value.trim().length<5)return fail('Lotun içindekilerini yaz.');if(!photoBlob)return fail('Lot için kendi fotoğrafını ekle.');}
   if(!USER){needLogin('İlan vermek için giriş yap');return;}
   if(!PROFILE||(!PROFILE.instagram&&!PROFILE.whatsapp)){profTab='ayarlar';go('profil');toast('Önce profiline Instagram ya da WhatsApp ekle');return;}
   /* derecesiz tek kart: önce orijinallik ön kontrolü (veritabanı da kontrolsüz ilanı kabul etmez) */
-  if(!kap&&!der&&await orjDbVar()){orjKontrol(picked,{amac:'ilan',fiyat:price,kartDegis:j=>pickForListing(j),bitti:async s=>{const y=await orjYukle(s);
+  if(!kap&&!art&&!lot&&!der&&await orjDbVar()){orjKontrol(picked,{amac:'ilan',fiyat:price,kartDegis:j=>pickForListing(j),bitti:async s=>{const y=await orjYukle(s);
       const c=CAT.cards[picked],r=await SB.from('listings').insert({price,qty,lang:$('#lLang').value,note:$('#lNote').value.trim()||null,seller_name:PROFILE.display_name,instagram:PROFILE.instagram||null,whatsapp:PROFILE.whatsapp||null,city:PROFILE.city||null,
         kind:'kart',card_id:c[14],card_name:c[0],set_name:setOf(c)[1],cond:$('#lCond').value,...y.row}).select().single();
       if(r.error){SB.storage.from('photos').remove(y.yol).then(()=>{},()=>{});throw r.error;}
@@ -3009,6 +3040,8 @@ async function ilanGonder(e){e.preventDefault();e.stopImmediatePropagation();
     const ortak={price,qty,lang:$('#lLang').value,note:$('#lNote').value.trim()||null,seller_name:PROFILE.display_name,instagram:PROFILE.instagram||null,whatsapp:PROFILE.whatsapp||null,city:PROFILE.city||null,photo_url};
     let row;
     if(kap){const sid=$('#kSet').value,si=setById(sid);row={...ortak,kind:'kapali',product_type:$('#kTur').value,card_id:'kapali:'+(si!=null?sid:'-'),card_name:ad,set_name:si!=null?CAT.sets[si][1]:null,cond:$('#lCond').value};}
+    else if(art){const c=CAT.cards[picked];row={...ortak,qty:1,kind:'artirma',card_id:c[14],card_name:c[0],set_name:setOf(c)[1],cond:der?condFromGrade(gr.grade):$('#lCond').value,bitis:new Date($('#aBitis').value).toISOString(),min_artis:Math.max(1,Math.round(+$('#aMinArtis').value||1)),...(gr||{})};}
+    else if(lot){row={...ortak,qty:1,kind:'lot',card_id:'lot:'+Date.now().toString(36),card_name:$('#lotAd').value.trim(),set_name:null,cond:'Near Mint',lot_kartlar:{icerik:$('#lotIcerik').value.trim()}};}
     else{const c=CAT.cards[picked];row={...ortak,kind:'kart',card_id:c[14],card_name:c[0],set_name:setOf(c)[1],cond:der?condFromGrade(gr.grade):$('#lCond').value,...(gr||{})};}
     const r=await SB.from('listings').insert(row).select().single();if(r.error)throw r.error;
     LIST.unshift(r.data);refreshAll();
@@ -4526,6 +4559,44 @@ window.openListing=function(l){const r=_ol.apply(this,arguments);
       el('a',{href:'#',onclick:e=>{e.preventDefault();closeModal();rehberAc('sahte');}},'Sahte kart nasıl anlaşılır →')));
     const s=sikayetKutu('ilan',l.id,l.card_name+(l.seller_name?' · '+l.seller_name:''),l.owner);if(s)b.append(s);}catch(e){console.warn('ilan ek',e);}
   return r;};
+/* 18 Aralık 2026: açık artırma + lot detayı */
+const _olAL=window.openListing;
+window.openListing=function(l){
+  if(!isArt(l)&&!isLot(l))return _olAL.apply(this,arguments);
+  const b=$('#modalBody');b.innerHTML='';$('#modal').classList.add('on');
+  if(isLot(l)){const ic=(l.lot_kartlar&&l.lot_kartlar.icerik)||'';
+    b.append(el('div',{style:'display:flex;justify-content:space-between;gap:10px;margin-bottom:12px'},el('h2',{text:'📚 '+l.card_name}),el('button',{class:'btn sec',onclick:closeModal},'Kapat')),
+      el('div',{class:'detail'},el('div',{},cardImg(null,true,l.photo_url||null),el('div',{class:'muted small',style:'margin-top:6px',text:'Satıcının kendi fotoğrafı'})),
+        el('div',{},el('div',{class:'muted small',text:`📚 Lot · ${l.lang} · satıcı ${l.seller_name}`}),
+          el('div',{style:'font-size:22px;font-weight:800;margin:8px 0',text:tl(l.price)}),
+          el('div',{class:'muted small',style:'margin-bottom:4px',text:'İçindekiler:'}),el('div',{style:'white-space:pre-wrap;margin-bottom:10px'},ic),
+          contactBtns(l,null))));
+    return;}
+  const c=CAT.cards[BYID[l.card_id]],benim=ME&&l.owner===ME;
+  const durumKutu=el('div',{});
+  const ciz=()=>{durumKutu.innerHTML='';const a=artGuncel(l),bt=artBitti(l),benimTeklif=ME&&a.veren===ME;
+    durumKutu.append(
+      el('div',{class:'muted small',text:bt?'Açık artırma sona erdi':'Kalan süre: '+kalanSure(l.bitis)+' · bitiş '+new Date(l.bitis).toLocaleString('tr-TR')}),
+      el('div',{style:'font-size:24px;font-weight:800;margin:8px 0',text:tl(a.guncel)}),
+      el('div',{class:'muted small',text:a.teklif!=null?`${a.sayi} teklif · en yüksek: ${PROFILES[a.veren]?.display_name||'bir kullanıcı'}`:'Henüz teklif yok. Başlangıç fiyatı '+tl(l.price)}));
+    if(!bt&&!benim){const gereken=a.teklif!=null?a.teklif+(l.min_artis||1):l.price;
+      const inp=el('input',{type:'number',min:gereken,value:gereken,style:'max-width:170px'}),msg=el('span',{class:'small'});
+      const ver=el('button',{class:'btn',onclick:async()=>{if(!USER)return needLogin('Teklif vermek için giriş yap');
+        const t=Math.round(+inp.value);if(!(t>=gereken)){msg.textContent='En az '+tl(gereken)+' teklif ver';msg.style.color='var(--danger)';return;}
+        ver.disabled=true;msg.style.color='';msg.textContent='Gönderiliyor…';
+        const r=await SB.rpc('artirma_teklif_ver',{p_listing:l.id,p_tutar:t});
+        if(r.error){msg.textContent=hata(r.error);msg.style.color='var(--danger)';ver.disabled=false;return;}
+        await artTeklifYukle();refreshAll();toast('Teklifin alındı ✓');ciz();}},'Teklif ver');
+      durumKutu.append(el('div',{style:'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px'},inp,ver,msg),
+        el('div',{class:'muted small',style:'margin-top:4px',text:'En az '+tl(gereken)+' teklif verebilirsin.'}));}
+    if(bt&&a.teklif!=null)durumKutu.append(el('div',{class:'note',style:'margin-top:10px'},benimTeklif?'🎉 Açık artırmayı sen kazandın! Satıcıyla iletişime geç.':'Kazanan: '+(PROFILES[a.veren]?.display_name||'bir kullanıcı')));
+    if(benim)durumKutu.append(el('div',{class:'muted small',style:'margin-top:8px',text:'Bu senin açık artırman; kendi artırmana teklif veremezsin.'}));
+    durumKutu.append(contactBtns(l,c));};
+  ciz();
+  b.append(el('div',{style:'display:flex;justify-content:space-between;gap:10px;margin-bottom:12px'},el('h2',{text:'🔨 '+l.card_name}),el('button',{class:'btn sec',onclick:closeModal},'Kapat')),
+    el('div',{class:'detail'},el('div',{},cardImg(c,true,l.photo_url||null),el('div',{class:'muted small',style:'margin-top:6px',text:'Satıcının kendi fotoğrafı'})),
+      el('div',{},el('div',{class:'muted small',text:`${l.set_name||''} · ${l.cond} · ${l.lang} · satıcı ${l.seller_name}`}),durumKutu)));
+};
 const _os=window.openSeller;
 window.openSeller=async function(id){const r=await _os.apply(this,arguments);
   try{const b=$('#modalBody');const p=PROFILES[id]||{};const h=b.querySelector('h2');
@@ -5997,7 +6068,7 @@ window.orjRapor=l=>{if(!orjRozet(l))return null;const o=l.orj_ozet||{},f=l.orj_f
 
 /* ilan verme formu: kontrollü ilanda ayrı fotoğraf alanı yerine açıklama görünür */
 window.orjForm=async()=>{const f=$('#lForm'),ph=$('#lPhoto');if(!f||!ph)return;let n=$('#orjNot');if(!n){n=el('div',{id:'orjNot',class:'note small',style:'margin-top:12px;display:none',text:'🛡 İlanı yayınlarken kartın ön, arka ve eğik fotoğrafını çekeceksin. Orijinallik kontrolünden geçen kart hemen yayınlanır. İlk ilanına, geçemeyen kartlara ve '+tl(ORJ_DEGERLI)+' üstü kartlara önce yönetici bakar.'});ph.before(n);}
-  await null;const a=$('#lMod button.on')?.dataset.m!=='kapali'&&!$('#gVar')?.checked&&await orjDbVar();n.style.display=a?'':'none';for(const x of [ph,ph.previousElementSibling===n?n.previousElementSibling:null,$('#lPhotoPrev')])if(x)x.style.display=a?'none':'';};
+  await null;const a=$('#lMod button.on')?.dataset.m==='kart'&&!$('#gVar')?.checked&&await orjDbVar();n.style.display=a?'':'none';for(const x of [ph,ph.previousElementSibling===n?n.previousElementSibling:null,$('#lPhotoPrev')])if(x)x.style.display=a?'none':'';};
 
 /* ---- yönetici: Yönetim → 🛡 Orijinallik ---- */
 const NEDEN={otomatik:'otomatik kontrol geçemedi ya da piyasa değeri yüksek',deger:'değerli kart',ilk:'satıcının ilk kontrollü ilanı',red:'satıcının daha önce reddedilen ilanı var',ayni:'⚠ aynı fotoğraf başka bir ilanda da kullanılmış',iz:'fotoğraf bilgisi eksik',sikayet:'⚠ 3 üye sahte diye şikayet etti'};

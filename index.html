@@ -4030,7 +4030,7 @@ async function yoneticiKontrol(){
   if(kim&&SB){try{const r=await SB.rpc('kb_yonetici_mi');YONETICI=r.data===true;if(YONETICI)localStorage.setItem('kb_sayma','1');}catch(e){}}
   const b=document.getElementById('navYonetim');if(b)b.style.display=YONETICI?'':'none';
   if(!YONETICI&&document.getElementById('v-yonetim').classList.contains('on'))go('katalog');
-  try{if(document.getElementById('v-al').classList.contains('on')&&typeof drawAl==='function')drawAl();}catch(e){}
+  try{if(typeof mgzSeritCiz==='function')mgzSeritCiz();if(document.getElementById('v-al').classList.contains('on')&&typeof drawAl==='function')drawAl();}catch(e){}
   return YONETICI;
 }
 const ymRozet=id=>KB_YONETICILER.includes(id)?el('span',{class:'ymrozet',title:'KartBorsa yöneticisi',text:'👑 Yönetici'}):null;
@@ -4223,6 +4223,7 @@ function mgzBasvuruAc(){profTab='magaza';go('profil');
   drawProfil();}
 function mgzSeritCiz(){
   const al=document.getElementById('alArea');
+  if(!(typeof YONETICI!=='undefined'&&YONETICI)){const _s=document.getElementById('mgzAlSerit');if(_s)_s.remove();mgzKatalogSerit();return;}
   if(al){let s=document.getElementById('mgzAlSerit');if(!s){s=el('div',{id:'mgzAlSerit'});al.parentNode.insertBefore(s,al);}
     s.innerHTML='';const benim=MAGAZAM&&mgzAktif(MAGAZAM);
     s.append(el('div',{style:'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 8px'},

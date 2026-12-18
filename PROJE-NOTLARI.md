@@ -757,3 +757,12 @@ Kod: index.html sonunda `<style id="sade-2026">` + `<script id="sade-2026-js">`,
 - **Düzeltme (ja_ek.py):** Pokellector fiyatlarında "mu" her gün bugünün tarihi yazılıyordu; artık kart sayfasının gerçekten okunduğu gün yazılır (17 Aralık sabahından itibaren).
 - **Düzeltme:** İlan Ver sayfasındaki "İlanın hemen herkese görünür" cümlesi orijinallik şartından sonra yanlıştı → düzeltildi (index.html, en.json, dil-en.js; commit 607ba9e, canlıda doğrulandı).
 - **Güvenlik:** 12:20 TR'de 3 olay (#19–21: RLS politikaları, yeni tablo, yetkili fonksiyonlar) = bugünkü ziyaretçi sayacı + orijinallik kurulumu, bilinen. RLS kapalı tablo 0, anon yazma yetkisi 0, kb_ziyaret_sayac'ta anon/authenticated tablo yetkisi yok, cron hatası 0, yeni hesap 0, anonim hesap 1 (bilinen). Auth: anonim giriş kapalı, manual linking kapalı, e-posta onayı açık, şifre ≥8 + harf ve rakam. E-posta gönderilmedi.
+
+## 18 Aralık 2026 (16:50 TR) — Günlük kontrol (Arda istedi; elle)
+- Actions: bugün hepsi başarılı (fiyat + yayın 12:59 TR, Magic, Card Rush, yedek, günlük reklam paketi, güvenlik izleme "Sorunlar: yok"). 17 Aralık sabahki Magic hatası 18'inde düzeldi. Açık "guvenlik" kaydı yok (#6 kapalı).
+- Site: ana sayfa ve Piyasa açılıyor (18.12.2026 güncel), sayfa hatası yok (yalnız yerleşik tarayıcının bilinen service worker uyarısı).
+- Katalog: EN 21.019 / 182, JA 23.113 / 255, Cyberpunk **537 / 15** (yeni set "Edgerunners: Burn Bright", 6 kart, çıkış 30.06.2027 olarak görünüyor), Magic 111.138 / 1.008, özel 5.256 / 50. Kartsız set 0.
+- Fiyatsız (enerji hariç): EN 6 (aynı), JA 1.209 → 1.233, Cyberpunk 14 → 20 (+6 = yeni setin ön satış kartları; kalan Edgerunner Open 11, Set 1 Promos 3), Magic 1.597 → 1.600, özel 163 → 155. Elle yazılan fiyat 0.
+- Dünkü düzeltmeler çalıştı: mep-111…117 fiyat tarihi artık 2026-12-17 (4 Aralık'ta donmuştu). EN fiyatların 20.653'ü 17 Aralık kaynağı.
+- Güvenlik (Supabase, salt okuma sorgusu): 48 saatte olay 0, son kontrol 16:50 TR, RLS kapalı tablo 0, anon yazma yetkisi 0, cron hatası 0, yeni hesap 0. E-posta gönderilmedi.
+- Hatırlatma: ek_fiyat Adam Smasher promo kaydı en geç 29 Aralık'ta yenilenmeli.

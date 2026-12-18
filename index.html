@@ -2791,7 +2791,20 @@ function alFiltreleri(){if($('#sTur'))return;
   $('#sq').addEventListener('input',drawAl);$('#sSort').addEventListener('change',drawAl);
   [tur,der,urun].forEach(x=>x.addEventListener('change',()=>{der.style.display=tur.value==='der'?'':'none';urun.style.display=tur.value==='kapali'?'':'none';drawAl();}));
   $('#sGuv').addEventListener('change',drawAl);}
-window.drawAl=function(){alFiltreleri();
+window.drawAl=function(){
+  /* 18 Aralık 2026: Kart Al pazarı yönetici dışında herkese "Yakında" gösterir (Arda istedi) */
+  const _sr=document.querySelector('#v-al .hero .row'),_fr=document.querySelector('#v-al .alfiltre');
+  if(!(typeof YONETICI!=='undefined'&&YONETICI)){
+    if(_sr)_sr.style.display='none';if(_fr)_fr.style.display='none';
+    const inf=$('#alInfo');if(inf)inf.textContent='';
+    const area=$('#alArea');if(area){area.innerHTML='';area.append(el('div',{class:'card',style:'text-align:center;padding:48px 20px'},
+      el('div',{style:'font-size:52px',text:'🛒'}),
+      el('h2',{style:'margin:14px 0 6px',text:'Yakında'}),
+      el('div',{class:'muted',style:'max-width:460px;margin:0 auto',text:'Kart Al pazarı çok yakında açılıyor. O zamana kadar kataloğa göz atabilir, kartlarını Koleksiyonum\'a ekleyebilir ve fiyatları takip edebilirsin.'})));}
+    return;
+  }
+  if(_sr)_sr.style.display='';if(_fr)_fr.style.display='';
+  alFiltreleri();
   const area=$('#alArea');area.innerHTML='';if(!CAT)return;
   if(!SB){area.append(el('div',{class:'card muted',text:'İlanlar yüklenemedi.'}));return;}
   const q=norm($('#sq').value),sort=$('#sSort').value,tur=$('#sTur').value,dc=$('#sDer').value,ur=$('#sUrun').value,guv=$('#sGuv').checked;
@@ -4017,6 +4030,7 @@ async function yoneticiKontrol(){
   if(kim&&SB){try{const r=await SB.rpc('kb_yonetici_mi');YONETICI=r.data===true;if(YONETICI)localStorage.setItem('kb_sayma','1');}catch(e){}}
   const b=document.getElementById('navYonetim');if(b)b.style.display=YONETICI?'':'none';
   if(!YONETICI&&document.getElementById('v-yonetim').classList.contains('on'))go('katalog');
+  try{if(document.getElementById('v-al').classList.contains('on')&&typeof drawAl==='function')drawAl();}catch(e){}
   return YONETICI;
 }
 const ymRozet=id=>KB_YONETICILER.includes(id)?el('span',{class:'ymrozet',title:'KartBorsa yöneticisi',text:'👑 Yönetici'}):null;

@@ -766,3 +766,14 @@ Kod: index.html sonunda `<style id="sade-2026">` + `<script id="sade-2026-js">`,
 - Dünkü düzeltmeler çalıştı: mep-111…117 fiyat tarihi artık 2026-12-17 (4 Aralık'ta donmuştu). EN fiyatların 20.653'ü 17 Aralık kaynağı.
 - Güvenlik (Supabase, salt okuma sorgusu): 48 saatte olay 0, son kontrol 16:50 TR, RLS kapalı tablo 0, anon yazma yetkisi 0, cron hatası 0, yeni hesap 0. E-posta gönderilmedi.
 - Hatırlatma: ek_fiyat Adam Smasher promo kaydı en geç 29 Aralık'ta yenilenmeli.
+
+## 18 Aralık 2026 (17:00 TR) — Dışarıdan saldırı / veri çalma testi (Arda: "siteye saldırı yap, biri bilgileri çalabiliyor mu")
+Yöntem: Sitenin herkese açık JS'indeki publishable anahtarla (dışarıdaki birinin elindeki tek şey), giriş yapmamış "anon" rolü gibi REST/Storage istekleri + salt-okuma SQL + kod incelemesi.
+- **Yazma yetkisi (tüm public şema):** anon'un INSERT/UPDATE/DELETE yetkisi **YOK** (SQL grant dökümü "YOK"). listings/profiles UPDATE/DELETE → 401 (42501), kb_yonetici'ye "kendini admin yap" → 401, kb_guvenlik_olay'a sahte kayıt → 401. Site devralınamıyor, veri değiştirilemiyor/silinemiyor.
+- **Gizli tablolar:** kb_guvenlik_olay, kb_guvenlik_durum, kb_yonetici, kb_ziyaret_sayac → okuma 401 (permission denied). auth.users REST'ten erişilemiyor (404).
+- **Koleksiyon:** collection tablosu anon'a [] (sahip-only RLS). Herkese açık görünüm koleksiyon_acik yalnız owner/card_id/qty/cond veriyor — **ödenen fiyat (paid) ve notlar sızmıyor** (5 Aralık düzeltmesi çalışıyor).
+- **Özellik tabloları** (aranan, takas, friendships, fiyat_alarm, bildirimler, desteler, magazalar, offers, watchlist): anon'a 0 satır (RLS süzüyor).
+- **Depolama (photos):** kova/dosya listeleme anon'a kapalı; geçerli resim (image/png) ile bile yükleme → 403 "row-level security policy". Dışarıdan dosya enjekte edilemiyor.
+- **Kod (XSS/oturum çalma):** kullanıcı metinleri (card_name, seller_name, note, display_name, bio) `el(..,{text:..})` = textContent ile basılıyor, innerHTML'e gömülmüyor → depolanmış XSS yok. URL alanları guvenliUrl ile `https://` zorunlu (javascript:/data: engelli); instagram → ig.me/encodeURIComponent. XSS vektörü bulunamadı.
+- **Küçük notlar (açık değil, bilgi için):** (1) profiles anon'a 10 kullanıcının HERKESE AÇIK profilini (ad, şehir, bio, instagram, whatsapp) veriyor — satıcı rehberi olduğu için kasıtlı, ama iletişim bilgileri toplanabilir; istenirse whatsapp/instagram sadece ilan verenlerde gösterilebilir. (2) rpc kb_guvenlik_ozet anon'a açık (yalnız "yeni uyarı sayısı + son kontrol" döner, kullanıcı verisi yok); istenirse yalnız yöneticiye kısıtlanabilir. (3) avatar_url img src'si guvenliUrl'den geçmiyor (img src JS çalıştırmaz + no-referrer var; düşük).
+- **Sonuç:** Dışarıdan biri kullanıcıların gizli verisini (e-posta, ad-soyad, ödediği fiyat, notlar, bildirimler) okuyamıyor, veri değiştiremiyor/silemiyor, site devralınamıyor. Tek bilinen kalıntı: GitHub Pages statik olduğu için tam CSP (script-src) başlığı konulamıyor (bilinen).

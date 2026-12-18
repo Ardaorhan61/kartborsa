@@ -3158,6 +3158,20 @@ window.loadMine=async function(){await _lm.apply(this,arguments);try{await tekli
 
 /* ---------- e-posta bildirim ayarı, e-postadaki bağlantılar ---------- */
 const _ds=window.drawSettings;
+/* 18 Aralık 2026: push bildirimleri (istemci) */
+const VAPID_PUBLIC='BBdWoCFizVUfXFu1aPFuArjr3iAGa1Dq7rDRVA83rmuPBb5v1PmlBAgTXW2odbJ_Y6W3Pks3YGb0CPnwoqtbaLY';
+function _pushU8(b64){const pad='='.repeat((4-b64.length%4)%4),s=(b64+pad).replace(/-/g,'+').replace(/_/g,'/'),raw=atob(s),a=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i);return a;}
+async function pushAc(btn){try{
+  if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))return toast('Tarayıcın bildirimleri desteklemiyor');
+  if(!USER)return needLogin('Bildirim için giriş yap');
+  const perm=await Notification.requestPermission();if(perm!=='granted')return toast('Bildirim izni verilmedi');
+  const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,rj)=>setTimeout(()=>rj(new Error('zaman aşımı')),6000))]);
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:_pushU8(VAPID_PUBLIC)});
+  const j=sub.toJSON(),r=await SB.rpc('push_kaydet',{p_endpoint:sub.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
+  if(r.error)return toast(hata(r.error));
+  if(btn){btn.textContent='🔔 Bildirimler açık ✓';btn.disabled=true;}toast('Telefon bildirimleri açıldı ✓');
+}catch(e){toast('Bildirim açılamadı (tarayıcı desteklemiyor olabilir)');}}
 window.drawSettings=function(area){const r=_ds.apply(this,arguments);
   Promise.resolve(r).then(()=>{if(!USER||!PROFILE||!area||area.querySelector('#ebKutu'))return;
     const cb=el('input',{type:'checkbox',id:'ebKutu'});cb.checked=PROFILE.email_bildirim!==false;
@@ -3165,7 +3179,11 @@ window.drawSettings=function(area){const r=_ds.apply(this,arguments);
       if(x.error){cb.checked=!v;toast(hata(x.error));return;}PROFILE.email_bildirim=v;toast(v?'E-posta bildirimleri açık ✓':'E-posta bildirimleri kapatıldı');});
     area.append(el('div',{class:'card',style:'margin-top:14px'},el('h3',{style:'font-size:16px',text:'E-posta bildirimleri'}),
       el('label',{class:'chk',style:'margin-top:8px'},cb,' Teklif ve değerlendirme bildirimlerini e-postayla al'),
-      el('div',{class:'muted small',style:'margin-top:6px',text:'Açıkken yeni teklif, karşı teklif, kabul/red ve hakkında yazılan değerlendirmeler kayıtlı e-posta adresine gelir.'})));}).catch(()=>{});
+      el('div',{class:'muted small',style:'margin-top:6px',text:'Açıkken yeni teklif, karşı teklif, kabul/red ve hakkında yazılan değerlendirmeler kayıtlı e-posta adresine gelir.'})));
+    if(!area.querySelector('#pushKutu')){const pb=el('button',{class:'btn sec',id:'pushKutu'},'🔔 Telefon bildirimlerini aç');pb.addEventListener('click',()=>pushAc(pb));
+      area.append(el('div',{class:'card',style:'margin-top:14px'},el('h3',{style:'font-size:16px',text:'Telefon bildirimleri'}),
+        el('div',{class:'muted small',style:'margin:6px 0 10px',text:'Teklif, açık artırma ve aradığın kart satışa çıkınca telefonuna bildirim gelsin. Uygulamayı ana ekrana ekleyince en iyi çalışır.'}),pb));}
+  }).catch(()=>{});
   return r;};
 (async()=>{const s=new URLSearchParams(location.search).get('sayfa');if(!s)return;
   try{history.replaceState(history.state,'',location.pathname);}catch(e){}
@@ -3718,7 +3736,27 @@ function drawDeste(sadecePanel){const v=$('#v-deste');if(!v||!CAT)return;
   v.append(el('div',{class:'hero'},el('div',{},el('h2',{text:'🃏 Cyberpunk deste kurucu'}),el('div',{class:'muted small',text:'Resmi kurallar: tam 3 farklı isimli Legend, Legend hariç 40–50 kart, aynı karttan en fazla 3 kopya, kartlar Legend\'ların renk başına RAM toplamını aşamaz.'}))),
     kayitli,el('div',{class:'k2dkur'},el('div',{},el('div',{class:'row',style:'gap:8px;margin-bottom:10px;align-items:center;flex-wrap:wrap'},q,tur,renk,sadeceUygun),
       el('div',{class:'muted small',style:'margin-bottom:8px',text:'Karta dokununca desteye eklenir (Legend\'lar Legend alanına). Aynı kartın en ucuz baskısı seçilir.'}),sonuc),panel));
+  v.append(paylasilanDesteler());
   listele();}
+function paylasilanDesteler(){const box=el('div',{class:'card',style:'margin-top:14px'},el('h3',{style:'font-size:17px;margin-top:0',text:'🌍 Paylaşılan desteler'}),el('div',{class:'muted small',text:'Yükleniyor…'}));
+  (async()=>{try{const r=await SB.from('desteler').select('id,owner,ad,legends,kartlar,updated_at').eq('herkese_acik',true).order('updated_at',{ascending:false}).limit(40);
+    if(r.error){if(box.lastChild)box.lastChild.remove();box.append(el('div',{class:'muted small',text:'Yüklenemedi'}));return;}
+    let decks=(r.data||[]).filter(d=>d.owner!==(USER&&USER.id)&&!(Array.isArray(d.legends)&&d.legends[0]==='mg')).slice(0,20);
+    const ids=decks.map(d=>d.id),cnt={},mine=new Set();
+    if(ids.length){const lr=await SB.from('deste_begeni').select('deste_id,user_id').in('deste_id',ids);if(!lr.error)(lr.data||[]).forEach(x=>{cnt[x.deste_id]=(cnt[x.deste_id]||0)+1;if(USER&&x.user_id===USER.id)mine.add(x.deste_id);});}
+    decks.sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0));
+    if(box.lastChild)box.lastChild.remove();
+    if(!decks.length){box.append(el('div',{class:'muted small',text:'Henüz paylaşılan deste yok. Deste kaydedince herkese açık olur ve burada görünür.'}));return;}
+    decks.forEach(d=>{const n=Object.values(d.kartlar||{}).reduce((t,x)=>t+(+x||0),0);let begendi=mine.has(d.id);
+      const begenBtn=el('button',{class:'btn sec'},(begendi?'❤️ ':'🤍 ')+(cnt[d.id]||0));
+      begenBtn.addEventListener('click',async()=>{if(!USER)return needLogin('Beğenmek için giriş yap');
+        if(begendi){const x=await SB.from('deste_begeni').delete().eq('deste_id',d.id).eq('user_id',USER.id);if(!x.error){begendi=false;cnt[d.id]=Math.max(0,(cnt[d.id]||1)-1);begenBtn.textContent='🤍 '+(cnt[d.id]||0);}}
+        else{const x=await SB.from('deste_begeni').insert({deste_id:d.id});if(!x.error){begendi=true;cnt[d.id]=(cnt[d.id]||0)+1;begenBtn.textContent='❤️ '+cnt[d.id];}}});
+      box.append(el('div',{class:'card',style:'display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px'},
+        el('div',{style:'flex:1;min-width:160px'},el('b',{text:d.ad||'Deste'}),el('div',{class:'muted small',text:`${(PROFILES[d.owner]&&PROFILES[d.owner].display_name)||'Kullanıcı'} · ${n} kart`})),
+        el('div',{style:'display:flex;gap:8px;flex-wrap:wrap'},begenBtn,el('button',{class:'btn',onclick:()=>{DST.ad=(d.ad||'Deste')+' (kopya)';DST.legends=d.legends||[];DST.kartlar=d.kartlar||{};DST.id=null;DST.yid=null;drawDeste();window.scrollTo(0,0);}},'Desteye yükle'))));});
+  }catch(e){try{if(box.lastChild)box.lastChild.remove();box.append(el('div',{class:'muted small',text:'Yüklenemedi'}));}catch(_){}}})();
+  return box;}
 async function desteKaydet(){
   if(USER&&PROFILE&&VAR.deste!==false){const row={ad:DST.ad||'Deste',legends:DST.legends,kartlar:DST.kartlar,herkese_acik:true};
     const r=DST.id?await SB.from('desteler').update(row).eq('id',DST.id).select().single():await SB.from('desteler').insert(row).select().single();
@@ -4692,6 +4730,22 @@ window.openListing=function(l){
     el('div',{class:'detail'},el('div',{},cardImg(c,true,l.photo_url||null),el('div',{class:'muted small',style:'margin-top:6px',text:'Satıcının kendi fotoğrafı'})),
       el('div',{},el('div',{class:'muted small',text:`${l.set_name||''} · ${l.cond} · ${l.lang} · satıcı ${l.seller_name}`}),durumKutu)));
 };
+/* 18 Aralık 2026: ilan görüntülenme takibi (satıcı istatistikleri) */
+const _olGor=window.openListing;
+window.openListing=function(l){try{if(l&&l.id&&SB&&(!ME||l.owner!==ME)){window.__gorSet=window.__gorSet||new Set();if(!window.__gorSet.has(l.id)){window.__gorSet.add(l.id);SB.rpc('ilan_gor',{p_listing:l.id}).then(()=>{},()=>{});}}}catch(e){}return _olGor.apply(this,arguments);};
+/* 18 Aralık 2026: İlanlarım'a istatistik kartı */
+const _dmStat=window.drawMine;
+window.drawMine=function(area){_dmStat.apply(this,arguments);try{if(!USER)return;const mine=LIST.filter(l=>l.owner===USER.id);if(!mine.length)return;
+  const card=el('div',{class:'card',style:'margin-bottom:12px'},el('h3',{style:'font-size:16px;margin-top:0',text:'📈 İlan istatistiklerin'}),el('div',{class:'muted small',text:'Yükleniyor…'}));
+  area.prepend(card);const ids=mine.map(l=>l.id);
+  (async()=>{try{const m={};for(let i=0;i<ids.length;i+=200){const r=await SB.from('ilan_goruntulenme').select('listing_id,sayi').in('listing_id',ids.slice(i,i+200));if(r.error)break;(r.data||[]).forEach(x=>m[x.listing_id]=x.sayi);}
+    const toplam=Object.values(m).reduce((a,b)=>a+b,0),top=mine.map(l=>[l,m[l.id]||0]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    if(card.lastChild)card.lastChild.remove();
+    card.append(el('div',{class:'small',text:`Toplam görüntülenme: ${toplam.toLocaleString('tr-TR')} · aktif ilan: ${mine.filter(l=>l.status==='active').length}`}));
+    if(top.length)card.append(el('div',{class:'muted small',style:'margin-top:8px'},'En çok görüntülenen ilanların:'),el('ol',{style:'margin:4px 0 0;padding-left:20px;line-height:1.7'},...top.map(([l,n])=>el('li',{},el('a',{href:'#',onclick:e=>{e.preventDefault();openListing(l);}},l.card_name),el('span',{class:'muted small',text:` · 👁 ${n}`})))));
+    else card.append(el('div',{class:'muted small',style:'margin-top:6px',text:'İlanların görüntülendikçe burada sayılar oluşur.'}));
+  }catch(e){try{if(card.lastChild)card.lastChild.remove();card.append(el('div',{class:'muted small',text:'İstatistik yüklenemedi'}));}catch(_){}}})();
+}catch(e){}};
 const _os=window.openSeller;
 window.openSeller=async function(id){const r=await _os.apply(this,arguments);
   try{const b=$('#modalBody');const p=PROFILES[id]||{};const h=b.querySelector('h2');

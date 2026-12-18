@@ -1818,5 +1818,22 @@
  "🏆 En değerli koleksiyonlar": "🏆 Most valuable collections",
  "Henüz herkese açık koleksiyon yok. Profil Ayarları'ndan koleksiyonunu herkese açarsan sen de buraya girersin.": "No public collections yet. Make your collection public in Profile Settings to appear here.",
  "Bağlantı kopyalandı ✓": "Link copied ✓",
- "Yüklenemedi": "Couldn't load"
+ "Yüklenemedi": "Couldn't load",
+ "📈 İlan istatistiklerin": "📈 Your listing stats",
+ "İstatistik yüklenemedi": "Couldn't load stats",
+ "En çok görüntülenen ilanların:": "Your most viewed listings:",
+ "İlanların görüntülendikçe burada sayılar oluşur.": "Numbers build up here as your listings get viewed.",
+ "🌍 Paylaşılan desteler": "🌍 Shared decks",
+ "Henüz paylaşılan deste yok. Deste kaydedince herkese açık olur ve burada görünür.": "No shared decks yet. Decks become public when saved and appear here.",
+ "Desteye yükle": "Load deck",
+ "Beğenmek için giriş yap": "Log in to like",
+ "Telefon bildirimleri": "Phone notifications",
+ "🔔 Telefon bildirimlerini aç": "🔔 Turn on phone notifications",
+ "🔔 Bildirimler açık ✓": "🔔 Notifications on ✓",
+ "Telefon bildirimleri açıldı ✓": "Phone notifications enabled ✓",
+ "Teklif, açık artırma ve aradığın kart satışa çıkınca telefonuna bildirim gelsin. Uygulamayı ana ekrana ekleyince en iyi çalışır.": "Get a phone notification when there's an offer, an auction update, or a card you want goes on sale. Works best once you add the app to your home screen.",
+ "Bildirim izni verilmedi": "Notification permission denied",
+ "Bildirim açılamadı (tarayıcı desteklemiyor olabilir)": "Couldn't enable notifications (your browser may not support it)",
+ "Tarayıcın bildirimleri desteklemiyor": "Your browser doesn't support notifications",
+ "Bildirim için giriş yap": "Log in for notifications"
 }

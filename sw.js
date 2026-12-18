@@ -37,3 +37,11 @@ self.addEventListener('fetch',e=>{
   if(/(^|\.)fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)||(u.hostname==='cdn.jsdelivr.net'&&/supabase/.test(u.pathname))){
     e.respondWith(caches.open(KABUK).then(async k=>{const h=await k.match(q);if(h)return h;const r=await fetch(q);if(r.ok)k.put(q,r.clone());return r;}));}
 });
+
+/* 18 Aralık 2026: push bildirimleri */
+self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{};}catch(_){try{d={baslik:'KartBorsa',metin:e.data&&e.data.text()};}catch(__){}}
+  const baslik=d.baslik||d.title||'KartBorsa';
+  const opt={body:d.metin||d.body||'',icon:'/img/logo-128.webp',badge:'/favicon.png',data:{url:d.link||d.url||'https://www.kartborsa.com/'},tag:d.tag||undefined};
+  e.waitUntil(self.registration.showNotification(baslik,opt));});
+self.addEventListener('notificationclick',e=>{e.notification.close();const url=(e.notification.data&&e.notification.data.url)||'https://www.kartborsa.com/';
+  e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(ws=>{for(const w of ws){if(w.url.indexOf('kartborsa')>=0&&'focus'in w)return w.focus();}return clients.openWindow(url);}));});

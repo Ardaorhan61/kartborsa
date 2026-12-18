@@ -1,0 +1,26 @@
+name: Push bildirim gönder
+on:
+  schedule:
+    - cron: "4,19,34,49 * * * *"   # 15 dakikada bir (anahtarlar eklenince çalışır)
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: push
+  cancel-in-progress: false
+jobs:
+  gonder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install --quiet pywebpush requests
+      - name: Push gönder
+        env:
+          SUPABASE_URL: https://nhftbsguwnpknksqmqni.supabase.co
+          SUPABASE_SERVICE_ROLE: ${{ secrets.SUPABASE_SERVICE_ROLE }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: mailto:bilgi@kartborsa.com
+        run: python3 .github/scripts/push_gonder.py

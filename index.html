@@ -1128,6 +1128,7 @@ async function drawSiparisler(area){
       if(s.durum==='odeme_bekliyor')acts.append(el('button',{class:'btn',onclick:()=>testOdeme(s.id,s.card_name,s.tutar)},'Ödemeyi tamamla'),el('button',{class:'btn sec',onclick:()=>islem('siparis_iptal',{p_id:s.id})},'İptal et'));
       if(s.durum==='odendi')acts.append(el('span',{class:'muted small',text:'Satıcının kargoya vermesi bekleniyor.'}),el('button',{class:'btn sec',onclick:()=>islem('siparis_itiraz',{p_id:s.id})},'Sorun bildir'));
       if(s.durum==='kargoda')acts.append(iki('Teslim aldım','Eminim, para satıcıya geçsin',()=>islem('siparis_teslim',{p_id:s.id})),el('button',{class:'btn sec',onclick:()=>islem('siparis_itiraz',{p_id:s.id})},'Sorun bildir'));
+      if(s.durum==='teslim_alindi'||s.durum==='aktarildi')acts.append(el('button',{class:'btn',onclick:()=>{if(typeof openSeller==='function')openSeller(s.satici);}},'⭐ Satıcıyı değerlendir'));
     }else if(s.durum==='odendi'){const k=el('input',{maxlength:'80',placeholder:'Kargo firması ve takip no',style:'flex:1;min-width:200px'});
       acts.append(k,el('button',{class:'btn',onclick:()=>islem('siparis_kargola',{p_id:s.id,p_kargo:k.value.trim()})},'Kargoya verdim'),el('button',{class:'btn sec',onclick:()=>islem('siparis_iptal',{p_id:s.id})},'Siparişi iptal et'));}
     if(s.durum==='itiraz')acts.append(el('span',{class:'small',text:'Site yöneticisi inceleyecek; Instagram\'dan @Ardaorhan61\'e yazabilirsin. Para bu sırada kimseye geçmez.'}));

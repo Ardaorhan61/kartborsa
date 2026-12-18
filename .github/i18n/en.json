@@ -1835,5 +1835,12 @@
  "Bildirim izni verilmedi": "Notification permission denied",
  "Bildirim açılamadı (tarayıcı desteklemiyor olabilir)": "Couldn't enable notifications (your browser may not support it)",
  "Tarayıcın bildirimleri desteklemiyor": "Your browser doesn't support notifications",
- "Bildirim için giriş yap": "Log in for notifications"
+ "Bildirim için giriş yap": "Log in for notifications",
+ "📦 Lot olarak sat": "📦 Sell as a lot",
+ "Lot içeriği dolduruldu; fiyat ve fotoğraf ekleyip yayınla": "Lot contents filled in; add a price and photo, then publish",
+ "Koleksiyonun boş": "Your collection is empty",
+ "Uygun kart bulunamadı": "No eligible cards found",
+ "🛒 Eksiklerimi satanlar": "🛒 Sellers of my missing cards",
+ "İlana git": "Go to listing",
+ "Bu setteki eksik kartlarından hiçbiri şu an satışta değil. Bir kartın detayında \"🔍 Bu kartı arıyorum\" ile istek listene ekleyebilirsin.": "None of your missing cards from this set are on sale right now. Add them to your wishlist with \"🔍 I'm looking for this card\" on a card's page."
 }

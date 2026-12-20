@@ -136,16 +136,17 @@ function gorunumKur(){
 }
 function ciz(){const v=document.getElementById('v-oyun');if(!v)return;v.innerHTML='';
   const tabs=el('div',{class:'oyTab',role:'tablist'});
-  [['booster','📦 Booster aç'],['album','📚 Albüm'],['gunun','❓ Bu kart hangisi?'],['hangisi','💰 Hangisi daha pahalı?'],['rozet','🏅 Oyun rozetleri']].filter(x=>x[0]!=='album'||window.kbPaket).forEach(([k,t])=>{
+  [['booster','📦 Booster aç'],['album','📚 Albüm'],['gunun','❓ Bu kart hangisi?'],['hangisi','💰 Hangisi daha pahalı?'],['rozet','🏅 Oyun rozetleri']].forEach(([k,t])=>{
     const b=el('button',{type:'button',role:'tab',class:SEKME===k?'on':'','aria-selected':String(SEKME===k)},t);b.addEventListener('click',()=>{SEKME=k;try{localStorage.setItem('kb_oyun_sekme',k);}catch(e){}ciz();});tabs.append(b);});
   v.append(el('h2',{style:'margin-top:0',text:'Oyunlar'}),tabs);
   const alan=el('div');v.append(alan);
-  const albumCiz=a=>window.kbPaket?window.kbPaket.albumCiz(a):boosterCiz(a);
+  const albumCiz=async a=>{for(let i=0;i<60&&!window.kbPaket;i++)await new Promise(r=>setTimeout(r,50));return window.kbPaket?window.kbPaket.albumCiz(a):boosterCiz(a);};
   ({booster:boosterCiz,album:albumCiz,gunun:gununCiz,hangisi:hangisiCiz,rozet:rozetCiz}[SEKME]||boosterCiz)(alan);}
 
 /* ---------- 1) Booster açma ---------- */
 let SON_PAKET=null;
 async function boosterCiz(alan){
+  for(let i=0;i<60&&!window.kbPaket;i++)await new Promise(r=>setTimeout(r,50)); /* paket-ac.js oyunlar.js'ten sonra yüklenir */
   if(window.kbPaket&&window.kbPaket.ciz)return window.kbPaket.ciz(alan);
   alan.append(el('div',{class:'muted small',text:'Yükleniyor…'}));
   await katalogHazir();await fiyatHazir();alan.innerHTML='';

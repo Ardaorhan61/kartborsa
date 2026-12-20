@@ -60,7 +60,7 @@ const css=`
 .kbKars a{white-space:nowrap;font-size:13px}
 @media (prefers-reduced-motion:reduce){.oyKart .ic,.oyBul img{transition:none}.oyKart.acik{animation:none!important}}
 `;
-const ikonCss='header nav button[data-v=oyun]{order:8}'+'body.t3 header nav button[data-v=oyun]::before{-webkit-mask-image:url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>')+'");mask-image:url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>')+'")}';
+const ikonCss='body.t3 header nav button[data-v=oyun]::before{-webkit-mask-image:url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>')+'");mask-image:url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>')+'")}';
 const st=document.createElement('style');st.id='oyunlar-css';st.textContent=css+ikonCss;document.head.appendChild(st);
 
 /* ---------- yardımcılar ---------- */
@@ -136,7 +136,7 @@ function gorunumKur(){
 }
 function ciz(){const v=document.getElementById('v-oyun');if(!v)return;v.innerHTML='';
   const tabs=el('div',{class:'oyTab',role:'tablist'});
-  [['booster','📦 Booster aç'],['gunun','❓ Günün kartı'],['hangisi','💰 Hangisi daha pahalı?'],['rozet','🏅 Oyun rozetleri']].forEach(([k,t])=>{
+  [['booster','📦 Booster aç'],['gunun','❓ Bu kart hangisi?'],['hangisi','💰 Hangisi daha pahalı?'],['rozet','🏅 Oyun rozetleri']].forEach(([k,t])=>{
     const b=el('button',{type:'button',role:'tab',class:SEKME===k?'on':'','aria-selected':String(SEKME===k)},t);b.addEventListener('click',()=>{SEKME=k;try{localStorage.setItem('kb_oyun_sekme',k);}catch(e){}ciz();});tabs.append(b);});
   v.append(el('h2',{style:'margin-top:0',text:'Oyunlar'}),tabs);
   const alan=el('div');v.append(alan);
@@ -210,10 +210,10 @@ function gununSorusu(g){const l=gunHavuzu();if(l.length<20)return null;const r=r
   return {i,c,dogru,secenek};}
 async function gununCiz(alan){
   alan.append(el('div',{class:'muted small',text:'Yükleniyor…'}));await katalogHazir();alan.innerHTML='';
-  const g=bugun(),s=gununSorusu(g);if(!s){alan.append(el('div',{class:'card',text:'Günün kartı hazırlanamadı. Biraz sonra yeniden dene.'}));return;}
+  const g=bugun(),s=gununSorusu(g);if(!s){alan.append(el('div',{class:'card',text:'Bugünün bilmecesi hazırlanamadı. Biraz sonra yeniden dene.'}));return;}
   const gk=gunKayit.get();const bugunku=gk.gun===g?gk:null;
   const BLUR=[22,12,5,0];let yanlis=bugunku?bugunku.yanlis.slice():[];let bitti=!!(bugunku&&bugunku.bitti);
-  const img=resim(s.c,600);img.style.filter='blur('+BLUR[Math.min(yanlis.length,3)]+'px)';if(bitti)img.style.filter='none';img.setAttribute('alt','Günün kartı');img.draggable=false;
+  const img=resim(s.c,600);img.style.filter='blur('+BLUR[Math.min(yanlis.length,3)]+'px)';if(bitti)img.style.filter='none';img.setAttribute('alt','Bugünün bilmece kartı');img.draggable=false;
   const kutu=el('div',{class:'oyBul'},img);
   const secAlan=el('div',{class:'oySec'}),mesaj=el('div',{style:'text-align:center;min-height:24px;margin-top:6px'}),sonuc=el('div');
   const seriYaz=()=>{const k=gunKayit.get();return el('div',{class:'oyOzet',style:'max-width:520px;margin:12px auto 0'},
@@ -229,7 +229,7 @@ async function gununCiz(alan){
     if(yeni)kaydet(dogruMu);const k=gunKayit.get();
     mesaj.replaceChildren(el('b',{text:k.sonDogru?`🎉 Bildin! +${k.sonPuan} puan`:'Bu sefer olmadı.'}));
     const v=fiyatOf(s.c);const kareler=yanlis.map(()=>'🟥').join('')+(k.sonDogru?'🟩':'')+'⬛⬛⬛⬛'.slice(0,2*Math.max(0,3-yanlis.length-(k.sonDogru?1:0)));
-    const paylas='KartBorsa Günün Kartı '+gunYaz(g)+'\n'+kareler+'\nhttps://www.kartborsa.com/?oyun=gunun';
+    const paylas='KartBorsa Bu kart hangisi? '+gunYaz(g)+'\n'+kareler+'\nhttps://www.kartborsa.com/?oyun=gunun';
     sonuc.replaceChildren(el('div',{class:'card',style:'max-width:520px;margin:12px auto 0;text-align:center'},
       el('div',{style:'font-weight:700;font-size:17px',text:s.c[0]}),
       el('div',{class:'muted small',text:(setOf(s.c)||[])[1]+' · #'+s.c[2]+(s.c[3]?' · '+s.c[3]:'')}),
@@ -297,7 +297,7 @@ function rozetler(){const k=kayit.get(),b=k.b||{},h=k.h||{},g=gunKayit.get();
   return [
     ['📦','İlk paket',(b.paket||0)>=1],['📦','10 paket',(b.paket||0)>=10],['🎁','100 paket',(b.paket||0)>=100],
     ['🌟','Özel nadir çektin',(b.ozel||0)>=1],['💰','1.000 ₺+ paket',(b.bin||0)>=1],
-    ['❓','Günün kartını bildin',(g.bilinen||0)>=1],['🔥','3 gün seri',(g.enSeri||0)>=3],['🔥','7 gün seri',(g.enSeri||0)>=7],['🏆','30 gün seri',(g.enSeri||0)>=30],
+    ['❓','Bilmeceyi bildin',(g.bilinen||0)>=1],['🔥','3 gün seri',(g.enSeri||0)>=3],['🔥','7 gün seri',(g.enSeri||0)>=7],['🏆','30 gün seri',(g.enSeri||0)>=30],
     ['💰','Fiyat gözü (5 seri)',(h.enIyi||0)>=5],['💎','Piyasa uzmanı (15 seri)',(h.enIyi||0)>=15]];}
 window.kbOyunRozet=()=>rozetler().filter(r=>r[2]).map(r=>[r[0],r[1]]);
 function rozetCiz(alan){const r=rozetler();const kaz=r.filter(x=>x[2]).length;
@@ -325,13 +325,13 @@ function karsilastirmaKutusu(c){
     el('div',{class:'ad'},el('div',{text:x.ad}),el('div',{class:'muted small',text:x.alt})),
     satir.length>1&&x===enUcuz?el('span',{class:'ucuz',text:x.kb?'KartBorsa\'da daha ucuz':'En ucuz'}):null,
     el('b',{text:tlx(x.v)}),
-    x.url?el('a',{href:x.url,target:'_blank',rel:'noopener nofollow'},'Bak ↗'):el('a',{href:'#',onclick:e=>{e.preventDefault();const t=document.querySelector('#modalBody [data-sekme="ilan"],#modalBody .kdsekme button[data-k="ilan"]');if(t)t.click();else{const l=document.querySelector('#modalBody .listings,#modalBody table');if(l)l.scrollIntoView({behavior:'smooth',block:'start'});}}},'İlanlar'))));
+    x.url?el('a',{href:x.url,target:'_blank',rel:'noopener nofollow'},'Bak ↗'):el('a',{href:'#',onclick:e=>{e.preventDefault();const t=document.querySelector('#modalBody .kdsek button[data-k="ilan"]');if(t)t.click();else{const l=document.querySelector('#modalBody .listings,#modalBody table');if(l)l.scrollIntoView({behavior:'smooth',block:'start'});}}},'İlanlar'))));
   if(!st||st.min==null)box.append(el('div',{class:'muted small',style:'margin-top:6px',text:'KartBorsa\'da bu kartın şu an ilanı yok.'}));
   box.append(el('div',{class:'muted small',style:'margin-top:6px',text:'Pazarlar farklı baskı ve durumları farklı ölçebilir. Yurt dışı fiyatlarına kargo, gümrük ve vergi dahil değildir; günün kuruyla TL\'ye çevrilmiştir.'}));
   return box;}
 const _ocn=window.openCardNow;
 if(typeof _ocn==='function')window.openCardNow=function(i){const r=_ocn.apply(this,arguments);
-  try{const c=CAT.cards[i],b=document.getElementById('modalBody');if(c&&b&&!b.querySelector('.kbKars')){const k=karsilastirmaKutusu(c);const yer=b.querySelector('.buybox');if(k&&yer)yer.after(k);}}catch(e){console.warn('kbKars',e);}return r;};
+  try{const c=CAT.cards[i],b=document.getElementById('modalBody');if(c&&b&&!b.querySelector('.kbKars')){const k=karsilastirmaKutusu(c);if(k){const m=b.querySelector('#kdpan-fiyat .market');if(m)m.after(k);else{const yer=b.querySelector('.buybox');if(yer)yer.after(k);}}}}catch(e){console.warn('kbKars',e);}return r;};
 
 /* ---------- başlat ---------- */
 gorunumKur();
@@ -342,5 +342,5 @@ try{const p=new URLSearchParams(location.search).get('oyun');if(p){if(['booster'
 /* ?gorunum=piyasa|al|ver|rehber|takas… (uygulama kısayolları için genel açılış) */
 try{const gv=new URLSearchParams(location.search).get('gorunum');if(gv&&/^[a-z]{2,12}$/.test(gv)){try{const u=new URL(location.href);u.searchParams.delete('gorunum');history.replaceState(history.state,'',u.pathname+(u.search||''));}catch(e){}
   (async()=>{await katalogHazir();if(document.getElementById('v-'+gv))go(gv);})();}}catch(e){}
-window.kbOyunlar={paketAc,paketSetleri,seviye,gununSorusu,bugun,ciz};
+window.kbOyunlar={paketAc,paketSetleri,seviye,gununSorusu,bugun,ciz,ac:k=>{if(['booster','gunun','hangisi','rozet'].includes(k)){SEKME=k;try{localStorage.setItem('kb_oyun_sekme',k);}catch(e){}}go('oyun');}};
 })();

@@ -29,7 +29,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           path: site
 
@@ -545,10 +545,11 @@ jobs:
           text = text.replace('/*__VERI_BOYUT__*/{}', json.dumps(sizes, separators=(',', ':')))
           html.write_text(text, encoding='utf-8')
           PY
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+          include-hidden-files: true   # .well-known (uygulama mağazası doğrulaması) dahil olsun
       # 13 Aralık 2026: actions/deploy-pages yayın sürümü olarak commit kimliğini (GITHUB_SHA) gönderir. Aynı commit
       # ikinci kez yayınlanınca GitHub Pages "başarılı" der ama İLK yayının dosyalarını sunmaya devam eder
       # (ör. 8–13 Aralık sabah fiyat işleri hep aynı commit'teydi → günlük fiyatlar siteye çıkmadı).
@@ -569,7 +570,7 @@ jobs:
         env:
           SURUM: ${{ steps.surum.outputs.sha }}
         continue-on-error: true
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         with:
           script: |
             const { owner, repo } = context.repo;
@@ -614,4 +615,4 @@ jobs:
       - id: deploy2
         name: Yedek yayın (actions/deploy-pages)
         if: steps.deploy.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

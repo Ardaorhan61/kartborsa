@@ -26,7 +26,8 @@ def rest(method, path, **kw):
 # gönderilmemiş son bildirimler
 r = rest("GET", "bildirimler?select=id,user_id,baslik,metin,link&push_edildi=eq.false&order=created_at.desc&limit=300")
 if not r.ok:
-    print("Push: bildirim okunamadı", r.status_code, r.text[:200]); sys.exit(0)
+    # tanı: anahtarın kendisi yazılmaz, yalnız biçimi (ilk 10 karakter "sb_secret_" ya da "eyJ…" JWT) ve uzunluğu
+    print("Push: bildirim okunamadı", r.status_code, r.text[:200], "| anahtar biçimi:", (SR[:10] if SR.startswith("sb_") else SR[:3]), "uzunluk:", len(SR)); sys.exit(0)
 bildirimler = r.json()
 if not bildirimler:
     print("Push: gönderilecek bildirim yok."); sys.exit(0)

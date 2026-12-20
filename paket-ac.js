@@ -103,7 +103,7 @@ const css=`
 .pkFlas{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,0) 70%);animation:pkFlas .7s ease-out forwards;z-index:20}
 @keyframes pkFlas{from{opacity:1}to{opacity:0}}
 .pkBilgi{text-align:center;min-height:62px;max-width:min(420px,92vw)}
-.pkBilgi .ad{font-weight:800;font-size:19px;line-height:1.25}
+.pkBilgi .ad{color:#fff;font-weight:800;font-size:19px;line-height:1.25}
 .pkBilgi .alt{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:14px}
 .pkNad{letter-spacing:1px;font-weight:800}
 .pkNad.t0{color:#cfd6e4}.pkNad.t1{color:#cfd6e4}.pkNad.t2{color:#7ad3ff}.pkNad.t3{color:#d1a6ff}.pkNad.t4{color:#ffd54a}.pkNad.t5{background:linear-gradient(90deg,#ff7a85,#ffd36e,#5bf0a0,#62b6ff,#d48bff);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -113,7 +113,7 @@ const css=`
 .pkSay{font-weight:800}
 
 .pkSon{width:min(760px,100%);max-height:100%;overflow:auto;text-align:center;padding:4px 2px 10px}
-.pkSon h2{margin:0 0 4px;font-size:24px}
+.pkSon h2{margin:0 0 4px;font-size:24px;color:#fff}
 .pkSon .top{font-weight:800;font-size:30px;line-height:1.2;margin:2px 0}
 .pkSonGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px auto;max-width:640px}
 .pkSonGrid.az{max-width:360px}

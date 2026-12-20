@@ -8,7 +8,7 @@
 (function(){
 'use strict';
 try{const q=new URLSearchParams(location.search).get('parlak');if(q==='0'||q==='1')localStorage.setItem('kb_parlak',q);}catch(e){}
-let kapali=true;try{kapali=localStorage.getItem('kb_parlak')!=='1';}catch(e){} /* ÖNİZLEME: şimdilik yalnız ?parlak=1 ile açılır */
+let kapali=false;try{kapali=localStorage.getItem('kb_parlak')==='0';}catch(e){} /* 21 Aralık 2026: herkese açık; ?parlak=0 o tarayıcıda kapatır */
 if(kapali||!document.body.classList.contains('t3')||typeof el!=='function')return;
 document.body.classList.add('parlak');
 

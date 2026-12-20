@@ -23,8 +23,8 @@ body.t3.parlak .card,body.t3.parlak .kbbox{border:1px solid var(--kenar2)!import
 body.t3.parlak.acik .card,body.t3.parlak.acik .kbbox{box-shadow:0 14px 34px -26px rgba(19,32,58,.45)}
 body.t3.parlak .kbhero{border:1px solid var(--kenar2)!important;border-radius:22px;position:relative;overflow:hidden;box-shadow:0 30px 60px -40px rgba(0,0,0,.9)}
 body.t3.parlak .kbhero::before{display:block!important;content:'';position:absolute;inset:auto -10% -60% 40%;height:120%;background:radial-gradient(closest-side,var(--parlak-a),transparent);pointer-events:none}
-body.t3.parlak .kbhero h2 em{background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 50%,#ff7a59))!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important}
-body.t3.parlak .hero h2{background:linear-gradient(90deg,var(--text) 30%,color-mix(in srgb,var(--accent) 70%,var(--text)));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+body.t3.parlak .kbhero h2 em{display:inline-block;padding:0 .08em .06em 0;margin-right:-.08em;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 50%,#ff7a59))!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important}
+body.t3.parlak .hero h2{display:inline-block;padding:0 .06em .08em 0;background:linear-gradient(90deg,var(--text) 30%,color-mix(in srgb,var(--accent) 70%,var(--text)));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 
 /* ---------- düğmeler ---------- */
 body.t3.parlak .btn:not(.sec):not(.danger):not(.wa){background:linear-gradient(180deg,color-mix(in srgb,var(--etiket) 82%,#fff),var(--etiket));box-shadow:0 8px 20px -10px color-mix(in srgb,var(--etiket) 70%,transparent),inset 0 -2px 0 rgba(0,0,0,.12);border-radius:10px;transition:transform .12s,box-shadow .12s}
@@ -86,10 +86,11 @@ body.t3.parlak .kbseri{border-radius:12px!important}
 .pkKart .pkImg{aspect-ratio:63/88;border-radius:7px;overflow:hidden;background:var(--panel2);box-shadow:0 8px 18px -10px rgba(0,0,0,.8)}
 .pkKart .pkImg img{width:100%;height:100%;object-fit:cover;display:block}
 .pkKart .pkSira{position:absolute;left:2px;top:2px;z-index:2;min-width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font:800 13px "Bricolage Grotesque",sans-serif;background:var(--text);color:var(--bg);box-shadow:0 4px 10px -4px rgba(0,0,0,.7)}
-.pkKart .pkFiyat{position:absolute;right:2px;top:calc(100% - 66px);z-index:2;background:var(--etiket);color:var(--murekkep);font:800 15px/1 "Bricolage Grotesque",sans-serif;padding:5px 8px 6px;border-radius:3px;transform:rotate(-3deg);box-shadow:0 3px 0 rgba(0,0,0,.28)}
-.pkKart .pkAd{margin-top:9px;font:700 13.5px/1.25 Figtree,sans-serif;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.pkKart .pkGorsel{position:relative}
+.pkKart .pkFiyat{position:absolute;right:-6px;bottom:-9px;z-index:2;background:var(--etiket);color:var(--murekkep);font:800 15px/1 "Bricolage Grotesque",sans-serif;padding:5px 8px 6px;border-radius:3px;transform:rotate(-3deg);box-shadow:0 3px 0 rgba(0,0,0,.28)}
+.pkKart .pkAd{margin-top:14px;font:700 13.5px/1.25 Figtree,sans-serif;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .pkKart .pkNad{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:560px){.pkVitrin{padding:16px 0 12px 14px;border-radius:18px}.pkKart{flex-basis:142px}.pkVitrin .pvBas h3{font-size:19px}}
+@media (max-width:560px){.pkVitrin{padding:16px 0 12px 14px;border-radius:18px}.pkKart{flex-basis:142px}.pkVitrin .pvBas{flex-wrap:nowrap;gap:10px;padding-right:14px}.pkVitrin .pvBas>div:nth-child(2){flex:1;min-width:0}.pkVitrin .pvBas h3{font-size:17px}.pkVitrin .pvBas .pvLogo{height:30px}.pkVitrin .pvBas .pvLogo img{max-height:30px;max-width:70px}.pkVitrin .pvGit{padding:7px 10px;font-size:13px;white-space:nowrap}}
 
 /* ---------- kart detayı ---------- */
 body.t3.parlak .modal>.card{border:1px solid var(--kenar2)!important;border-radius:22px;box-shadow:0 40px 90px -40px rgba(0,0,0,.95)!important;
@@ -149,7 +150,7 @@ function vitrinKutusu(){
   const serit=el('div',{class:'pkSerit'});
   d.kartlar.forEach((x,n)=>{const c=CAT.cards[x.i];let im;try{im=pxImg(imgLarge(c),320,82,{alt:c[0],loading:'lazy'});}catch(e){im=el('div');}
     serit.append(el('div',{class:'pkKart',role:'button',tabindex:'0',onclick:()=>openCard(x.i),onkeydown:e=>{if(e.key==='Enter')openCard(x.i);}},
-      el('span',{class:'pkSira',text:String(n+1)}),el('div',{class:'pkImg'},im),x.v!=null?el('span',{class:'pkFiyat',text:tlx(x.v)}):null,
+      el('span',{class:'pkSira',text:String(n+1)}),el('div',{class:'pkGorsel'},el('div',{class:'pkImg'},im),x.v!=null?el('span',{class:'pkFiyat',text:tlx(x.v)}):null),
       el('div',{class:'pkAd',text:c[0]}),el('div',{class:'pkNad',text:'#'+c[2]+(c[3]?' · '+c[3]:'')})));});
   return el('section',{class:'pkVitrin'},
     el('div',{class:'pvBas'},logo?el('div',{class:'pvLogo'},logo):null,

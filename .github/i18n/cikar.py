@@ -105,7 +105,7 @@ def cikar():
         if 'application/json' in m.group(1) or 'ld+json' in m.group(1): continue
         tara(m.group(2),'js')
     tara(open(KB+'magic-deste.js',encoding='utf-8').read(),'mg')
-    for ek in ('oyunlar.js','harita.js'):
+    for ek in ('oyunlar.js','harita.js','tasarim-parlak.js'):
         tara(open(KB+ek,encoding='utf-8').read(),'ek')
     body=re.sub(r"<script\b[^>]*>.*?</script>|<style\b[^>]*>.*?</style>","",src,flags=re.S)
     body=re.sub(r"<head>.*?</head>","",body,flags=re.S)

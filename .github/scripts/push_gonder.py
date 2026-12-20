@@ -4,7 +4,7 @@
 # Anahtarlar yoksa sessizce çıkar (özellik uykuda kalır).
 import os, json, sys
 URL = os.environ.get("SUPABASE_URL", "https://nhftbsguwnpknksqmqni.supabase.co").rstrip("/")
-SR  = os.environ.get("SUPABASE_SERVICE_ROLE", "").strip()
+SR  = "".join(os.environ.get("SUPABASE_SERVICE_ROLE", "").split())  # anahtarda boşluk olmaz; kopyalarken araya gireni at
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import vapid  # VAPID_PRIVATE_KEY yoksa SUPABASE_SERVICE_ROLE'dan türetilir (20 Aralık 2026)
 VP  = vapid.ozel() or ""

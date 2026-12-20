@@ -23,7 +23,7 @@ def ozel():
     """base64url 32 bayt ham gizli anahtar ya da None."""
     vp = os.environ.get("VAPID_PRIVATE_KEY", "").strip()
     if vp: return vp
-    sr = os.environ.get("SUPABASE_SERVICE_ROLE", "").strip()
+    sr = "".join(os.environ.get("SUPABASE_SERVICE_ROLE", "").split())  # kopyalarken araya giren boşluk / satır sonu atılır
     if not sr: return None
     d = int.from_bytes(_hkdf(sr.encode(), b"kartborsa-vapid-v1"), "big") % (N - 1) + 1
     return _b64u(d.to_bytes(32, "big"))

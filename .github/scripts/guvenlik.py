@@ -192,7 +192,7 @@ if "index" in canli:
                     hatalar.append(f"Ziyaretçi gizli tabloyu okuyabiliyor: {t}")
             # veritabanının kendi güvenlik kontrolü
             # kb_guvenlik_ozet ziyaretçiye kapalı (18 Aralık) → servis anahtarıyla çağrılır (secret SUPABASE_SERVICE_ROLE)
-            SR = os.environ.get("SUPABASE_SERVICE_ROLE", "").strip()
+            SR = "".join(os.environ.get("SUPABASE_SERVICE_ROLE", "").split())
             HS = {"apikey": SR, "Content-Type": "application/json"} if SR else H
             if SR and not SR.startswith("sb_"):
                 HS["Authorization"] = f"Bearer {SR}"

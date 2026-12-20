@@ -334,7 +334,12 @@ yaz("/404.html", sayfa("Sayfa bulunamadı | KartBorsa", "Aradığın sayfa bulun
 
 # uygulama gibi kurulum (ana ekrana ekle)
 with open(os.path.join(SITE, "manifest.webmanifest"), "w", encoding="utf-8") as f:
-    json.dump({"name": "KartBorsa", "short_name": "KartBorsa", "lang": "tr", "start_url": "/", "scope": "/", "display": "standalone",
+    json.dump({"id": "/", "name": "KartBorsa", "short_name": "KartBorsa", "lang": "tr", "dir": "ltr", "start_url": "/", "scope": "/", "display": "standalone",
+               "display_override": ["standalone", "minimal-ui"], "categories": ["shopping", "entertainment", "lifestyle"],
+               "shortcuts": [{"name": "Kartlar", "url": "/", "icons": [{"src": "/icon-192.png", "sizes": "192x192"}]},
+                             {"name": "Piyasa", "url": "/?gorunum=piyasa", "icons": [{"src": "/icon-192.png", "sizes": "192x192"}]},
+                             {"name": "Günün kartı", "url": "/?oyun=gunun", "icons": [{"src": "/icon-192.png", "sizes": "192x192"}]},
+                             {"name": "Dükkanlar ve etkinlikler", "url": "/?harita=1", "icons": [{"src": "/icon-192.png", "sizes": "192x192"}]}],
                "background_color": "#0f1220", "theme_color": "#0f1220",
                "description": "Pokémon, Cyberpunk TCG ve Magic: The Gathering kart fiyatları, ilanlar ve koleksiyon takibi",
                "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},

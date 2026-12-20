@@ -1,4 +1,4 @@
-"""KartBorsa arayüz metinlerini index.html ve magic-deste.js'ten çıkarır (Türkçe dize sabitleri, HTML metinleri,
+"""KartBorsa arayüz metinlerini index.html, magic-deste.js, oyunlar.js ve harita.js'ten çıkarır (Türkçe dize sabitleri, HTML metinleri,
 ${...} şablonları {0} biçiminde). uret.py ve eksik.py kullanır."""
 import re,json,html as H
 import os
@@ -105,6 +105,8 @@ def cikar():
         if 'application/json' in m.group(1) or 'ld+json' in m.group(1): continue
         tara(m.group(2),'js')
     tara(open(KB+'magic-deste.js',encoding='utf-8').read(),'mg')
+    for ek in ('oyunlar.js','harita.js'):
+        tara(open(KB+ek,encoding='utf-8').read(),'ek')
     body=re.sub(r"<script\b[^>]*>.*?</script>|<style\b[^>]*>.*?</style>","",src,flags=re.S)
     body=re.sub(r"<head>.*?</head>","",body,flags=re.S)
     for t in re.findall(r">([^<]+)<",body): ekle(t,'s','html')

@@ -191,9 +191,14 @@ if "index" in canli:
                 if s == 200 and b.strip() not in (b"[]", b""):
                     hatalar.append(f"Ziyaretçi gizli tabloyu okuyabiliyor: {t}")
             # veritabanının kendi güvenlik kontrolü
-            s, _, b = istek(f"{U}/rest/v1/rpc/kb_guvenlik_ozet", "POST", b"{}", H)
+            # kb_guvenlik_ozet ziyaretçiye kapalı (18 Aralık) → servis anahtarıyla çağrılır (secret SUPABASE_SERVICE_ROLE)
+            SR = os.environ.get("SUPABASE_SERVICE_ROLE", "").strip()
+            HS = {"apikey": SR, "Content-Type": "application/json"} if SR else H
+            if SR and not SR.startswith("sb_"):
+                HS["Authorization"] = f"Bearer {SR}"
+            s, _, b = istek(f"{U}/rest/v1/rpc/kb_guvenlik_ozet", "POST", b"{}", HS)
             if s != 200:
-                hatalar.append(f"Supabase güvenlik özeti alınamadı (HTTP {s})")
+                hatalar.append(f"Supabase güvenlik özeti alınamadı (HTTP {s})" + ("" if SR else " — GitHub secret SUPABASE_SERVICE_ROLE eklenmeli"))
             else:
                 o = json.loads(b)
                 son = o.get("son_kontrol")

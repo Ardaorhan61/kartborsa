@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 # KartBorsa push bildirim göndericisi (18 Aralık 2026)
-# Çalışması için GitHub secret'ları gerekir: SUPABASE_SERVICE_ROLE, VAPID_PRIVATE_KEY (base64url 32 byte), VAPID_SUBJECT (mailto:...)
+# Çalışması için GitHub secret'ı gerekir: SUPABASE_SERVICE_ROLE (VAPID anahtarı ondan türetilir, bkz. vapid.py; VAPID_PRIVATE_KEY verilirse o kullanılır)
 # Anahtarlar yoksa sessizce çıkar (özellik uykuda kalır).
 import os, json, sys
 URL = os.environ.get("SUPABASE_URL", "https://nhftbsguwnpknksqmqni.supabase.co").rstrip("/")
 SR  = os.environ.get("SUPABASE_SERVICE_ROLE", "").strip()
-VP  = os.environ.get("VAPID_PRIVATE_KEY", "").strip()
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import vapid  # VAPID_PRIVATE_KEY yoksa SUPABASE_SERVICE_ROLE'dan türetilir (20 Aralık 2026)
+VP  = vapid.ozel() or ""
 SUB = os.environ.get("VAPID_SUBJECT", "mailto:bilgi@kartborsa.com").strip()
 if not SR or not VP:
     print("Push: anahtar yok (SUPABASE_SERVICE_ROLE / VAPID_PRIVATE_KEY), gönderim uykuda."); sys.exit(0)
@@ -15,7 +17,9 @@ try:
 except Exception as e:
     print("Push: bağımlılık yok:", e); sys.exit(0)
 
-H = {"apikey": SR, "Authorization": "Bearer " + SR, "Content-Type": "application/json"}
+H = {"apikey": SR, "Content-Type": "application/json"}
+if not SR.startswith("sb_"):  # eski JWT service_role anahtarı; yeni sb_secret_ anahtarı yalnız apikey başlığında gider
+    H["Authorization"] = "Bearer " + SR
 def rest(method, path, **kw):
     return requests.request(method, URL + "/rest/v1/" + path, headers=H, timeout=30, **kw)
 

@@ -3183,14 +3183,16 @@ window.loadMine=async function(){await _lm.apply(this,arguments);try{await tekli
 /* ---------- e-posta bildirim ayarı, e-postadaki bağlantılar ---------- */
 const _ds=window.drawSettings;
 /* 18 Aralık 2026: push bildirimleri (istemci) */
-const VAPID_PUBLIC='BBdWoCFizVUfXFu1aPFuArjr3iAGa1Dq7rDRVA83rmuPBb5v1PmlBAgTXW2odbJ_Y6W3Pks3YGb0CPnwoqtbaLY';
+const VAPID_PUBLIC='__VAPID_PUBLIC__'; /* 20 Aralık 2026: yayında yayin.yml yazar (vapid.py); boşsa bildirimler henüz kapalı */
 function _pushU8(b64){const pad='='.repeat((4-b64.length%4)%4),s=(b64+pad).replace(/-/g,'+').replace(/_/g,'/'),raw=atob(s),a=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i);return a;}
 async function pushAc(btn){try{
   if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))return toast('Tarayıcın bildirimleri desteklemiyor');
   if(!USER)return needLogin('Bildirim için giriş yap');
+  if(!VAPID_PUBLIC||VAPID_PUBLIC.length<80)return toast('Telefon bildirimleri çok yakında açılıyor');
   const perm=await Notification.requestPermission();if(perm!=='granted')return toast('Bildirim izni verilmedi');
   const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,rj)=>setTimeout(()=>rj(new Error('zaman aşımı')),6000))]);
   let sub=await reg.pushManager.getSubscription();
+  try{const k=sub&&sub.options&&sub.options.applicationServerKey;if(k){const e=new Uint8Array(k),y=_pushU8(VAPID_PUBLIC);if(e.length!==y.length||e.some((v,i)=>v!==y[i])){await sub.unsubscribe();sub=null;}}}catch(e){} /* anahtar değiştiyse yeniden abone ol */
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:_pushU8(VAPID_PUBLIC)});
   const j=sub.toJSON(),r=await SB.rpc('push_kaydet',{p_endpoint:sub.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
   if(r.error)return toast(hata(r.error));

@@ -880,3 +880,6 @@ Açık işler (Arda'ya önerildi, seçmedi): 1) telefon aboneliği — push_abon
 - Albüm sekmesi (📚 Albüm): kb_sanal (k: kart sayıları, p: set puanları, n, t, g). Paket başı 5 puan, eksik kart puanla alınır (35/70/150/500/1250/1500), iki dokunuşla onay. Albümü sıfırla.
 - Yeni rozetler: Albümde 100 / 500 kart, Tanrı paketi, Bir seti tamamla. Sesler Web Audio ile üretilir (kb_ses). Geri tuşu sahneyi kapatır (history.pushState pk:1).
 - oyunlar.js'te `font:... inherit` kısaltmaları (geçersiz CSS) ayrı özelliklere çevrildi.
+
+### ⏸ 21 Aralık 2026 (~01:15) – DEVAM NOKTASI
+- Paket açma (paket-ac.js) canlıda, Arda yarın buna devam edecek. Beklenen: telefonda deneyip geri bildirim (yırtma hissi, animasyon hızı vb.).

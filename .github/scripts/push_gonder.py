@@ -17,6 +17,13 @@ try:
 except Exception as e:
     print("Push: bağımlılık yok:", e); sys.exit(0)
 
+import re as _re
+_kotu = _re.findall(r"[^A-Za-z0-9_\-]", SR)
+if _kotu or not (SR.startswith("sb_secret_") or SR.startswith("eyJ")):
+    # tanı: anahtarın kendisi yazılmaz; yalnız biçim bilgisi
+    print("Push: SUPABASE_SERVICE_ROLE biçimi hatalı | başı:", (SR[:10] if SR.startswith("sb_") else SR[:3]), "| uzunluk:", len(SR),
+          "| geçersiz karakter sayısı:", len(_kotu), "| türleri:", sorted({("boşluk" if c.isspace() else "nokta/işaret" if c in "•·.*" else "ascii-dışı" if ord(c) > 127 else "diğer") for c in _kotu}))
+    sys.exit(0)
 H = {"apikey": SR, "Content-Type": "application/json"}
 if not SR.startswith("sb_"):  # eski JWT service_role anahtarı; yeni sb_secret_ anahtarı yalnız apikey başlığında gider
     H["Authorization"] = "Bearer " + SR

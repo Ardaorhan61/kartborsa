@@ -870,3 +870,13 @@ Açık işler (Arda'ya önerildi, seçmedi): 1) telefon aboneliği — push_abon
 - Cilalar: Oyunlar/Harita menüde artık "Giriş Yap"tan önce; Oyunlar'daki bilmecenin adı "Bu kart hangisi?" (ana sayfadaki "Günün kartı" ile karışmasın); manifest kısayolu da.
 - Kapatma: adrese `?parlak=0` (o tarayıcıda kalıcı) ya da localStorage kb_parlak="0"; tamamen kaldırmak için index.html'deki tasarim-parlak.js satırı silinir.
 - Önce `?parlak=1` önizlemesiyle canlıda bakıldı (masaüstü, telefon, 4 palet, açık tema), düzeltmelerden sonra herkese açıldı.
+
+## 21 Aralık 2026 – Paket açma (Pokémon TCG Pocket tarzı) + Sanal albüm
+- Yeni dosya `paket-ac.js` (oyunlar.js'ten sonra yüklenir). Oyunlar › Booster aç sekmesi `window.kbPaket.ciz` ile buraya devreder.
+- Paket seçimi: İngilizce/Japonca, kaydırmalı paket şeridi (son 30 set) + bütün setler listesi, set albüm ilerlemesi ve ⭐ puan.
+- Tam ekran sahne: paketin üstündeki kesik çizgiyi kaydırarak yırtma (≥%78 kaydırma), "Otomatik aç" ve Enter yedeği; kartlar desteden tek tek (kaydır/dokun/ok tuşları), ★ ve üstü nadirler kapalı gelir, dokununca flaş + kıvılcım + ses + titreşim; holo parıltısı (farede eğim, dokunmatikte otomatik); "Atla".
+- Özet: 10 kart, YENİ etiketleri, paketin değeri, paketin yıldızı, Bir paket daha / Albüm / Paylaş / Başka paket seç.
+- Tanrı paketi (1/1200, hediyede 1/200): bütün kartlar nadir. Günün hediye paketi: günde 1, nadir hane en az ultra nadir.
+- Albüm sekmesi (📚 Albüm): kb_sanal (k: kart sayıları, p: set puanları, n, t, g). Paket başı 5 puan, eksik kart puanla alınır (35/70/150/500/1250/1500), iki dokunuşla onay. Albümü sıfırla.
+- Yeni rozetler: Albümde 100 / 500 kart, Tanrı paketi, Bir seti tamamla. Sesler Web Audio ile üretilir (kb_ses). Geri tuşu sahneyi kapatır (history.pushState pk:1).
+- oyunlar.js'te `font:... inherit` kısaltmaları (geçersiz CSS) ayrı özelliklere çevrildi.

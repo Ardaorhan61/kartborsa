@@ -82,6 +82,13 @@ const katalogHazir=async()=>{for(let i=0;i<80&&!(CAT&&CAT.cards&&CAT.cards.lengt
 
 /* ---------- nadirlik seviyeleri (paketin "nadir" hanesi için) ---------- */
 function seviye(r){r=String(r||'');
+  if(/^pikachu rare$/i.test(r))return 'pika';
+  if(/^classic collection$/i.test(r))return 'klasik';
+  if(/ace spec/i.test(r))return 'ace';
+  if(/^shiny ultra rare$/i.test(r))return 'pu';
+  if(/^shiny rare$/i.test(r))return 'ps';
+  if(/mega.attack/i.test(r))return 'mar';
+  if(/futuristic|rgb rare|black white rare/i.test(r))return 'hyper';
   if(/^common$/i.test(r))return 'c';
   if(/^uncommon$/i.test(r))return 'u';
   if(/hyper|secret|gold|super secret|mega hyper|rare rainbow|ur$/i.test(r))return 'hyper';
@@ -94,35 +101,67 @@ function seviye(r){r=String(r||'');
   return null;}
 /* nadir hanesi için yaklaşık ağırlıklar (Scarlet & Violet dönemi gözlemlerine yakın; eski setlerde yalnız var olan seviyeler kalır) */
 const AGIRLIK={r:62,holo:20,rr:16,ultra:6.5,ir:8,sir:1.3,hyper:.6};
-const SEV_AD={c:'Yaygın',u:'Az yaygın',r:'Nadir',holo:'Holo nadir',rr:'Çift nadir',ultra:'Ultra nadir',ir:'İllüstrasyon',sir:'Özel illüstrasyon',hyper:'Hiper / gizli'};
-const SEV_T={c:0,u:0,r:1,holo:2,rr:2,ultra:3,ir:3,sir:4,hyper:5};
+const SEV_AD={c:'Yaygın',u:'Az yaygın',r:'Nadir',holo:'Holo nadir',rr:'Çift nadir',ultra:'Ultra nadir',ir:'İllüstrasyon',sir:'Özel illüstrasyon',hyper:'Hiper / gizli',pika:'Pikachu nadir',klasik:'Klasik koleksiyon',ace:'ACE SPEC',ps:'Parlak nadir',pu:'Parlak ultra nadir',mar:'Mega saldırı nadir'};
+const SEV_T={c:0,u:0,r:1,holo:2,rr:2,ultra:3,ir:3,sir:4,hyper:5,pika:1,klasik:3,ace:2,ps:3,pu:4,mar:4};
 
 function setHavuzu(si){
   const sk=CAT.setKartlari&&CAT.setKartlari[si];const ids=sk&&sk.kartlar&&sk.kartlar.length?sk.kartlar:null;
   const list=[];if(ids)ids.forEach(i=>{const c=CAT.cards[i];if(c&&c[1]===si)list.push(i);});else CAT.cards.forEach((c,i)=>{if(c[1]===si)list.push(i);});
-  const g={};list.forEach(i=>{const c=CAT.cards[i];if(c[4]==='Energy')return;const s=seviye(c[3]);if(!s)return;(g[s]||=[]).push(i);});
+  const g={};list.forEach(i=>{const c=CAT.cards[i];if(c[4]==='Energy')return;let s=seviye(c[3]);
+    /* Japonca 30th Celebration: kaynakta nadirliği boş kartlar yaygın sayılır; 30 özel Pikachu ayrı hane */
+    if(!s&&!c[3]&&CAT.sets[si][0]==='ja-M6a')s=/ピカチュウ|pikachu/i.test(c[0]+' '+(c[15]||''))&&!/ex/i.test(c[0])?'pika':'c';
+    if(!s)return;(g[s]||=[]).push(i);});
+  /* 30th Celebration: Klasik koleksiyon kartları ayrı set olarak kayıtlı ama aynı paketten çıkar */
+  if(CAT.sets[si][0]==='me55'){const k=CAT.sets.findIndex(x=>x[0]==='me55c'),l=k>=0&&CAT.setKartlari&&CAT.setKartlari[k];if(l&&l.kartlar)l.kartlar.forEach(i=>{const c=CAT.cards[i];if(c&&c[1]===k)(g.klasik||=[]).push(i);});}
   return g;}
-function paketlenir(si){const s=CAT.sets[si];if(!pokemonSet(s))return false;if(/promo|mcdonald|trainer kit|black star|energ|futsal|jumbo|deck|box|premium|collection|tin|celebrations: classic/i.test(s[1]+' '+s[2]))return false;
+/* setin paket türü: kart sayısı ve haneler buna göre */
+const KUTLAMA=/^(me55|ja-M6a)$/;
+const yuksekSinif=(s,g)=>jaSet(s)&&!KUTLAMA.test(s[0])&&!(g.u&&g.u.length>=5)&&g.c&&g.c.length>=60;
+function paketlenir(si){const s=CAT.sets[si];if(!pokemonSet(s))return false;if(/promo|mcdonald|trainer kit|black star|energ|futsal|jumbo|\bdecks?\b|\bbox\b|premium|\btins?\b|celebrations: classic/i.test(s[1]+' '+s[2])||!jaSet(s)&&/(?<!legendary )collection/i.test(s[1]))return false;
   if(/^(mcd|tk|ru|si|bp|fut|svp|swshp|smp|xyp|bwp|dpp|hsp|np|pop|basep|sve|mee|mep)/i.test(s[0])&&!jaSet(s))return false;
   const g=setHavuzu(si);const nadir=['r','holo','rr','ultra','ir','sir','hyper'].some(k=>g[k]&&g[k].length);
-  return !!(g.c&&g.c.length>=8&&g.u&&g.u.length>=5&&nadir);}
+  return !!(g.c&&g.c.length>=8&&(g.u&&g.u.length>=5||KUTLAMA.test(s[0])||yuksekSinif(s,g))&&nadir);}
 let PAKET_SETLER=null;
 function paketSetleri(){if(PAKET_SETLER&&PAKET_SETLER.n===CAT.sets.length)return PAKET_SETLER.l;
   const l=[];CAT.sets.forEach((s,i)=>{try{if(paketlenir(i))l.push(i);}catch(e){}});
   l.sort((a,b)=>String(CAT.sets[b][3]||'').localeCompare(String(CAT.sets[a][3]||'')));
   PAKET_SETLER={n:CAT.sets.length,l};return l;}
-function paketAc(si,rnd){rnd=rnd||Math.random;const g=setHavuzu(si),ja=jaSet(CAT.sets[si]);
-  const sec=(arr,ex)=>{if(!arr||!arr.length)return null;for(let k=0;k<6;k++){const x=arr[Math.floor(rnd()*arr.length)];if(!ex||!ex.has(x))return x;}return arr[Math.floor(rnd()*arr.length)];};
-  const kul=new Set(),out=[];const al=(i,s,etk)=>{if(i==null)return;kul.add(i);out.push({i,s,etk});};
-  const nC=ja?2:5,nU=ja?1:3;
-  for(let k=0;k<nC;k++)al(sec(g.c,kul),'c');
-  for(let k=0;k<nU;k++)al(sec(g.u,kul),'u');
-  /* ters holo hanesi: yaygın / az yaygın / nadir arasından */
-  const tersH=[...(g.c||[]),...(g.u||[]),...(g.r||[])];al(sec(tersH,kul),null,'Ters holo');
-  const var_=Object.keys(AGIRLIK).filter(k=>g[k]&&g[k].length);const top=var_.reduce((a,k)=>a+AGIRLIK[k],0);
-  let x=rnd()*top,sv=var_[var_.length-1];for(const k of var_){x-=AGIRLIK[k];if(x<=0){sv=k;break;}}
-  al(sec(g[sv],kul),sv);
-  return out.map(o=>Object.assign(o,{s:o.s||seviye(CAT.cards[o.i][3])||'c'}));}
+/* ---------- gerçek paket düzeni ve oranlar (26 Aralık 2026) ----------
+   Resmî oran yayınlanmaz; aşağıdakiler topluluğun paket sayımlarıdır (Mega Evolution setleri ve 30th Celebration: TCGplayer sayımları;
+   Scarlet & Violet: yaklaşık; Japonca: kutu başına çıkan ortalama adet). Sayı = "kaç pakette bir". */
+const ORAN={ /* rr, ultra, ir, sir, hyper, ek */
+  sv1:[7,15,13,32,54],sv2:[7,15,13,32,57],sv3:[7,15,13,32,52],sv3pt5:[8,16,12,32,51],sv4:[6,15,13,47,82],sv4pt5:[6,15,14,58,62,{ps:4,pu:13}],
+  sv5:[6,15,13,86,139,{ace:20}],sv6:[6,15,13,86,146,{ace:20}],sv6pt5:[6,15,12,67,144,{ace:20}],sv7:[6,15,13,90,137,{ace:20}],sv8:[6,15,13,87,188,{ace:20}],
+  sv8pt5:[6,13,0,45,180,{ace:21}],sv9:[5,15,12,86,137],sv10:[5,16,12,94,149],zsv10pt5:[5,17,6,80,496],rsv10pt5:[5,17,6,80,496],
+  me1:[4.8,12,9.2,101,1260],me2:[4.8,12,9.1,80,1260],me2pt5:[4.9,21,8.9,70,540,{mar:29}],me3:[4.8,12,9.1,81,1700],me4:[4.8,12,9.1,83,1000],me5:[4.8,12,9.1,80,1081],me6:[4.8,12,9.1,83,1100]};
+const b_=n=>n?1/n:0;
+/* → [{p:{seviye:olasılık}, dolgu:[seviyeler], ters}] ; toplam 1'e dolgudan tamamlanır */
+function haneler(si){const s=CAT.sets[si],id=s[0],g=setHavuzu(si),ja=jaSet(s),h=[],ekle=(n,x)=>{for(let k=0;k<n;k++)h.push(x);};
+  if(KUTLAMA.test(id)){ekle(1,{p:{pika:1},dolgu:['c']});ekle(2,{p:{},dolgu:['c']});ekle(1,{p:{rr:b_(5),hyper:b_(120)},dolgu:['r','c']});ekle(1,{p:{ir:b_(5.2),klasik:b_(9.9),sir:b_(20.5)},dolgu:['c']});return h;}
+  if(ja){
+    if(yuksekSinif(s,g)){ekle(7,{p:{},dolgu:['c']});ekle(1,{p:{},dolgu:['c'],ters:true});ekle(1,{p:{ace:.1,ir:.3,ultra:.2,sir:.04,hyper:.002},dolgu:['c']});ekle(1,{p:{rr:1},dolgu:['rr','ultra','r']});return h;}
+    ekle(3,{p:{},dolgu:['c']});ekle(1,{p:{},dolgu:['u','c']});
+    ekle(1,{p:{r:7/30,holo:g.rr?1.5/30:4/30,rr:4/30,ir:3/30,ps:3/30,ace:1/30,ultra:1/30,sir:.2/30,pu:.2/30,klasik:1/30,hyper:.1/30},dolgu:['u','c']});return h;}
+  const o=ORAN[id]||(/^me\d/.test(id)?ORAN.me5:null);
+  if(o||/^(sv|zsv|rsv)/.test(id)){const q=o||ORAN.sv9,e=q[5]||{};
+    ekle(4,{p:{},dolgu:['c']});ekle(3,{p:{},dolgu:['u']});ekle(1,{p:{ace:b_(e.ace),ps:b_(e.ps)},dolgu:['c','u','r'],ters:true});
+    ekle(1,{p:{ir:b_(q[2]),sir:b_(q[3]),hyper:b_(q[4])},dolgu:['c','u','r'],ters:true});ekle(1,{p:{rr:b_(q[0]),ultra:b_(q[1]),pu:b_(e.pu),mar:b_(e.mar)},dolgu:['r']});return h;}
+  const t=String(s[3]||'').replace(/\D/g,''),ilk=t&&t<'20020501';
+  if(ilk){ekle(7,{p:{},dolgu:['c']});ekle(3,{p:{},dolgu:['u']});ekle(1,{p:{holo:1/3,rr:1/36,ultra:1/72,hyper:1/80},dolgu:['r','holo']});return h;}
+  const V=['holo','rr','ultra','ir','sir','hyper','ps','pu'].filter(k=>g[k]&&g[k].length),W=Object.assign({ps:5,pu:1},AGIRLIK),top=V.reduce((a,k)=>a+W[k],W.r),pp={};V.forEach(k=>pp[k]=W[k]/top);
+  ekle(5,{p:{},dolgu:['c']});ekle(3,{p:{},dolgu:['u']});ekle(1,{p:{},dolgu:['c','u','r'],ters:true});ekle(1,{p:pp,dolgu:['r','holo']});return h;}
+const paketBoy=si=>haneler(si).length;
+/* bir pakette her seviyeden en az bir tane çıkma beklentisi (arayüzdeki tablo) */
+function oranTablo(si){const g=setHavuzu(si),t={};haneler(si).forEach(h=>Object.keys(h.p).forEach(k=>{if(h.p[k]&&g[k]&&g[k].length)t[k]=(t[k]||0)+h.p[k];}));
+  return Object.keys(t).map(k=>({k,ad:SEV_AD[k],p:Math.min(1,t[k])})).sort((a,b)=>b.p-a.p);}
+function paketAc(si,rnd){rnd=rnd||Math.random;const g=setHavuzu(si),kul=new Set(),out=[];
+  const sec=arr=>{if(!arr||!arr.length)return null;for(let k=0;k<8;k++){const x=arr[Math.floor(rnd()*arr.length)];if(!kul.has(x))return x;}return arr[Math.floor(rnd()*arr.length)];};
+  haneler(si).forEach(h=>{let x=rnd(),sv=null;for(const k of Object.keys(h.p)){if(!h.p[k]||!(g[k]&&g[k].length))continue;x-=h.p[k];if(x<0){sv=k;break;}}
+    let i=null,ters=false;if(sv)i=sec(g[sv]);
+    else if(h.ters){i=sec([].concat(...h.dolgu.map(k=>g[k]||[])));ters=true;}
+    else{const k=h.dolgu.find(k=>g[k]&&g[k].length);if(k){sv=k;i=sec(g[k]);}}
+    if(i==null)i=sec(g.c);if(i==null)return;kul.add(i);out.push({i,s:sv||Object.keys(g).find(k=>g[k].includes(i))||'c',etk:ters?'Ters holo':undefined});});
+  return out;}
 
 /* ---------- görünüm ---------- */
 let SEKME=(()=>{try{return localStorage.getItem('kb_oyun_sekme')||'booster';}catch(e){return 'booster';}})();
@@ -347,5 +386,5 @@ try{const p=new URLSearchParams(location.search).get('oyun');if(p){if(['booster'
 /* ?gorunum=piyasa|al|ver|rehber|takas… (uygulama kısayolları için genel açılış) */
 try{const gv=new URLSearchParams(location.search).get('gorunum');if(gv&&/^[a-z]{2,12}$/.test(gv)){try{const u=new URL(location.href);u.searchParams.delete('gorunum');history.replaceState(history.state,'',u.pathname+(u.search||''));}catch(e){}
   (async()=>{await katalogHazir();if(document.getElementById('v-'+gv))go(gv);})();}}catch(e){}
-window.kbOyunlar={paketAc,paketSetleri,setHavuzu,seviye,gununSorusu,bugun,ciz,fiyatOf,kartAcGit,kayit,katalogHazir,fiyatHazir,SEV_T,SEV_AD,ac:k=>{if(['booster','album','gunun','hangisi','rozet'].includes(k)){SEKME=k;try{localStorage.setItem('kb_oyun_sekme',k);}catch(e){}}go('oyun');}};
+window.kbOyunlar={paketAc,paketBoy,oranTablo,paketSetleri,setHavuzu,seviye,gununSorusu,bugun,ciz,fiyatOf,kartAcGit,kayit,katalogHazir,fiyatHazir,SEV_T,SEV_AD,ac:k=>{if(['booster','album','gunun','hangisi','rozet'].includes(k)){SEKME=k;try{localStorage.setItem('kb_oyun_sekme',k);}catch(e){}}go('oyun');}};
 })();

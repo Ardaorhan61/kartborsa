@@ -964,3 +964,11 @@ Mevcut sipariş akışında kodda görülen eksikler:
 
 ## 26 Aralık 2026 – Ana sayfa "en değerli kartlar" kutuları eşit boy
 - `.pkKart`'ta min-width:0 yoktu; uzun nadirlik yazısı ("Special Illustration Rare") kutuyu ve resmi büyütüyordu (146–204 px). min-width:0 eklendi; Delta Reign'in 12 kartıyla 390/820/1280 px'te hepsi eşit ölçüldü.
+
+## 26 Aralık 2026 – Paket açma 3B + eksik setler (Arda: "1000x daha gerçekçi yap ve son çıkan setleri de ekle")
+- **3B sahne:** `kb-paket3b.js` (Three.js 0.188 ile derlenmiş, ~150 KB sıkıştırılmış, yalnız Oyunlar › Booster'da yüklenir). Kaynak `kaynak/paket3b/paket3b.js`, derleme `kaynak/paket3b/derle.sh`. Kök dosyayı elle düzenleme.
+- Folyo paket (kırışık, mühür, metalik yansıma), parmağı izleyen yırtılma (soldan ya da sağdan, yarıda kalabilir), kopan şerit ve kırpıntılar, kartların üstünden sıyrılan paket, sürüklenen/bükülen kartlar, masada biriken yığın; ters holo / holo / dokulu / altın yüzey ışığa ve telefonun eğimine göre değişir; nadir kart alttayken kenarından ışık sızar. Sesler Web Audio ile üretilir.
+- WebGL yoksa ya da "hareketi azalt" açıksa eski 2B sahne çalışır (sınandı). Yavaş cihazda çözünürlük, sonra gölge kendiliğinden düşer.
+- Paket kapağı KartBorsa'nın kendi tasarımı + set logosu (gerçek paket resmi değil).
+- **Setler:** 278→296 paket. Eklenen: 30th Celebration (EN/JP; Klasik koleksiyon kartları aynı paketten), Destined Rivals ve adında "tin" geçen diğer setler (yanlış elenmişti), Japonca yüksek sınıf setler (MEGA Dream ex, Terastal Fest ex…), Japonca "Collection" setleri. Son 120 günde çıkanlarda YENİ etiketi. Yeni setler katalogla kendiliğinden gelir; `ORAN`da yoksa me5 oranları kullanılır.
+- **Paket düzeni:** SV/Mega 4+3+2 ters holo hanesi+1 nadir; WotC 11 kart; Japonca 5 kart (paketlerin yarısında R+), yüksek sınıf 10 kart; 30th 5 kart (1 Pikachu). Oranlar topluluk sayımları (Mega ve 30th: TCGplayer; SV ve Japonca yaklaşık). Her setin tablosu "Oranlar ve kurallar"da. 20.000 paketle sınandı.

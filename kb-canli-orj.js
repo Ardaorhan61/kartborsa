@@ -57,7 +57,7 @@ function birlestir(K){const {nx,ny}=K[0],n=nx*ny,F=new Float32Array(n).fill(NaN)
   const r=orjKume(F,nx,ny);return {...r,kapsam:var_?gor/var_:0,uyum:med(K.map(k=>k.uyum)),kotu:Math.min(...K.map(k=>k.kotu)),kayma:med(K.map(k=>k.kayma)),ton:K[0].ton!=null?med(K.map(k=>k.ton)):null,doy:K[0].doy!=null?med(K.map(k=>k.doy)):null,say:K.length};}
 /* iki eşik: "geç" sınırının altı orijinal görünüyor, "fark" sınırının üstü sahte olabilir, arası emin olamadım. Fark sınırları orjOn / orjArkaBak ile aynı.
    Geçme sınırı kareler birleştiği için daha sıkı (27 Aralık 2026 ölçümü: gerçeklerde oran 0–.003, kayma 0–.1; bozuk baskılarda oran ≥ .013 ve kayma ≥ .147). */
-const ESIK={on:{gec:.02,gecKay:.12,oran:.045,kotu:.1,kayma:.2,med:.78,kare:3},arka:{gec:.035,gecKay:.12,oran:.08,kotu:.15,kayma:.2,med:.78,kare:3}};
+const ESIK={on:{gec:.02,gecKay:.13,oran:.045,kotu:.1,kayma:.2,med:.78,kare:3},arka:{gec:.035,gecKay:.12,oran:.08,kotu:.15,kayma:.2,med:.78,kare:3}};
 const EN_COK=8;
 function karar(tur,K,arkaTur){const iyi=K.filter(k=>k.med>=.55&&k.uyum>=.45&&k.en>=240&&k.parlak<=.35).sort((a,b)=>b.med-a.med).slice(0,6),E=ESIK[tur];if(iyi.length<E.kare)return {hazir:false,say:iyi.length};
   const r=birlestir(iyi),renk=tur==='on'||r.ton==null||!(Math.abs(r.ton)>18||r.doy<(arkaTur==='en'?.78:.6));

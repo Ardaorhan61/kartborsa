@@ -553,6 +553,8 @@ async function ciz(alan){const o=O();alan.replaceChildren(el('div',{class:'muted
   const setler=o.paketSetleri();if(!setler.length){alan.append(el('div',{class:'card',text:'Paket açılabilecek set bulunamadı.'}));return;}
   const k=o.kayit.get();
   const enL=setler.filter(i=>!CAT.sets[i][7]),jaL=setler.filter(i=>jaSet(CAT.sets[i]));
+  /* Japonca (ya da İngilizce) katalog sayfadan sonra gelir: gelince dil düğmesi çıksın */
+  if((!jaL.length||!enL.length)&&window.__ikinciDil&&!ciz.bekliyor){ciz.bekliyor=true;Promise.resolve(window.__ikinciDil).then(()=>{if(alan.isConnected&&alan.querySelector('.pkSecKart')&&!SAHNE&&o.paketSetleri().length!==setler.length)ciz(alan);}).catch(()=>{});}
   if(!DIL_SEC){const ks=k.set&&setler.find(i=>CAT.sets[i][0]===k.set);DIL_SEC=ks!=null?(jaSet(CAT.sets[ks])?'ja':'en'):(DIL==='ja'&&jaL.length?'ja':'en');}
   if(DIL_SEC==='ja'&&!jaL.length)DIL_SEC='en';
   const liste=DIL_SEC==='ja'?jaL:enL;

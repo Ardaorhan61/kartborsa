@@ -37,7 +37,7 @@ const css=`
 .pkRenk{background:linear-gradient(165deg,hsl(var(--h) 84% 56%),hsl(calc(var(--h) + 38) 74% 43%) 45%,hsl(calc(var(--h) - 20) 76% 22%))}.pkIsik{object-fit:fill}
 .pkLogo3{position:absolute;left:12%;top:32%;width:76%;height:23%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
 .pkAd3{position:absolute;left:10%;right:10%;bottom:15%;text-align:center;font:800 9px/1.15 "Bricolage Grotesque",Figtree,sans-serif;color:#fff;text-shadow:0 1px 3px #000}
-.pkSerit{padding-top:16px!important;padding-left:6px!important}
+.pkSerit{padding-top:30px!important;padding-left:12px!important}
 .pkSerit>button.on .pkPak.foto{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
 .pkSerit>button .pkCikti{position:absolute;top:2px;right:-6px;z-index:3;background:#ff3d6e;color:#fff;font-weight:800;font-size:10px;line-height:1;padding:4px 6px;border-radius:999px;max-width:none}
 .pk3b{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}

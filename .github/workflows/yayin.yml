@@ -80,6 +80,12 @@ jobs:
         timeout-minutes: 25
         run: python3 site/.github/scripts/ja_en.py veri
 
+      - name: Yeni setlerin gerçek paket resimleri (TCGplayer ürün numarası)
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python3 site/.github/scripts/paket_resim.py veri site
+
       - name: Fiyat verisini kaydet
         if: steps.fiyat.outcome == 'success' || steps.japonca.outcome == 'success' || steps.ek.outcome == 'success' || steps.jaen.outcome == 'success'
         run: |
@@ -101,6 +107,8 @@ jobs:
           cp site/index.html site/cards.json _site/
           cp site/*.html _site/ 2>/dev/null || true
           cp site/*.js _site/ 2>/dev/null || true
+          # gerçek paket resimleri: elle doğrulanmış liste + yeni setler (paket_resim.py)
+          python3 -c "import json,os;a=json.load(open('site/paket-resim.json'));p='veri/paket_ek.json';b=json.load(open(p)) if os.path.exists(p) else {};json.dump({**b,**a},open('_site/paket-resim.json','w'),separators=(',',':'))"
           cp -r site/.well-known _site/ 2>/dev/null || true   # uygulama mağazası doğrulaması (assetlinks.json vb.)
           sed -i "s/__SURUM__/$(date +%s)/g" _site/index.html
           # telefon bildirimleri: açık VAPID anahtarı (gizli anahtardan türetilir; secret yoksa boş kalır, site "yakında" der)

@@ -9,7 +9,16 @@ function rast(s){let a=s>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>1
 export function destek(){try{const c=document.createElement('canvas'),g=c.getContext('webgl2');if(!g)return false;const x=g.getExtension('WEBGL_lose_context');x&&x.loseContext();return true;}catch(e){return false;}}
 
 /* paket kapağı: KartBorsa'nın kendi tasarımı + set logosu. Alfa: 0,7 = metal mürekkep, 1 = mat baskı (yazı, logo). */
+/* gerçek paket fotoğrafı (o.foto, o.kirp = [sol,üst,sağ,alt] ‰ beyaz kenar): kenar kırpılır, küçükse hafifçe keskinleştirilir */
+function fotoKapak(o,olcek){const f=o.foto,iw=f.naturalWidth||f.width,ih=f.naturalHeight||f.height,k=o.kirp||[0,0,0,0],sx=iw*k[0]/1000,sy=ih*k[1]/1000,sw=iw-sx-iw*k[2]/1000,sh=ih-sy-ih*k[3]/1000;
+  const W=Math.round(1024*olcek),H=Math.round(W*PH/PW),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(f,sx,sy,sw,sh,0,0,W,H);
+  /* keskinleştirme: bulanık kopyası çıkarılır (düşük çözünürlüklü eski paketlerde biraz daha güçlü) */
+  const im=g.getImageData(0,0,W,H),d=im.data,b=document.createElement('canvas'),q=Math.max(1,W/sw);b.width=Math.max(8,Math.round(W/(1.6*q)));b.height=Math.max(8,Math.round(H/(1.6*q)));const bg=b.getContext('2d');bg.imageSmoothingQuality='high';bg.drawImage(c,0,0,b.width,b.height);
+  const c2=document.createElement('canvas');c2.width=W;c2.height=H;const g2=c2.getContext('2d',{willReadFrequently:true});g2.imageSmoothingQuality='high';g2.drawImage(b,0,0,W,H);const e=g2.getImageData(0,0,W,H).data,gk=Math.min(.95,.5+.12*q),mx=26;
+  for(let y=0;y<H;y++){const v=y/H,al=v<.055||v>.945?196:232;for(let x=0;x<W;x++){const i=(y*W+x)*4;for(let n=0;n<3;n++){let z=(d[i+n]-e[i+n])*gk;z=z>mx?mx:z<-mx?-mx:z;d[i+n]=d[i+n]*1.07+z;}d[i+3]=al;}}   /* alfa: kıvrım yerleri metal, kapak yarı mat folyo */
+  g.putImageData(im,0,0);return c;}
 export function kapakCiz(o,olcek=1){
+  if(o.foto&&!o.tanri)try{return fotoKapak(o,olcek);}catch(e){}
   const W=Math.round(1024*olcek),H=Math.round(W*PH/PW),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),r=rast(o.tohum||1);
   const h=o.hue,k=W/1024,h2=(h+38)%360,h3=(h+188)%360;const hs=(hh,s,l,a=1)=>{const y=Math.max(0,1-Math.abs(((hh%360)-118))/48);return `hsla(${hh},${s*(1-.3*y)}%,${l*(1-.2*y)}%,${a})`;};   /* yeşiller neon görünmesin */
   const zemin=g.createLinearGradient(0,0,W*.35,H);
@@ -145,14 +154,14 @@ export async function kur(kap,o){
   /* dokular */
   const aniso=gl.getExtension('EXT_texture_filter_anisotropic');
   const doku=(k,once)=>{const t=once||gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,!(window.ImageBitmap&&k instanceof ImageBitmap));gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,k);
-    gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,YAZ?gl.LINEAR_MIPMAP_NEAREST:gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);if(aniso&&!YAZ)gl.texParameteri(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,4);return t;};
+    gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,YAZ?gl.LINEAR_MIPMAP_NEAREST:gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);if(aniso&&!YAZ)gl.texParameteri(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,8);return t;};
   const duz=(r,g,b)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([r,g,b,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);return t;};
   const KIR=duz(128,128,255);if(o.kirisik)doku(o.kirisik,KIR);
   let SIRA=[];   /* ekran kartına gönderilecek resimler: karede en çok bir tane */
   const bitmap=async(u,w)=>{const c=new AbortController(),z=setTimeout(()=>c.abort(),9000);
     const im=new Image();im.crossOrigin='anonymous';im.decoding='async';im.src=u;try{await im.decode();}finally{clearTimeout(z);}
-    try{return await createImageBitmap(im,{resizeWidth:w,resizeHeight:Math.round(w*88/63),resizeQuality:'medium',imageOrientation:'flipY'});}catch(e){return im;}};
-  const YUK=new Map(),KG=YAZ?360:(devicePixelRatio>1.4?640:512);let nesil=0;
+    try{return await createImageBitmap(im,{resizeWidth:w,resizeHeight:Math.round(w*88/63),resizeQuality:'high',imageOrientation:'flipY'});}catch(e){return im;}};
+  const YUK=new Map(),KG=YAZ?360:(devicePixelRatio>1.4?734:600);let nesil=0;
   function kartDoku(k){let q=YUK.get(k.anahtar);if(q)return q;const c=document.createElement('canvas');c.width=252;c.height=352;const g=c.getContext('2d');g.fillStyle='#e9e6dc';g.fillRect(0,0,252,352);g.fillStyle='#8a8678';g.textAlign='center';g.font='700 18px Figtree,sans-serif';g.fillText(String(k.ad||'').slice(0,24),126,180);
     q={t:null,c};YUK.set(k.anahtar,q);const N=nesil;(async()=>{for(const u of k.url){try{const b=await bitmap(u,KG);if(N!==nesil)return;SIRA.push(()=>{if(q.sil)return;q.t=doku(b,q.t);if(b.close)b.close();});return;}catch(e){}}})();return q;}
   const kartT=q=>{if(!q.t){q.t=doku(q.c);q.c=null;}return q.t;};
@@ -238,10 +247,15 @@ export async function kur(kap,o){
     for(let i=0;i<ust;i++){const k=KT[i];if(!k.indi){golge(k.gx,k.gy,k.gz,KW,KH,k.rz,.5);kart2(k);}}
     kirpCiz(na,np);
     gl.bindVertexArray(null);}
-  /* döngü: kare süresi uzarsa çözünürlük kendiliğinden düşer */
-  let sonT=0,top=0,say=0,elle=false;
+  /* döngü: kareler uzarsa çözünürlük bir basamak düşer, rahatlayınca geri çıkar (27 Aralık 2026: eskiden hiç geri çıkmıyordu, kartlar bulanık kalıyordu).
+     Tek tük takılma sayılmaz (ortanca); iki kez yetişemediği basamağa bir daha çıkmaz. */
+  let sonT=0,elle=false,OL=[],sonDeg=0;const BAS=YAZ?[.6,.46,.34]:[2,1.6,1.3,1,.8].filter(x=>x<DPR-.05);if(!YAZ)BAS.unshift(DPR);let bi=0;const YET=BAS.map(()=>0);
+  function ayarla(){OL.sort((a,b)=>a-b);const m=OL[OL.length>>1];OL=[];const once=bi;
+    if(m>23){if(NIT&&bi>=BAS.length-2&&m>30)NIT=0;if(bi<BAS.length-1){YET[bi]++;bi++;}}
+    else if(m<17.8&&bi>0&&YET[bi-1]<2&&T-sonDeg>2&&!ISLER.length&&!sur)bi--;
+    if(bi!==once){sonDeg=T;DPR=BAS[bi];olc();return true;}return false;}
   function dongu(ts){if(!canli||elle)return;requestAnimationFrame(dongu);if(document.hidden){sonT=0;return;}const ms=sonT?ts-sonT:16.7;sonT=ts;let dt=Math.min(.1,ms/1000);while(dt>.034){adim(.034,true);dt-=.034;}adim(dt);
-    if(ms<400){top+=ms;say++;}if(say>=14){const o2=top/say;top=say=0;const ALT=YAZ?.34:.6;if(o2>24&&(DPR>ALT||NIT)){if(DPR>1)DPR=Math.max(1,DPR*.72);else if(NIT&&o2>30)NIT=0;else DPR=Math.max(ALT,DPR*.78);olc();}}}
+    if(ms<250)OL.push(ms);if(OL.length>=(YAZ?14:24)&&ayarla())adim(0);}   /* boyut değişince aynı karede yeniden çizilir: titreme olmaz */
   olc();requestAnimationFrame(dongu);
   return {paket,bas,yirt,yirtBitir,onYukle,odak,dunya,tut,tasi,birak,at,temizle,cv,get ust(){return ust;},paketGen:()=>PW/wpp,boyut:{paket:{w:PW,h:PH},kart:{w:KW,h:KH}},
     _elle(){elle=true;},_adim:adim,_durum:()=>({DPR,NIT,YAZ,ad}),

@@ -972,3 +972,15 @@ Mevcut sipariş akışında kodda görülen eksikler:
 - Paket kapağı KartBorsa'nın kendi tasarımı + set logosu (gerçek paket resmi değil).
 - **Setler:** 278→296 paket. Eklenen: 30th Celebration (EN/JP; Klasik koleksiyon kartları aynı paketten), Destined Rivals ve adında "tin" geçen diğer setler (yanlış elenmişti), Japonca yüksek sınıf setler (MEGA Dream ex, Terastal Fest ex…), Japonca "Collection" setleri. Son 120 günde çıkanlarda YENİ etiketi. Yeni setler katalogla kendiliğinden gelir; `ORAN`da yoksa me5 oranları kullanılır.
 - **Paket düzeni:** SV/Mega 4+3+2 ters holo hanesi+1 nadir; WotC 11 kart; Japonca 5 kart (paketlerin yarısında R+), yüksek sınıf 10 kart; 30th 5 kart (1 Pikachu). Oranlar topluluk sayımları (Mega ve 30th: TCGplayer; SV ve Japonca yaklaşık). Her setin tablosu "Oranlar ve kurallar"da. 20.000 paketle sınandı.
+
+## 26 Aralık 2026 (akşam) — Hızlandırma: oyun, giriş görünümü, açılış
+Şikâyet: site kasıyor, açılış yavaş, ilk girişte giriş yapılmamış görünüyor, paket oyunu çok kasıyor.
+**Neden:** (1) aynı gün eklenen 36 paket küçük resmi sayfa açılınca 3B çiziliyordu, ana iş parçacığını ~14 sn kilitliyordu; Three.js sahnesi de ağırdı. (2) Kullanıcı adı ancak 3 art arda Supabase turundan (~3 sn) sonra yazılıyor, o arada "Giriş Yap" duruyordu. (3) supabase-js başka sunucudan ve bütün dosyalardan sonra geliyordu.
+**Yapılan:**
+- `kb-paket3b.js` baştan yazıldı: Three.js yok, kendi WebGL2 motorumuz (586 KB → 31 KB, derleme yok, `kaynak/` klasörü silindi). API aynı; `kur()` artık `await` ister. Masa örtüsü CSS (`.pkMasa`). Kare süresi uzarsa çözünürlük kendiliğinden düşer. Oyun açıkken arkadaki sayfa gizlenir (`html.pkAcik`).
+- Paket şeridi: `img/paket-isik.webp` + `img/paket-maske.webp` + CSS rengi (`fotoTak`). `img/paket-kirisik.webp` motorun kırışık haritası.
+- Giriş: `kb_ben` (localStorage: id, ad, y) yalnız görünüm içindir; yetkiyi sunucu verir, çıkışta silinir. `OTURUM` = yok / bekliyor / tamam. "bekliyor" iken giriş formu yerine "Hesabın açılıyor…". Sunucuya ulaşılamazsa yeniden denenir.
+- `supabase-2.121.0.js` kendi sunucumuzda, `async`; gelmezse jsdelivr yedeği. İlanlar oturumla aynı anda istenir.
+- Diğer dil katalogları sayfa yüklendikten sonra küçük dilimlerle işlenir (`hazirla`, `nefes`).
+- Kar CSS hareketi oldu; başlıktaki bulanıklık ve rozetlerin sürekli parlaması kaldırıldı (üstüne gelince parlar).
+**Ölçüm** (ekran kartsız test makinesi, 1920×1080, kare/sn): oyun sayfası 7 → 58, paket 1 → 53, yırtma 1 → 56, kart açma 2 → 61, paketin hazır olması 2992 → 478 ms. Ad: ~3 sn → 0,1 sn altı (daha önce giriş yapılmış cihazda). Gerçek telefonda denenmedi.

@@ -17,7 +17,7 @@ const css=`
 body.t3.parlak{--parlak-a:color-mix(in srgb,var(--accent) 16%,transparent);--parlak-b:color-mix(in srgb,var(--accent2,#7FD8F0) 14%,transparent);--yuzey:color-mix(in srgb,var(--panel) 88%,#fff 4%);--kenar2:color-mix(in srgb,var(--line) 70%,var(--accent2,#7FD8F0) 30%)}
 body.t3.parlak:not(.acik){background:radial-gradient(1100px 620px at 8% -8%,var(--parlak-a),transparent 62%),radial-gradient(900px 560px at 100% 4%,var(--parlak-b),transparent 60%),var(--bg)!important;background-repeat:no-repeat!important}
 body.t3.parlak.acik{background:radial-gradient(1100px 620px at 8% -8%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 62%),var(--bg)!important;background-repeat:no-repeat!important}
-@media (min-width:900px){body.t3.parlak header{background:color-mix(in srgb,var(--bg) 80%,transparent)!important;backdrop-filter:blur(12px) saturate(1.2)!important;-webkit-backdrop-filter:blur(12px) saturate(1.2)!important}}
+@media (min-width:900px){body.t3.parlak header{background:color-mix(in srgb,var(--bg) 97%,transparent)!important;}}
 body.t3.parlak .card,body.t3.parlak .kbhero,body.t3.parlak .kbbox,body.t3.parlak .settile,body.t3.parlak .settile::before{background:linear-gradient(180deg,var(--yuzey),var(--panel))!important}
 body.t3.parlak .card,body.t3.parlak .kbbox{border:1px solid var(--kenar2)!important;border-radius:16px;box-shadow:0 18px 40px -28px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.05)}
 body.t3.parlak.acik .card,body.t3.parlak.acik .kbbox{box-shadow:0 14px 34px -26px rgba(19,32,58,.45)}

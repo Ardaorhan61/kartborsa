@@ -2182,5 +2182,7 @@
  "Açılan kart": "Cards opened",
  "Başlanan set": "Sets started",
  "Tamamlanan set": "Sets completed",
- "Albüm bu cihazda saklanır, gerçek koleksiyonuna eklenmez.": "The album is stored on this device and is not added to your real collection."
+ "Albüm bu cihazda saklanır, gerçek koleksiyonuna eklenmez.": "The album is stored on this device and is not added to your real collection.",
+ "Hesabın açılıyor, birkaç saniye sonra yeniden dene": "Your account is loading, try again in a few seconds",
+ "Hesabın açılıyor…": "Loading your account…"
 }

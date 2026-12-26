@@ -944,3 +944,9 @@ Mevcut sipariş akışında kodda görülen eksikler:
 - RLS satıcıya sipariş satırının tamamını her durumda veriyor: teslimat adresi ödemeden önce de okunabilir (arayüz gizliyor, veritabanı gizlemiyor). Şu an yalnız deneme modunda.
 - Ödeme iadesi durumu ve sipariş bildirimleri yok.
 Öneri: ödeme → 3 iş günü içinde kargo → takip → teslimden sonra 3 gün kontrol → ödeme satıcıya; itirazda para bekler. Pazar herkese PayTR ile açılır, öncesinde küçük kapalı deneme.
+
+## 26 Aralık 2026 – İlan Ver ve Takas da "Yakında" (Arda istedi)
+- Arda (yönetici) dışında herkes Kart Al, İlan Ver ve Takas'ta "Yakında" görür. Kargo/sipariş geliştirmesi Arda'nın isteğiyle beklemede.
+- İlan Ver: `#v-ver` varsayılan kapalı, yoneticiKontrol() yöneticide `.acik` ekler. Takas: drawTakasSayfa ve takasForm başında YONETICI kontrolü ("Aranan kartlar" sekmesi de bu sayfada olduğu için kapalı).
+- Bu bir ARAYÜZ kapısıdır; veritabanı üyelerin ilan/takas eklemesini engellemez. Kart detayındaki "Arıyorum", İlanlar sekmesi ve ana sayfadaki "Yeni ilanlar" değişmedi.
+- Açmak için: bu üç kontrolü kaldır.

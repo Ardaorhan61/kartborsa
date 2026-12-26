@@ -956,4 +956,8 @@ Mevcut sipariş akışında kodda görülen eksikler:
 - `supabase-pazar-kapali.sql` CANLIDA (26 Aralık): pazar_kapali_ilan, pazar_kapali_takas (insert), pazar_kapali_yayin (update, status='active'). Geri alınan denemeyle üye ve yönetici kimliğiyle sınandı. Deneme kaydı kalmadı: 7 ilan (5 yönetici aktif, 2 üye satılmış), 0 takas.
 - İlanlar arayüzde gizli; veritabanında okuma hâlâ açık (API'den okunabilir).
 - Açmak için: pazarAcik hep true + İlan Ver/Takas/Kart Al kontrolleri + SQL dosyasındaki üç drop policy.
-- **BULUNAN HATA (düzeltilmedi):** canlıdaki `listings_kapali_check` yalnız kind 'kart' ve 'kapali'ye izin veriyor → açık artırma ve lot ilanı kaydedilemez. Pazar açılmadan kural genişletilmeli.
+- Canlıdaki `listings_kapali_check` yalnız kind 'kart' ve 'kapali'ye izin veriyor → açık artırma ve lot ilanı kaydedilemez. Arda ikisini de istemediği için kural BÖYLE KALACAK.
+
+## 26 Aralık 2026 – Açık artırma ve lot kaldırıldı (Arda: "açık artırma ve lot olmasın")
+- index.html'den tamamen silindi: İlan Ver'deki iki tür, Kart Al filtreleri ve rozetleri, detay/teklif ekranı, Koleksiyon araçlarındaki "Lot olarak sat", bildirim metni. İlan türleri artık yalnız tek kart (dereceli dahil) ve kapalı ürün. Normal "Teklif ver" duruyor.
+- Veritabanındaki teklif_artirma tablosu ve artirma_teklif_ver fonksiyonu duruyor (kullanılmıyor, silinmedi). Yeniden eklenmesin.

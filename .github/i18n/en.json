@@ -1834,7 +1834,7 @@
  "🔔 Telefon bildirimlerini aç": "🔔 Turn on phone notifications",
  "🔔 Bildirimler açık ✓": "🔔 Notifications on ✓",
  "Telefon bildirimleri açıldı ✓": "Phone notifications enabled ✓",
- "Teklif, açık artırma ve aradığın kart satışa çıkınca telefonuna bildirim gelsin. Uygulamayı ana ekrana ekleyince en iyi çalışır.": "Get a phone notification when there's an offer, an auction update, or a card you want goes on sale. Works best once you add the app to your home screen.",
+ "Teklif gelince ve aradığın kart satışa çıkınca telefonuna bildirim gelsin. Uygulamayı ana ekrana ekleyince en iyi çalışır.": "Get a notification on your phone when you receive an offer or a card you want goes on sale. Works best when the app is added to your home screen.",
  "Bildirim izni verilmedi": "Notification permission denied",
  "Bildirim açılamadı (tarayıcı desteklemiyor olabilir)": "Couldn't enable notifications (your browser may not support it)",
  "Tarayıcın bildirimleri desteklemiyor": "Your browser doesn't support notifications",

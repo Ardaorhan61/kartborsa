@@ -658,5 +658,5 @@ async function albumCiz(alan){const o=O();alan.replaceChildren(el('div',{class:'
     el('div',{style:'display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px'},sifir,el('span',{class:'muted small',text:'Albüm bu cihazda saklanır, gerçek koleksiyonuna eklenmez.'}))));
   ciz2();}
 
-window.kbPaket={ciz,albumCiz,sahneAc,paketUret,setIlerleme,acilis(){ACILIS=true;}};
+window.kbPaket={resimHazir:paketResimleri,fotoVar:i=>!!paketFoto(i),kucukPaket:i=>{const p=paketEl(i);fotoTak(p,i);return p;},ciz,albumCiz,sahneAc,paketUret,setIlerleme,acilis(){ACILIS=true;}};
 })();

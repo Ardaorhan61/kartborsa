@@ -591,7 +591,8 @@ function imgYol(c,large){const s=imgSmall(c);let b=null;
   }
   if(s.includes('images.scrydex.com'))b=s.replace(/\/(small|medium|large)$/,'');
   else if(!c[13]&&!String(c[14]).startsWith('ja-'))b='https://images.scrydex.com/pokemon/'+c[14];
-  if(b)return large?{src:b+'/medium',srcset:b+'/medium 365w, '+b+'/large 652w',dog:b+'/small'}:{src:b+'/small',srcset:b+'/small 243w, '+b+'/medium 365w'};
+  /* 27 Aralık 2026: büyük resim WebP olarak ekrana göre küçültülür: listede 520 px (~100 KB; eskiden 367 px PNG ~120 KB), detayda 734 px (~240 KB; eskiden ~730 KB) */
+  if(b)return large?{src:b+'/medium',srcset:b+'/medium 367w, '+px(b+'/large',734,90)+' 733w',dog:b+'/large'}:{src:b+'/small',srcset:b+'/small 245w, '+px(b+'/large',520,82)+' 520w',dog:b+'/medium'};
   return null;}
 function cardImg(c,large,src,ilkSira=false){
   const box=el('div',{class:'cimg'});const fb=el('div',{class:'fb',text:c?c[0]:''});
@@ -1754,12 +1755,13 @@ function openTara(){
     if(mod==='seri'){sonucEl.innerHTML='';seriEkle(i,r&&r.ikizler);durum(`${on} listeye eklendi. Sıradaki kartı göster.`);}
     else{sonucCiz(i);durum(degerli?`${on} bulundu.`:'✓ Kart bulundu. Başka kart için kartı değiştir.');canliBasla(i);}};
   /* 27 Aralık 2026: kart tanınınca orijinallik kontrolü kendiliğinden başlar (kb-canli-orj.js) */
-  const canliDur=()=>{if(canli){canli.dur();canli=null;}};
+  const canliDur=()=>{ipucu.style.visibility='';if(canli){canli.dur();canli=null;}};
   const canliBasla=i=>{canliDur();if(!orjAcik||!window.kbCanliOrj)return;const ortak={i,kutu,sonucEl,durum,fener:()=>fenerBtn.style.display===''};
     if(fotodan){const f=fotodan;fotodan=null;kbCanliOrj.foto({...ortak,src:f});return;}
     if(!TARA.stream||!video.videoWidth)return;
+    katman.innerHTML='';ipucu.style.visibility='hidden';
     canli=kbCanliOrj.basla({...ortak,ek:sonKesim,video,olcu:kutuOlcu,bak:()=>{try{const g=taraGorsel(aktifDizin(),kare(),630,880,true,true),b=g.liste[0];return b&&taraOyunda(b.i,oyun)?b:null;}catch(e){return null;}},
-      benzer:j=>j===i||sonGrup.has(j),yeniden:()=>canliBasla(i),bitti:()=>{canli=null;gecmis=[];}});};
+      benzer:j=>j===i||sonGrup.has(j),yeniden:()=>canliBasla(i),bitti:()=>{canli=null;gecmis=[];ipucu.style.visibility='';}});};
   const secenekler=ad=>{bekliyor=true;cerceveRenk('yakin');durum(ad.length>1?'Bu kartlar birbirine çok benziyor, hangisi olduğuna dokun:':'Bu kart mı? Dokun:');
     const sat=el('div',{style:'display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px'});
     for(const j of ad){const c=CAT.cards[j],s=setOf(c);sat.append(el('div',{style:'cursor:pointer;text-align:center',onclick:()=>{bekliyor=false;sonucEl.innerHTML='';bulundu(j,{adaylar:ad});}},cardImg(c),el('div',{class:'small',style:'margin-top:4px',text:`${c[0]} · ${s[1]} · #${c[2]}`})));}
@@ -6018,7 +6020,8 @@ document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest
 (function(){
   const nav=document.querySelector('header nav'),bar=document.querySelector('header .bar'),prof=$('#navProfil');if(!nav||!bar||!prof)return;
   const yazi=b=>b.textContent.replace(/^[^\p{L}]+/u,'').trim();
-  const IK={profil:'👤',takas:'🔁',deste:'🗂️',rehber:'📖',oyun:'🎮',harita:'📍',yonetim:'🛡️'};
+  /* 27 Aralık 2026: pazar herkese kapalıyken alt menüde Kart Al / İlan Ver yerine Tara ve Oyunlar durur (tasarim-rahat.js); Kart Al ve İlan Ver buraya gelir. Pazar açılınca window.KB_PAZAR_GENEL=true yap. */
+  const IK=window.KB_PAZAR_GENEL?{profil:'👤',takas:'🔁',deste:'🗂️',rehber:'📖',oyun:'🎮',harita:'📍',yonetim:'🛡️'}:{profil:'👤',al:'🛒',ver:'➕',takas:'🔁',deste:'🗂️',rehber:'📖',harita:'📍',yonetim:'🛡️'};
   const ic=el('div',{class:'ic',role:'menu'}),kat=el('div',{id:'kbDaha'},ic);document.body.append(kat);
   const daha=el('button',{type:'button',id:'navDaha','aria-haspopup':'menu','aria-expanded':'false'},'Daha fazla');nav.append(daha);
   const gor=()=>{const v=document.querySelector('.view.on');daha.classList.toggle('on',!!v&&v.id.slice(2) in IK);};
@@ -6417,5 +6420,6 @@ async function ymZiyaret(ic){
 <script src="/paket-ac.js?v=__SURUM__" defer></script>
 <script src="/harita.js?v=__SURUM__" defer></script>
 <script src="/tasarim-parlak.js?v=__SURUM__" defer></script>
+<script src="/tasarim-rahat.js?v=__SURUM__" defer></script>
 </body>
 </html>

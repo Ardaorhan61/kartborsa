@@ -22,7 +22,7 @@ window.sahteYap=(im,tur)=>{const W=im.naturalWidth,H=im.naturalHeight,c=document
  return c;};
 const setTd={sv1:'sv/sv01',sv3:'sv/sv03',sv5:'sv/sv05',sv9:'sv/sv09',swsh1:'swsh/swsh1',swsh7:'swsh/swsh7',sm1:'sm/sm1',sm8:'sm/sm8',xy1:'xy/xy1',xy7:'xy/xy7',xy12:'xy/xy12',bw1:'bw/bw1',bw5:'bw/bw5',hgss1:'hgss/hgss1',pl2:'pl/pl2',pl4:'pl/pl4',dp1:'dp/dp1',dp3:'dp/dp3',ex6:'ex/ex6',ex13:'ex/ex13',base1:'base/base1',base2:'base/base2',base3:'base/base3',neo1:'neo/neo1'};
 window.kosu=async(NO,sadece)=>{window.SON=[];window.ADIM='';const lx=await sirala('https://archives.bulbagarden.net/media/upload/3/3a/Counterfeit_Luxray_card.png').catch(()=>null),lp=await sirala('https://archives.bulbagarden.net/media/upload/6/68/Counterfeit_TCG_comparison.png').catch(()=>null);ADIM='örnek '+!!lx+!!lp;
- const lpi=CAT.cards.findIndex(c=>c[0]==='Lapras'&&/^dp|^pl/.test(CAT.sets[c[1]][0]));
+ const lpi=CAT.cards.findIndex(c=>c[0]==='Lapras'&&c[14]==='pl1-79');
  for(let k=0;k<6;k++){if(lx)SON.push({t:'GERCEKSAHTE-lux',...await dene('pl2-9',lx,[0,0,481,691],k>3)});if(lp)SON.push({t:'GERCEKSAHTE-lap',...await dene(CAT.cards[lpi][14],lp,[0,0,490,694],k>3)});}
  const T=await T_sab('en'),a=T.src,B=[0,0,a.width,a.height];for(let q=0;q<10;q++)SON.push({t:'arka-gercek',...await dene('base1-36',a,B,q>5,'arka')});
  for(const f of ['hue-rotate(28deg)','saturate(.55)','logo']){const c=document.createElement('canvas');c.width=a.width;c.height=a.height;const g=c.getContext('2d');if(f!=='logo')g.filter=f;g.drawImage(a,0,0);if(f==='logo')g.drawImage(a,a.width*.1,a.height*.03,a.width*.8,a.height*.25,a.width*.12,a.height*.045,a.width*.8,a.height*.25);for(let q=0;q<4;q++)SON.push({t:'arka-sahte '+f,...await dene('base1-36',c,B,false,'arka')});}

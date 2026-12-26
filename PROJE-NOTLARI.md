@@ -930,3 +930,17 @@ Açık işler (Arda'ya önerildi, seçmedi): 1) telefon aboneliği — push_abon
 - Katalog: EN 21.019 / 182, JA 23.113 / 255, Cyberpunk 554 / 15, Magic 111.150 / 1.008 (aynı). Kartsız set 0, yer tutucu resim 0, logosuz yalnız JA MCD02/MCD10 + Cyberpunk 15 (bilinen), nadirliksiz EN 280 / JA 1.250 (aynı).
 - **Fiyatsız (enerji hariç):** EN 6 (aynı; TCGdex'te fiyat yok, pokemontcg.io 502 veriyordu), JA 1.267 (aynı), Cyberpunk 28 (aynı; tcgcsv 92 ve TCGplayer pricepoints'te 28'inin de fiyatı yok), Magic 1.628 (aynı; 1.628 kartın hepsi Scryfall /cards/collection ile yeniden tarandı, yalnız mg-pw26-25 eur_foil 12,00 € — magic-verisi dalındaki ozet_mg.json'da bugün VAR, bugünkü yayından sonra sitede görünecek). Elle yazılan fiyat 0.
 - **Güvenlik: temiz.** kb_guvenlik_olay son 26 saatte 0, 10 dk kontrolü çalışıyor (son 10:10 UTC), cron 4 iş aktif, hata 0, RLS kapalı tablo 0, anon yazma yetkisi 0, yeni hesap 0 (toplam 12), anonim hesap yalnız 16 Kasım'daki. Auth: anonim kapalı, manual linking kapalı, e-posta onayı açık, şifre ≥8 + harf ve rakam. E-posta gönderilmedi.
+
+### Düzeltme – 26 Aralık saldırı testi notu
+- Yukarıdaki "XSS bulgusu yok" yazıldığında XSS'e o oturumda bakılmamıştı; sonradan yalnız kod okunarak bakıldı: kullanıcı metinleri `el()` ile textContent/createTextNode üzerinden yazılıyor, innerHTML'e kullanıcı metni giren yer görülmedi. Canlıda zararlı metinle denenmedi.
+- Silme/güncelleme/engelleme denemeleri Arda'nın GERÇEK ilanına ve hesabına yapıldı (engellendi, ilan değişmedi). Bundan sonra bu denemeler yalnız deneme kaydıyla yapılmalı.
+
+## 26 Aralık 2026 – Kargo süreci TASLAĞI (Arda onaylamadı, kod yazılmadı)
+Mevcut sipariş akışında kodda görülen eksikler:
+- Kargo ücreti siparişte yok ("satıcıyla konuşursun"); kargo tek serbest metin kutusu (firma + takip no ayrı değil).
+- Süre yok: satıcı göndermezse otomatik iptal, alıcı onaylamazsa otomatik tamamlama yok.
+- "Sorun bildir" sebep/fotoğraf almıyor; itirazı iade ya da ödeme ile sonuçlandıracak yönetici fonksiyonu/ekranı yok.
+- Bir siparişte tek ilan var; aynı satıcıdan birkaç kart tek kargoda gitmiyor.
+- RLS satıcıya sipariş satırının tamamını her durumda veriyor: teslimat adresi ödemeden önce de okunabilir (arayüz gizliyor, veritabanı gizlemiyor). Şu an yalnız deneme modunda.
+- Ödeme iadesi durumu ve sipariş bildirimleri yok.
+Öneri: ödeme → 3 iş günü içinde kargo → takip → teslimden sonra 3 gün kontrol → ödeme satıcıya; itirazda para bekler. Pazar herkese PayTR ile açılır, öncesinde küçük kapalı deneme.

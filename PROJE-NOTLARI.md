@@ -961,3 +961,6 @@ Mevcut sipariş akışında kodda görülen eksikler:
 ## 26 Aralık 2026 – Açık artırma ve lot kaldırıldı (Arda: "açık artırma ve lot olmasın")
 - index.html'den tamamen silindi: İlan Ver'deki iki tür, Kart Al filtreleri ve rozetleri, detay/teklif ekranı, Koleksiyon araçlarındaki "Lot olarak sat", bildirim metni. İlan türleri artık yalnız tek kart (dereceli dahil) ve kapalı ürün. Normal "Teklif ver" duruyor.
 - Veritabanındaki teklif_artirma tablosu ve artirma_teklif_ver fonksiyonu duruyor (kullanılmıyor, silinmedi). Yeniden eklenmesin.
+
+## 26 Aralık 2026 – Ana sayfa "en değerli kartlar" kutuları eşit boy
+- `.pkKart`'ta min-width:0 yoktu; uzun nadirlik yazısı ("Special Illustration Rare") kutuyu ve resmi büyütüyordu (146–204 px). min-width:0 eklendi; Delta Reign'in 12 kartıyla 390/820/1280 px'te hepsi eşit ölçüldü.

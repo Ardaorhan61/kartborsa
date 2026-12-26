@@ -81,7 +81,7 @@ body.t3.parlak .kbseri{border-radius:12px!important}
 .pkVitrin .pvBas .pvGit{margin-left:auto}
 .pkSerit{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 20px 14px 2px;scrollbar-width:thin}
 .pkSerit::-webkit-scrollbar{height:8px}.pkSerit::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
-.pkKart{flex:0 0 168px;scroll-snap-align:start;cursor:pointer;position:relative;border-radius:12px;padding:8px 8px 10px;background:color-mix(in srgb,var(--panel2) 60%,transparent);border:1px solid var(--kenar2);transition:transform .16s,border-color .16s,box-shadow .16s}
+.pkKart{flex:0 0 168px;min-width:0;box-sizing:border-box;scroll-snap-align:start;cursor:pointer;position:relative;border-radius:12px;padding:8px 8px 10px;background:color-mix(in srgb,var(--panel2) 60%,transparent);border:1px solid var(--kenar2);transition:transform .16s,border-color .16s,box-shadow .16s}
 @media (hover:hover){.pkKart:hover{transform:translateY(-4px) rotate(-.6deg);border-color:var(--accent);box-shadow:0 18px 30px -18px rgba(0,0,0,.85)}}
 .pkKart .pkImg{aspect-ratio:63/88;border-radius:7px;overflow:hidden;background:var(--panel2);box-shadow:0 8px 18px -10px rgba(0,0,0,.8)}
 .pkKart .pkImg img{width:100%;height:100%;object-fit:cover;display:block}

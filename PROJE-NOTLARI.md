@@ -899,3 +899,27 @@ Açık işler (Arda'ya önerildi, seçmedi): 1) telefon aboneliği — push_abon
 - Katalog: EN 21.019 / 182, JA 23.113 / 255, Cyberpunk 554 / 15, Magic 111.150 / 1.008 (+5). Kartsız set yalnız sve/mee (gizli), yer tutucu resim 0, nadirliksiz EN 280 / JA 1.250 (aynı).
 - **Fiyatsız (enerji hariç):** EN 6 (aynı), JA 1.226 → 1.267 (+41: TCGplayer Japonca ilanları 17–18 Aralık'ta biten kartların son fiyatı 7 günü doldurup düştü — çoğu mG özel deste seti MGSD 30 kart, ayrıca WAK-31/34, SMD-26, DP5T-60 vb.; tcgcsv 85'te bu ürünlerin fiyat kaydı yok, TCGplayer 732890 "no current listings" → doğru şekilde fiyatsız), Cyberpunk 28 (aynı), Magic 1.618 → 1.628 (Scryfall'da 1.555 bulunan kartın yalnız mg-pw26-25'te eur_foil 12,00 € çıktı; magic.py eur_foil'i okuyor, yarınki Magic işinde kendiliğinden gelir). Elle yazılan fiyat 0. Not: tcgcsv tarayıcıdan çok istek atınca User-Agent engeli verdi (geçici) — gruplar toplu taranmasın.
 - **Güvenlik: temiz.** kb_guvenlik_olay son 26 saatte 0, 10 dk kontrolü çalışıyor (son 13:40 UTC), cron 4 iş aktif, hata 0, RLS kapalı tablo 0, anon yazma yetkisi 0, yeni hesap 0 (toplam 12), anonim hesap yalnız 16 Kasım'daki. Auth: anonim kapalı, manual linking kapalı, e-posta onayı açık, şifre ≥8 + harf ve rakam. E-posta gönderilmedi.
+
+## 26 Aralık 2026 (13:00 TR) — tam kontrol + yapay saldırı testi (Arda istedi: "genel kontrol + yapay saldırı + eksiklik varsa gider")
+**Sonuç: site güvenli ve bütün; düzeltilecek kod açığı çıkmadı.**
+
+### Kod denetimi (statik)
+- JS/HTML: index.html'deki 26 inline script bloğu + tüm .js dosyaları (dil-en, harita, magic-deste, oyunlar, paket-ac, sw, tasarim-parlak) `new Function` ile sözdizimi denetiminden geçti — hata 0.
+- SQL (19 supabase-*.sql): 31 tablonun 31'inde RLS açık; 65 SECURITY DEFINER fonksiyonunun hepsinde `search_path` sabit (enjeksiyon riski yok); anon'a yazma grant'ı 0; yazma komutunda `using/with check (true)` açık policy yok. Yazan tüm RPC'ler ya auth.uid() kontrollü, ya PUBLIC/anon'dan revoke edilmiş (kb_bildir, gizli_yedek_al), ya da zararsız sayaç (magaza_ziyaret, ilan_gor, teklif_artirma/deste_begeni/ilan_goruntulenme — veri okutmaz).
+
+### Canlı yapay saldırı testi (anon publishable anahtar, kartborsa.com sayfa bağlamından)
+- Gizli tablolar **kapalı (401)**: kb_guvenlik_olay, kb_yonetici, kb_ziyaret_sayac, kb_guvenlik_durum, push_abone.
+- auth.users ve odemeler **yok (404)** — REST'ten erişilemiyor.
+- profiles anon'a yalnız herkese açık sütunları veriyor (id, display_name, city, bio, avatar_url, instagram, whatsapp, show_collection, partner, email_bildirim, davet_eden). Ad/soyad/e-posta/şifre **sızmıyor**.
+- Koleksiyon: `koleksiyon` tablosu REST'te yok; `koleksiyon_acik` view yalnız owner/card_id/qty/cond veriyor (paid/not **gizli**) → 5 Aralık gizlilik düzeltmesi canlıda doğrulandı.
+- anon ilan **ekleme/güncelleme/silme** (gerçek sütunlarla, Arda'nın gerçek ilanı hedeflenerek) → hepsi **401**. İlan değişmedi (hâlâ 70 TL, aktif).
+- Yönetici fonksiyonları anon'dan **401**: kb_y_engelle, kb_y_magaza_onayla, gizli_yedek_al.
+- Devralma/XSS/veri sızıntısı bulgusu yok. Konsoldaki 401/404/400 kayıtları yalnız bu testin istekleri; "unknown error fetching script" = yerleşik tarayıcı panelinin service worker'ı desteklememesi (bilinen, gerçek tarayıcıda kaydoluyor).
+- VAPID açık anahtarı canlı HTML'de VAR (87 krk) — push arka ucu hazır; eksik olan tek şey Arda'nın telefondan aboneliği.
+
+### Actions / otomasyon
+- Son 24 saatte tüm iş akışları başarılı (fiyat+yayın, Magic, Card Rush, yedek, günlük reklam, push, güvenlik izleme 7/24). Açık güvenlik kaydı yok.
+
+### Hâlâ açık (hepsi Arda'nın tarafında ya da bilinçli karar — kod açığı değil)
+- PayTR başvurusu (TC kimlik Arda girmeli), iki hesapla deneme ödemesi, Arda'nın ilk ilanları, Resend anahtarı (Vault), telefon push aboneliği, haritaya ilk etkinlik, mağaza hesapları.
+- Magic ★→s kimlik çakışması (8ed/10e birkaç foil baskı): katalog bütünlüğü, güvenlik değil; magic.py kimlik şeması değişikliği gerektirir — Arda'nın kararına bırakıldı.

@@ -923,3 +923,10 @@ Açık işler (Arda'ya önerildi, seçmedi): 1) telefon aboneliği — push_abon
 ### Hâlâ açık (hepsi Arda'nın tarafında ya da bilinçli karar — kod açığı değil)
 - PayTR başvurusu (TC kimlik Arda girmeli), iki hesapla deneme ödemesi, Arda'nın ilk ilanları, Resend anahtarı (Vault), telefon push aboneliği, haritaya ilk etkinlik, mağaza hesapları.
 - Magic ★→s kimlik çakışması (8ed/10e birkaç foil baskı): katalog bütünlüğü, güvenlik değil; magic.py kimlik şeması değişikliği gerektirir — Arda'nın kararına bırakıldı.
+
+## 26 Aralık 2026 (13:25 TR) — günlük bakım (otomatik görev)
+- Actions: son 26 saatte hatalı iş yok (Magic, Card Rush, yedek, günlük reklam, push, güvenlik izleme hepsi başarılı); açık "guvenlik" kaydı yok. Bugünkü zamanlanmış fiyat + yayın işi kontrol sırasında henüz başlamamıştı (dün 11:01 UTC'de başlamıştı; GitHub gecikmesi) — site verisi 25 Aralık.
+- Site: Pokémon / Cyberpunk / Magic geçişi, Kartlar, Piyasa, Kart Al, İlan Ver, Takas, EN/JA geçişi, kart detayı (?kart=base1-4): JS hatası 0, 404 0 (yalnız bilinen sw.js "unknown error", yerleşik tarayıcı).
+- Katalog: EN 21.019 / 182, JA 23.113 / 255, Cyberpunk 554 / 15, Magic 111.150 / 1.008 (aynı). Kartsız set 0, yer tutucu resim 0, logosuz yalnız JA MCD02/MCD10 + Cyberpunk 15 (bilinen), nadirliksiz EN 280 / JA 1.250 (aynı).
+- **Fiyatsız (enerji hariç):** EN 6 (aynı; TCGdex'te fiyat yok, pokemontcg.io 502 veriyordu), JA 1.267 (aynı), Cyberpunk 28 (aynı; tcgcsv 92 ve TCGplayer pricepoints'te 28'inin de fiyatı yok), Magic 1.628 (aynı; 1.628 kartın hepsi Scryfall /cards/collection ile yeniden tarandı, yalnız mg-pw26-25 eur_foil 12,00 € — magic-verisi dalındaki ozet_mg.json'da bugün VAR, bugünkü yayından sonra sitede görünecek). Elle yazılan fiyat 0.
+- **Güvenlik: temiz.** kb_guvenlik_olay son 26 saatte 0, 10 dk kontrolü çalışıyor (son 10:10 UTC), cron 4 iş aktif, hata 0, RLS kapalı tablo 0, anon yazma yetkisi 0, yeni hesap 0 (toplam 12), anonim hesap yalnız 16 Kasım'daki. Auth: anonim kapalı, manual linking kapalı, e-posta onayı açık, şifre ≥8 + harf ve rakam. E-posta gönderilmedi.

@@ -92,14 +92,14 @@ const yz=v=>'%'+Math.max(0,Math.min(100,Math.round(v*100)));
 const BASLIK={iyi:'✅ Orijinal görünüyor',fark:'⛔ Sahte olabilir',belirsiz:'❔ Emin olamadım'};
 const NEDEN={baski:'yazı, sembol ya da çizim gerçek karttan farklı',kayma:'yazıların ya da resmin yeri kaymış',renk:'arka yüzün mavisi gerçek karttan farklı'};
 function sonucKutu(o,on,arka,arkaTur,yeniden){let g='belirsiz',alt='';
-  if(on.sonuc==='fark'||arka&&arka.sonuc==='fark'){g='fark';alt='Uymayan yer: '+(on.sonuc==='fark'?'ön yüzde ':'arka yüzde ')+NEDEN[(on.sonuc==='fark'?on:arka).neden]+'.';}
+  if(on.sonuc==='fark'||arka&&arka.sonuc==='fark'){g='fark';alt=[el('span',{text:on.sonuc==='fark'?'Ön yüz uymuyor:':'Arka yüz uymuyor:'}),' ',el('span',{text:NEDEN[(on.sonuc==='fark'?on:arka).neden]})];}
   else if(on.sonuc==='iyi'&&arka&&arka.sonuc==='iyi'){g='iyi';alt='Ön ve arka yüzün baskısı gerçek kartla uyuşuyor.';}
-  else if(on.neden==='ufak'||arka&&arka.neden==='ufak'){alt=(on.neden==='ufak'?'Ön':'Arka')+' yüzde küçük farklar gördüm ama kesin bir şey söyleyemem. Kılıfından çıkar, düzleştir ve yeniden dene.';}
+  else if(on.neden==='ufak'||arka&&arka.neden==='ufak'){alt='Küçük farklar gördüm ama kesin bir şey söyleyemem. Kılıfından çıkar, düzleştir ve yeniden dene.';}
   else if(on.sonuc==='iyi'){alt=arka&&arka.neden==='renk'?'Baskı uyuşuyor ama arka yüzün mavisi farklı görünüyor. Bu, sarı ışıktan da olabilir; gün ışığında yeniden dene.':arkaTur?'Ön yüz uyuşuyor ama arka yüz tam incelenemedi.':'Ön yüz uyuşuyor. Bu kartın arka yüzü için karşılaştırma örneği yok, arkasını kendin kontrol et.';}
   else alt='Görüntü ince ayrıntıları incelemeye yetmedi. Işığı yandan al, kartı düz tut ve yeniden dene.';
-  const sat=(ad,x)=>el('li',{},x?(x.sonuc==='iyi'?'✓ ':x.sonuc==='fark'?'✗ ':'• ')+ad+': '+(x.sonuc==='iyi'?'uyuşuyor':x.sonuc==='fark'?NEDEN[x.neden]:x.neden==='ufak'?'küçük farklar var':x.neden==='renk'?'renk farklı görünüyor':'net görülemedi')+(x.r&&x.sonuc==='iyi'?' (uyum '+yz(x.r.med)+')':''):'• '+ad+': bakılmadı');
-  const k=el('div',{class:'kboSonuc '+g,role:'status'},el('h3',{text:BASLIK[g]}),el('div',{text:alt}),el('ul',{},sat('Ön yüz',on),arkaTur?sat('Arka yüz',arka):null));
-  for(const [x,ad] of [[on,'Ön yüzde farklı yerler'],[arka,'Arka yüzde farklı yerler']])if(x&&x.sonuc==='fark'&&x.resim&&x.r.kume.length){k.append(el('div',{class:'small',style:'margin:10px 0 6px',text:ad+' turuncu çerçeveli:'}),el('img',{src:x.resim,alt:ad}));}
+  const sat=(ad,x)=>el('li',{},(x?x.sonuc==='iyi'?'✓':x.sonuc==='fark'?'✗':'•':'•')+' ',el('b',{text:ad}),': ',el('span',{text:!x?'bakılmadı':x.sonuc==='iyi'?'uyuşuyor':x.sonuc==='fark'?NEDEN[x.neden]:x.neden==='ufak'?'küçük farklar var':x.neden==='renk'?'renk farklı görünüyor':'net görülemedi'}),x&&x.r&&x.sonuc==='iyi'?' '+yz(x.r.med):null);
+  const k=el('div',{class:'kboSonuc '+g,role:'status'},el('h3',{text:BASLIK[g]}),el('div',{},...[].concat(alt)),el('ul',{},sat('Ön yüz',on),arkaTur?sat('Arka yüz',arka):null));
+  for(const [x,ad] of [[on,'Ön yüzde farklı yerler turuncu çerçeveli:'],[arka,'Arka yüzde farklı yerler turuncu çerçeveli:']])if(x&&x.sonuc==='fark'&&x.resim&&x.r.kume.length){k.append(el('div',{class:'small',style:'margin:10px 0 6px',text:ad}),el('img',{src:x.resim,alt:ad}));}
   k.append(el('div',{class:'muted small',style:'margin-top:10px',text:g==='fark'?'Kir, çizik, kılıf ya da parmak da fark gibi görünebilir. Kılıfından çıkarıp bir kez daha dene; sonuç aynıysa satın alma.'+orjNot2003(CAT.cards[o.i]):'Kamera kâğıdın kalitesini ve çok iyi bir kopyayı ayırt edemez. Pahalı kartta PSA ya da CGC onayı iste.'}),
     el('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px'},yeniden?el('button',{class:'btn sec',type:'button',onclick:yeniden},'Yeniden kontrol et'):null,el('button',{class:'btn sec',type:'button',onclick:()=>{taraKamDurdur();orjKontrol(o.i);}},'Fotoğrafla ayrıntılı kontrol')));
   o.sonucEl.querySelectorAll('.kboSonuc').forEach(x=>x.remove());o.sonucEl.append(k);return g;}
@@ -127,7 +127,7 @@ function basla(o){let durdu=false;const c=CAT.cards[o.i],arkaTur=orjArkaTuru(c),
       kayip=0;baska=0;M=r.M;d=r.d;K.push(r);if(!enIyi||r.med>enIyi.med)enIyi={med:r.med,M:r.M,d:r.d,src};if(K.length>14)K.shift();
       const z=karar(tur,K,arkaTur);cubuk.style.setProperty('--p',String(Math.min(1,z.hazir?1:Math.max(z.say/ESIK[tur].kare*.75,K.length/EN_COK))));
       const ybas=tur==='on'?'Ön yüz inceleniyor…':'Arka yüz inceleniyor…';
-      de(ybas,r.en<300?'Biraz yaklaştır.':r.parlak>.12?'Işık yansıyor, kartı hafifçe eğ.':r.med<.6?'Görüntü bulanık, sabit tut'+(o.fener()?' ya da feneri aç.':'.'):'Sabit tut.');
+      de(ybas,r.en<300?'Biraz yaklaştır.':r.parlak>.12?'Işık yansıyor, kartı hafifçe eğ.':r.med<.6?(o.fener()?'Görüntü bulanık, sabit tut ya da feneri aç.':'Görüntü bulanık, sabit tut.'):'Sabit tut.');
       if(z.hazir&&(z.sonuc!=='belirsiz'||K.length>=12||performance.now()-bas>25000)){if(z.sonuc==='fark')z.resim=isaretli(enIyi,z.r);return z;}
       await bekle(30);}
     return null;}

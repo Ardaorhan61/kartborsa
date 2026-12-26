@@ -331,7 +331,7 @@ function karsilastirmaKutusu(c){
     satir.length>1&&x===enUcuz?el('span',{class:'ucuz',text:x.kb?'KartBorsa\'da daha ucuz':'En ucuz'}):null,
     el('b',{text:tlx(x.v)}),
     x.url?el('a',{href:x.url,target:'_blank',rel:'noopener nofollow'},'Bak ↗'):el('a',{href:'#',onclick:e=>{e.preventDefault();const t=document.querySelector('#modalBody .kdsek button[data-k="ilan"]');if(t)t.click();else{const l=document.querySelector('#modalBody .listings,#modalBody table');if(l)l.scrollIntoView({behavior:'smooth',block:'start'});}}},'İlanlar'))));
-  if(!st||st.min==null)box.append(el('div',{class:'muted small',style:'margin-top:6px',text:'KartBorsa\'da bu kartın şu an ilanı yok.'}));
+  if((!st||st.min==null)&&(typeof pazarAcik!=='function'||pazarAcik()))box.append(el('div',{class:'muted small',style:'margin-top:6px',text:'KartBorsa\'da bu kartın şu an ilanı yok.'}));
   box.append(el('div',{class:'muted small',style:'margin-top:6px',text:'Pazarlar farklı baskı ve durumları farklı ölçebilir. Yurt dışı fiyatlarına kargo, gümrük ve vergi dahil değildir; günün kuruyla TL\'ye çevrilmiştir.'}));
   return box;}
 const _ocn=window.openCardNow;

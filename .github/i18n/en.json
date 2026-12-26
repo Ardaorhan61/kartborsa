@@ -1258,6 +1258,7 @@
  "{0}: süre 12 ay uzatılsın mı? (ödeme alındıysa)": "{0}: extend by 12 months? (if payment was received)",
  "{0}: {1} kart (%{2})": "{0}: {1} cards ({2}%)",
  "{0}{1} kart": "{0}{1} cards",
+ "{0}{1} kart · {2} set · en yeni: {3} ({4})": "{0}{1} cards · {2} sets · newest: {3} ({4})",
  "{0}{1} kart · {2} set · en yeni: {3} ({4}) · satışta {5} kart, {6} ilan": "{0}{1} cards · {2} sets · newest: {3} ({4}) · {5} cards for sale in {6} listings",
  "{0}{1} · {2} · {3} adet": "{0}{1} · {2} · {3} pcs",
  "¥{0} (vergi dahil){1} · dünden": "¥{0} (tax incl.){1} · since yesterday",

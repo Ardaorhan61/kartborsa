@@ -950,3 +950,10 @@ Mevcut sipariş akışında kodda görülen eksikler:
 - İlan Ver: `#v-ver` varsayılan kapalı, yoneticiKontrol() yöneticide `.acik` ekler. Takas: drawTakasSayfa ve takasForm başında YONETICI kontrolü ("Aranan kartlar" sekmesi de bu sayfada olduğu için kapalı).
 - Bu bir ARAYÜZ kapısıdır; veritabanı üyelerin ilan/takas eklemesini engellemez. Kart detayındaki "Arıyorum", İlanlar sekmesi ve ana sayfadaki "Yeni ilanlar" değişmedi.
 - Açmak için: bu üç kontrolü kaldır.
+
+## 26 Aralık 2026 – İlanlar tamamen gizli + veritabanı kilidi (Arda onayladı: "evet yap")
+- `pazarAcik()` (index.html): yönetici değilse `active()` boş döner → "Yeni ilanlar" şeridi, kart detayındaki İlanlar sekmesi, stok, sayaçlar, satıcı profili, mağaza ve "Nerede kaç para?" ilan göstermez; "Sadece satışta olanlar" kutusu gizli. Üye Profil > İlanlarım'da kendi ilanlarını görür.
+- `supabase-pazar-kapali.sql` CANLIDA (26 Aralık): pazar_kapali_ilan, pazar_kapali_takas (insert), pazar_kapali_yayin (update, status='active'). Geri alınan denemeyle üye ve yönetici kimliğiyle sınandı. Deneme kaydı kalmadı: 7 ilan (5 yönetici aktif, 2 üye satılmış), 0 takas.
+- İlanlar arayüzde gizli; veritabanında okuma hâlâ açık (API'den okunabilir).
+- Açmak için: pazarAcik hep true + İlan Ver/Takas/Kart Al kontrolleri + SQL dosyasındaki üç drop policy.
+- **BULUNAN HATA (düzeltilmedi):** canlıdaki `listings_kapali_check` yalnız kind 'kart' ve 'kapali'ye izin veriyor → açık artırma ve lot ilanı kaydedilemez. Pazar açılmadan kural genişletilmeli.

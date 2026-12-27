@@ -158,14 +158,24 @@ export async function kur(kap,o){
   const duz=(r,g,b)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([r,g,b,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);return t;};
   const KIR=duz(128,128,255);if(o.kirisik)doku(o.kirisik,KIR);
   let SIRA=[];   /* ekran kartına gönderilecek resimler: karede en çok bir tane */
-  const bitmap=async(u,w)=>{const c=new AbortController(),z=setTimeout(()=>c.abort(),9000);
-    const im=new Image();im.crossOrigin='anonymous';im.decoding='async';im.src=u;try{await im.decode();}finally{clearTimeout(z);}
+  /* 27 Aralık 2026: süre sınırı gerçekten çalışır (eskisi resmi hiç iptal etmiyordu; takılan resim kartı sonsuza dek boş bırakıyordu) */
+  const bitmap=async(u,w,sure)=>{const im=new Image();im.crossOrigin='anonymous';im.decoding='async';
+    await new Promise((ok,no)=>{const z=setTimeout(()=>{im.onload=im.onerror=null;im.src='';no(new Error('süre'));},sure||8000);im.onload=()=>{clearTimeout(z);ok();};im.onerror=()=>{clearTimeout(z);no(new Error('resim'));};im.src=u;});
+    try{await im.decode();}catch(e){}
     try{return await createImageBitmap(im,{resizeWidth:w,resizeHeight:Math.round(w*88/63),resizeQuality:'high',imageOrientation:'flipY'});}catch(e){return im;}};
   const YUK=new Map(),KG=YAZ?360:(devicePixelRatio>1.4?734:600);let nesil=0;
   function kartDoku(k){let q=YUK.get(k.anahtar);if(q)return q;const c=document.createElement('canvas');c.width=252;c.height=352;const g=c.getContext('2d');g.fillStyle='#e9e6dc';g.fillRect(0,0,252,352);g.fillStyle='#8a8678';g.textAlign='center';g.font='700 18px Figtree,sans-serif';g.fillText(String(k.ad||'').slice(0,24),126,180);
-    q={t:null,c};YUK.set(k.anahtar,q);const N=nesil;(async()=>{for(const u of k.url){try{const b=await bitmap(u,KG);if(N!==nesil)return;SIRA.push(()=>{if(q.sil)return;q.t=doku(b,q.t);if(b.close)b.close();});return;}catch(e){}}})();return q;}
-  const kartT=q=>{if(!q.t){q.t=doku(q.c);q.c=null;}return q.t;};
-  const onYukle=l=>l.forEach(kartDoku);
+    q={t:null,c,s:0,kucukP:null};YUK.set(k.anahtar,q);const N=nesil;
+    /* 27 Aralık 2026: önce bütün kartların küçük resmi (kart başı ~20 KB) gelir, kart hemen görünür; büyük resim sırayla (aynı anda 3) üstüne gelir. s: 0 boş, 1 küçük, 2 büyük */
+    const koy=(b,s)=>SIRA.push(()=>{if(!q.sil&&s>q.s){q.t=doku(b,q.t);q.s=s;q.c=null;}if(b.close)b.close();});
+    const dene=async(l,w,s,sure)=>{for(const u of l||[]){if(N!==nesil)return true;try{const b=await bitmap(u,w,sure);if(N!==nesil){if(b.close)b.close();return true;}koy(b,s);return true;}catch(e){}}return false;};
+    q.kucukP=dene(k.kucuk,245,1,6000);
+    q.buyuk=async()=>{if(await dene(k.url,KG,2,9000)||q.s||N!==nesil)return;
+      await new Promise(r=>setTimeout(r,1500));if(!await dene(k.kucuk,245,1,9000))await dene(k.url,KG,2,15000);};   /* hiçbiri gelmediyse (kopan bağlantı) bir kez daha */
+    return q;}
+  const kartT=q=>{if(!q.t)q.t=doku(q.c);return q.t;};
+  const onYukle=l=>{const N=nesil,qs=l.map(kartDoku);let n=0;const isci=async()=>{while(n<qs.length&&N===nesil){const q=qs[n++];if(q.buyuk){const f=q.buyuk;q.buyuk=null;await f();}}};
+    Promise.race([Promise.all(qs.map(q=>q.kucukP)),new Promise(r=>setTimeout(r,2500))]).then(()=>{for(let i=0;i<3;i++)isci();});};
   const ARKA=doku(arkaCiz(o.logo));
 
   let G=1,Y=1,DPR=YAZ?.6:Math.min(devicePixelRatio||1,2),NIT=YAZ?0:1,odakD={x:0,y:0,w:1,h:1},boyut={w:PW,h:PH},wpp=.002,yakin=0,yakinH=0;const hedef={x:0,y:0,d:5},K={x:0,y:0,z:0};

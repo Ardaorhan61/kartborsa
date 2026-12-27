@@ -36,10 +36,11 @@ const paketResimleri=()=>PRES_P||(PRES_P=fetch('/paket-resim.json'+SURUM).then(r
 function paketFoto(si){const v=PRES[CAT.sets[si][0]];if(!v)return null;const id=+(Array.isArray(v)?v[0]:v);if(!id)return null;return {k:'https://tcgplayer-cdn.tcgplayer.com/product/'+id,kirp:Array.isArray(v)?v.slice(1):[0,0,0,0]};}
 const FOTO_IM=new Map();   /* 3B kapak için büyük fotoğraf; seçilen paket önden indirilir */
 function fotoIndir(si){const f=paketFoto(si);if(!f)return Promise.resolve(null);if(FOTO_IM.has(f.k))return FOTO_IM.get(f.k);
-  /* 28 Aralık 2026: büyük fotoğraf 1,8 sn içinde gelmezse şeritte zaten inmiş küçük fotoğrafla açılır (yavaş bağlantıda "Paket hazırlanıyor…" uzun sürmesin) */
+  /* 27 Aralık 2026: büyük fotoğraf 1,8 sn içinde gelmezse 400 px fotoğrafla açılır. ?kb=c adresleri YALNIZ burada (crossOrigin ile) kullanılır:
+     TCGplayer CORS başlığını istek başına veriyor; şeritteki CORS'suz ?kb=2 kopyası önbellekten gelince crossOrigin'li istek hemen hata verir. */
   const p=new Promise(ok=>{let bitti=false,kucuk=null;const son=im=>{if(!bitti){bitti=true;ok(im);}};
-      const kP=resimBekle([f.k+'_400w.jpg?kb=2'],6000).then(im=>{kucuk=im;return im;});
-      resimBekle([f.k+'_in_1000x1000.jpg?kb=1'],6000).then(im=>{if(im)son(im);else kP.then(son);});
+      const kP=resimBekle([f.k+'_400w.jpg?kb=c'],6000).then(im=>{kucuk=im;return im;});
+      resimBekle([f.k+'_in_1000x1000.jpg?kb=c'],6000).then(im=>{if(im)son(im);else kP.then(son);});
       setTimeout(()=>{if(kucuk)son(kucuk);else kP.then(im=>{if(im)son(im);});},1800);})
     .then(im=>{if(!im){FOTO_IM.delete(f.k);return null;}return (im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(()=>im);});
   FOTO_IM.set(f.k,p);if(FOTO_IM.size>10)FOTO_IM.delete(FOTO_IM.keys().next().value);return p;}
@@ -341,6 +342,13 @@ function paketEl(si,cls){const s=CAT.sets[si];const p=el('div',{class:'pkPak'+(c
 
 /* ---------- kart resmi ---------- */
 function resimUrl(c,buyuk){try{const u=buyuk?imgLarge(c):imgSmall(c);if(u&&u!=='data:,')return u;}catch(e){}return null;}
+/* 27 Aralık 2026: paket kartları doğrudan kaynak CDN'den (Scrydex / TCGdex hazır boyutları, ~0,1 sn). wsrv.nl ilk istekte 4–8 sn sürebiliyor; yalnız keskin büyük resim ve yedek için. */
+function dogrudan(c){const s=resimUrl(c,false)||'';let b=null;if(/assets\.tcgdex\.net/.test(s)){b=s.replace(/\/(low|high)\.webp$/,'');return {k:[b+'/low.webp'],b:[b+'/high.webp']};}
+  if(/images\.scrydex\.com/.test(s))b=s.replace(/\/(small|medium|large)$/,'');else if(!jaSet(CAT.sets[c[1]]))b='https://images.scrydex.com/pokemon/'+c[14];
+  return b?{k:[b+'/medium',b+'/small'],b:[b+'/large']}:{k:[],b:[]};}
+const korsAdres=u=>u&&/images\.pokemontcg\.io/.test(u)?u+'?kb=c':u;   /* aynı CORS önbellek sorunu */
+/* özet ekranı: 3B sahnede zaten inmiş resim kullanılır */
+function resimOzet(c){const l=[...dogrudan(c).k,resimUrl(c,false)&&px(resimUrl(c,false),200,82),resimUrl(c,false)].filter(Boolean),yedek=()=>el('div',{class:'yok',text:c[0]});return l.length?zincirImg(l,c[0],yedek):yedek();}
 function resimEl(c,w,buyuk){const yedek=()=>el('div',{class:'yok',text:c[0]});const b=buyuk?resimUrl(c,true):null,k=resimUrl(c,false);
   if(!b&&!k)return yedek();return zincirImg([b&&px(b,w,82),b,k&&px(k,Math.min(w,367),82),k],c[0],yedek);}
 function onYukle(paket){paket.forEach(o=>{const c=CAT.cards[o.i],u=resimUrl(c,true);if(u){const im=new Image();im.decoding='async';im.src=px(u,500,82);}const k=resimUrl(c,false);if(k){const im2=new Image();im2.src=px(k,200,82);}});}
@@ -497,7 +505,7 @@ function sahneAc(si,mod,onKapat){if(SAHNE)SAHNE.kapat(true);
     const eniyi=ks.reduce((a,o)=>{const v=fo(CAT.cards[o.i])||0;return v>a.v?{v,o}:a;},{v:-1,o:null});
     const grid=el('div',{class:'pkSonGrid'+(ks.length<=5?' az':'')});
     ks.forEach((o,n)=>{const c=CAT.cards[o.i],v=fo(c),t=tier(o);const b=el('button',{type:'button',class:'pkMini t'+t,style:`animation-delay:${n*60}ms`,'aria-label':`${c[0]}, ${v!=null?tlx(v):'fiyat yok'}. Kart sayfasını aç`},
-      resimEl(c,200,false),sonuc.yeni.has(c[14])?el('span',{class:'pkYeni',text:'YENİ'}):null,el('span',{class:'f',text:v!=null?tlx(v):'—'}));
+      resimOzet(c),sonuc.yeni.has(c[14])?el('span',{class:'pkYeni',text:'YENİ'}):null,el('span',{class:'f',text:v!=null?tlx(v):'—'}));
       b.addEventListener('click',()=>{kapat();setTimeout(()=>{try{O().kartAcGit(c);}catch(e){}},60);});grid.append(b);});
     const ilerle=setIlerleme(si);
     const yeniSay=sonuc.yeni.size;
@@ -515,7 +523,7 @@ function sahneAc(si,mod,onKapat){if(SAHNE)SAHNE.kapat(true);
       el('h2',{text:'Paket açıldı!'}),
       el('div',{class:'muted',text:'Paketin değeri'}),el('div',{class:'top',text:tlx(top)}),
       grid,
-      eniyi.o&&eniyi.v>0?el('div',{class:'pkYildiz'},resimEl(CAT.cards[eniyi.o.i],120,false),el('div',{},el('div',{class:'muted small',text:'Paketin yıldızı'}),el('b',{text:CAT.cards[eniyi.o.i][0]}),el('div',{text:tlx(eniyi.v)}))):null,
+      eniyi.o&&eniyi.v>0?el('div',{class:'pkYildiz'},resimOzet(CAT.cards[eniyi.o.i]),el('div',{},el('div',{class:'muted small',text:'Paketin yıldızı'}),el('b',{text:CAT.cards[eniyi.o.i][0]}),el('div',{text:tlx(eniyi.v)}))):null,
       el('div',{class:'small',style:'opacity:.85'},yeniSay?`${yeniSay} yeni kart albüme eklendi · `:'Yeni kart yok · ',`Albüm ${ilerle.var} / ${ilerle.top} · ⭐ ${sonuc.puan} paket puanı (+${PUAN_PAKET})`),
       el('div',{class:'pkDug'},tekrar,albumB,paylas,secB)));
     alt.replaceChildren(el('span',{class:'small',text:'Kartlara dokunursan kart sayfası açılır.'}));
@@ -531,7 +539,7 @@ function sahneAc(si,mod,onKapat){if(SAHNE)SAHNE.kapat(true);
   function yirtma3(mod){tusFn=null;atla.style.visibility='hidden';atla.onclick=null;kok.classList.remove('ozet');
     const sonuc=paketUret(si,mod);sonuc.hediye=mod==='hediye';   /* resimleri 3B motor yükler (U.onYukle); onYukle burada çağrılmaz: her kart üç ayrı boyutta iniyordu */
     ttl.textContent=s[1]+(mod==='hediye'?' · 🎁 Hediye paketi':'');
-    const l3=sonuc.kartlar.map((o,n)=>{const c=CAT.cards[o.i],b=resimUrl(c,true),k=resimUrl(c,false);return {anahtar:n+'|'+c[14],ad:c[0],url:[b&&px(b,640,84),b].filter(Boolean),kucuk:[k&&px(k,200,82),k].filter(Boolean),holo:holoTur(o),tier:tier(o)};});
+    const l3=sonuc.kartlar.map((o,n)=>{const c=CAT.cards[o.i],b=resimUrl(c,true),k=resimUrl(c,false);return {anahtar:n+'|'+c[14],ad:c[0],url:[b&&px(b,640,84),...dogrudan(c).b,korsAdres(b)].filter(Boolean),kucuk:[...dogrudan(c).k,k&&px(k,200,82),korsAdres(k)].filter(Boolean),holo:holoTur(o),tier:tier(o)};});
     const alanY=el('div',{class:'pk3Alan',tabindex:'0',role:'button','aria-label':'Paketi yırt: üst kısmı yana kaydır ya da Enter tuşuna bas'});
     const ipucu=el('div',{class:'pk3El'});alanY.append(ipucu);
     const oto=el('button',{type:'button',class:'pkOto'},'Otomatik aç');
@@ -578,7 +586,7 @@ function sahneAc(si,mod,onKapat){if(SAHNE)SAHNE.kapat(true);
   let UM=null;
   if(AZ.matches)Promise.race([O().fiyatHazir(),new Promise(r=>setTimeout(r,6000))]).then(()=>{if(!kapandi)yirtma(mod);});
   else{ttl.textContent=s[1];const yk=el('div',{class:'pkYuk',text:'Paket hazırlanıyor…'});orta.append(yk);
-    (async()=>{const [m,logo,borsi,kr,foto]=await Promise.all([ucModul(),resimBekle(s[5]?[px(s[5],500,88),s[5]]:[],1600),resimBekle(['/img/logo-128.webp'],1500),kirisik(),paketResimleri().then(()=>fotoIndir(si)),Promise.race([O().fiyatHazir(),new Promise(r=>setTimeout(r,6000))]),(document.fonts&&document.fonts.load?document.fonts.load('800 60px "Bricolage Grotesque"').catch(()=>{}):0)]);
+    (async()=>{const [m,logo,borsi,kr,foto]=await Promise.all([ucModul(),paketResimleri().then(()=>paketFoto(si)||!s[5]?null:resimBekle([px(s[5],500,88),s[5]],1600)),resimBekle(['/img/logo-128.webp'],1500),kirisik(),paketResimleri().then(()=>fotoIndir(si)),Promise.race([O().fiyatHazir(),new Promise(r=>setTimeout(r,6000))]),(document.fonts&&document.fonts.load?document.fonts.load('800 60px "Bricolage Grotesque"').catch(()=>{}):0)]);
       if(kapandi)return;LOGO=logo;FOTO=foto;const ton=foto?fotoTon(foto):setHue(s);kok.style.setProperty('--h',ton);yk.remove();
       if(m)try{UM=m;const y=await m.kur(kok,{hue:ton,logo:borsi,kirisik:kr,indi:()=>SES.kon()});if(kapandi){y.kapat();return;}U=y;kok.classList.add('uc');kok.prepend(masaEl(ton,!!foto));document.documentElement.classList.add('pkAcik');}catch(e){console.warn('3B sahne',e);U=null;kok.classList.remove('uc');kok.querySelectorAll('.pk3b,.pkMasa').forEach(x=>x.remove());}
       yirtma(mod);})();}

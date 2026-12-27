@@ -196,7 +196,10 @@ export async function kur(kap,o){
   function tut(x,y){const k=KT[ust];if(!k||KT.cik<.85)return false;const w=dunya(x,y);sur={x0:w.x,y0:w.y,gy:sinir((w.y-k.y)/(KH/2),-1,1),x:w.x,y:w.y,vx:0,t:performance.now()};return true;}
   function tasi(x,y){if(!sur)return;const w=dunya(x,y),n=performance.now(),dt=Math.max(4,n-sur.t)/1000;sur.vx=kar(sur.vx,(w.x-sur.x)/dt,.35);sur.x=w.x;sur.y=w.y;sur.t=n;}
   function birak(){const s=sur;sur=null;return s?{dx:(s.x-s.x0)/KW,vx:s.vx}:{dx:0,vx:0};}
-  function at(yon,hiz=0){const k=KT[ust];if(!k)return;const gen=G*wpp/2,hx=gen>1.05?yon*Math.min(gen-.42,1.25):yon*(gen+.55);Object.assign(k,{dur:'ucan',t:0,x0:k.gx,y0:k.gy,z0:k.gz,rz0:k.rz,hx:hx+(Math.random()-.5)*.06,hy:-.12+(Math.random()-.5)*.1,hr:-yon*(.12+Math.random()*.5),sure:sinir(.42-Math.abs(hiz)*.03,.26,.42),hz:MASA+.006+ust*.0045});ust++;const y=KT[ust];if(y&&y.k.tier>=3)acilis(y);}
+  function at(yon,hiz=0){const k=KT[ust];if(!k)return;
+    /* 28 Aralık 2026: dar ekranda (telefon, dik iPad) atılan kart ekran dışına gidiyordu (gen+.55). Kartlar masaya (MASA, daha uzak) iner;
+       masadaki görünür yarı genişlik genM. Dar ekranda kartın ~%60'ı ekranda kalacak şekilde yana konur → bilgisayardaki gibi o tarafta yığılır. */
+    const gen=G*wpp/2,genM=gen*(hedef.d-MASA)/hedef.d,hx=gen>1.05?yon*Math.min(gen-.42,1.25):yon*Math.max(.3,genM-.06);Object.assign(k,{dur:'ucan',t:0,x0:k.gx,y0:k.gy,z0:k.gz,rz0:k.rz,hx:hx+(Math.random()-.5)*.06,hy:-.12+(Math.random()-.5)*.1,hr:-yon*(.12+Math.random()*.5),sure:sinir(.42-Math.abs(hiz)*.03,.26,.42),hz:MASA+.006+ust*.0045});ust++;const y=KT[ust];if(y&&y.k.tier>=3)acilis(y);}
   const RENK={3:['#c9a2ff','#ffffff','#8f6bff'],4:['#ffd35c','#fff3b0','#ffffff'],5:['#ff6b7a','#ffd36e','#5bf0a0','#62b6ff','#d48bff','#ffffff']};
   function acilis(k){const t=Math.min(5,k.k.tier),rn=RENK[t].map(renkCoz);yakinH=t>=5?.2:t>=4?.15:.09;kirpinti(0,0,.05,t>=5?60:t>=4?42:24,rn,t>=5?2.1:t>=4?1.7:1.2,t>=4?1.25:1);
     isle(t>=4?1.6:1.05,s=>{const a=Math.sin(Math.PI*Math.min(1,s*1.05))*(1-s*.3);hale.r=rn[0];hale.a=Math.max(0,a*(t>=5?1.1:t>=4?.95:.6));k.g=1+a*.7;isik=1-.12*a;},()=>{hale.a=0;k.g=1;isik=1;yakinH=0;});}

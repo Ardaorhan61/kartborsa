@@ -6,7 +6,7 @@
 <script>/* güvenlik: site başka bir sitenin içine gömülemez (tıklama tuzağı koruması) */if(window.top!==window.self){try{window.top.location.replace(window.self.location.href);}catch(e){document.documentElement.style.display='none';}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script id="arayuz-dili">/* 16 Aralık 2026: arayüz dili. Tarayıcı dili Türkçe değilse (ya da ?lang=en / seçim) İngilizce: dil-en.js sayfayı çevirir,
-   fiyatlar seçilen para biriminde ($ / € / ₺) gösterilir. Türkçe kullanıcılar için hiçbir şey değişmez. Arama motoru botları hep Türkçe görür. */
+   fiyatlar seçilen para biriminde ($ / € / ₺) gösterilir. Türkçede varsayılan ₺; 27 Aralık 2026'dan beri Türkçede de değiştirilebilir. Arama motoru botları hep Türkçe görür. */
 (function(){var L=null;try{L=localStorage.getItem('kb_arayuz');}catch(e){}
 var q=(location.search.match(/[?&]lang=(en|tr)(?:&|$)/)||[])[1];if(q){L=q;try{localStorage.setItem('kb_arayuz',q);}catch(e){}}
 if(L!=='en'&&L!=='tr'){var bot=/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent||'');
@@ -18,6 +18,11 @@ if(L==='en'){var p=null;try{p=localStorage.getItem('kb_para');}catch(e){}
     p=/^(AT|BE|CY|DE|EE|ES|FI|FR|GR|HR|IE|IT|LT|LU|LV|MT|NL|PT|SI|SK)$/.test(bol)||(!bol&&/^(de|fr|it|es|nl|fi|el|et|lv|lt|sk|sl|mt|ga|hr)$/.test(dl[0]))?'EUR':'USD';}
   window.KB_PARA=p;
   document.documentElement.classList.add('kb-en');document.write('<script src="/dil-en.js?v=__SURUM__"><\/script>');}
+else{var pt=null;try{pt=localStorage.getItem('kb_para');}catch(e){}window.KB_PARA=pt=/^(USD|EUR)$/.test(pt||'')?pt:'TRY';
+  /* tl() / tlx() kbPara varsa onu kullanır; ₺ seçiliyken tanımlanmaz (eski davranış aynen). Kur henüz gelmediyse ₺ gösterilir. */
+  if(pt!=='TRY')window.kbPara=function(n,ondalik){n=Number(n);var k=null;try{k=KUR;}catch(e){}
+    if(!k||!k[pt]){var d=ondalik?2:0;return n.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d})+' ₺';}
+    var v=n/k[pt],d2=Math.abs(v)<100?2:0;return (v<0?'-':'')+(pt==='EUR'?'€':'$')+Math.abs(v).toLocaleString('tr-TR',{minimumFractionDigits:d2,maximumFractionDigits:d2});};}
 })();</script>
 <title>KartBorsa – Pokémon Kartları</title>
 <meta name="description" content="Pokémon (İngilizce ve Japonca), Cyberpunk TCG ve Magic: The Gathering kartlarının güncel TL fiyatları, fiyat geçmişi, satış ilanları, takas ve koleksiyon takibi. Kartını tara, değerini gör, güvenle al-sat.">
@@ -374,6 +379,8 @@ body.oyun-cp{--accent:#fcee0a;--accent2:#00e5ff}
 body.oyun-cp .logo .dot{background:#fcee0a;color:#000}
 .cpmetin .small{margin-top:4px;line-height:1.5}
 @media (max-width:640px){#oyunSec{margin:0 2px}#oyunSec button{padding:5px 8px;font-size:12px}}
+/* 27 Aralık 2026: İngilizce / Japonca yalnız Pokémon'da; Oyunlar sayfası yalnız Pokémon olduğundan oyun ve dil seçimi orada hiç görünmez (paket dilini 'Paket seç' kutusundaki düğme değiştirir) */
+body.oyun-cp #dilSec,body.oyun-mg #dilSec,body:has(#v-oyun.on) #oyunSec,body:has(#v-oyun.on) #dilSec{display:none!important}
 .derfiyat{margin-top:14px;padding:12px;border:1px solid var(--line,#2a2f3a);border-radius:12px;background:var(--panel2,rgba(255,255,255,.03))}.dergrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.dersat{display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);font-size:13px}.dersat b{color:var(--accent,#ffcb3d)}.dersite{color:var(--ok,#3fb950);font-weight:700}
 </style>
 <style id="ozellikler2">
@@ -809,6 +816,7 @@ function dilDegistir(d){if(d===DIL)return;DIL=d;try{localStorage.setItem('kb_dil
   const v=document.querySelector('.view.on');if(v&&v.id==='v-piyasa'){pzShown=100;drawPiyasa();}if(v&&v.id==='v-al')drawAl();}
 (function(){const nav=document.querySelector('header nav');if(!nav||document.getElementById('dilSec'))return;
   const d=el('div',{id:'dilSec'});[['en','🇬🇧 İngilizce'],['ja','🇯🇵 Japonca']].forEach(([k,t])=>{const b=el('button',{onclick:()=>dilDegistir(k)},t);b.dataset.d=k;if(k===DIL)b.classList.add('on');d.append(b);});
+  if(DIL!=='en'&&DIL!=='ja')d.style.display='none';   /* Cyberpunk / Magic: katalog gelene kadar da görünmesin */
   nav.parentNode.insertBefore(d,nav);})();
 function infoLine(){if(!CAT)return;const ss=CAT.sets.filter(s=>setDil(s)===DIL),last=ss.filter(s=>!ozMu(s)).pop();
   const a=active().filter(l=>BYID[l.card_id]!=null&&dilOf(CAT.cards[BYID[l.card_id]])===DIL);const n=CAT.setKartlari.reduce((top,k,i)=>top+(setDil(CAT.sets[i])===DIL?k.kartlar.length:0),0);
@@ -1187,16 +1195,12 @@ async function drawOdemeHesabi(area){
    hafifçe salınır; parmakla kartın üstünde sürüklenince parmağı izler; karta yeniden dokununca, dışarı dokununca ya da sayfa kayınca bırakılır. */
 (function(){const SEL='#modalBody .detail .cimg';let cur=null,dokun=false,oto=0;
   {const st=document.createElement('style');st.id='kart-efekt-dokun';st.textContent='#modalBody .detail .cimg.dokun{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#modalBody .detail .cimg.dokun img{-webkit-touch-callout:none;-webkit-user-drag:none}#modalBody .detail .cimg.dokun.parla{transition:transform .09s linear,scale .5s cubic-bezier(.34,1.7,.5,1)}@media (max-width:760px){#modalBody .detail .cimg.parla{scale:1.07}}'+
-    /* 28 Aralık 2026: öne çıkınca yalnız kart görünsün (çerçeve, arka zemin, üst şerit ve gölge kutusu gizlenir; parlama kartın kendi şeklinde) */
-    '#modalBody .detail .cimg{transition:transform .45s cubic-bezier(.2,.8,.2,1),scale .5s cubic-bezier(.34,1.7,.5,1),box-shadow .45s,border-color .3s,background-color .3s}'+
-    '#modalBody .detail .cimg.parla{background:transparent!important;border-color:transparent!important;box-shadow:none!important;animation:kbSallan 2.6s ease-in-out infinite!important;overflow:visible!important}'+
-    '#modalBody .detail .cimg.parla::before{opacity:0!important}#modalBody .detail .cimg.parla>:not(img){visibility:hidden}'+
-    '#modalBody .detail .cimg.parla::after{inset:auto!important;left:var(--il,0)!important;top:var(--it,0)!important;width:var(--iw,100%)!important;height:var(--ih,100%)!important;border-radius:4.6%/3.3%}'+
-    '#modalBody .detail .cimg.parla img{animation:kbHaleK 1.8s ease-in-out infinite}'+
-    '@keyframes kbHaleK{0%,100%{filter:drop-shadow(0 16px 20px rgba(0,0,0,.55)) drop-shadow(0 0 8px rgba(255,214,90,.3))}50%{filter:drop-shadow(0 22px 26px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(255,214,90,.6))}}'+
-    '@media (prefers-reduced-motion:reduce){#modalBody .detail .cimg.parla img{animation:none;filter:drop-shadow(0 16px 20px rgba(0,0,0,.55))}}';document.head.appendChild(st);}
-  /* parlama katmanı (::after) yalnız kart resminin üstünde dursun */
-  const cerceve=k=>{const im=k.querySelector('img');if(!im)return;k.style.setProperty('--il',im.offsetLeft+'px');k.style.setProperty('--it',im.offsetTop+'px');k.style.setProperty('--iw',im.offsetWidth+'px');k.style.setProperty('--ih',im.offsetHeight+'px');};
+    /* 27 Aralık 2026 (3. düzeltme): kartın arkasında HİÇBİR ŞEY yok — çerçeve, zemin, üst çizgi, gölge ve sarı ışık detayda baştan kaldırıldı.
+       Böylece kart öne çıkarken arkada kaybolan ya da yanıp sönen bir şey de olmaz. Kapalı ürünler (.kpimg) eski görünümünde. */
+    'body #modalBody .detail>div:first-child .cimg:not(.kpimg){padding:0!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:4.6%/3.3%!important}'+
+    'body #modalBody .detail>div:first-child .cimg:not(.kpimg)::before{display:none!important}#modalBody .detail .cimg:has(img.ok)>.fb{visibility:hidden}'+
+    '#modalBody .detail .cimg.parla{scale:1.06;box-shadow:none!important;animation:kbSallan 2.6s ease-in-out infinite!important}'+
+    '@media (prefers-reduced-motion:reduce){#modalBody .detail .cimg.parla{animation:none!important}}';document.head.appendChild(st);}
   const ayarla=(k,x,y)=>{x=Math.min(1,Math.max(0,x));y=Math.min(1,Math.max(0,y));
     k.style.setProperty('--mx',(x*100)+'%');k.style.setProperty('--my',(y*100)+'%');
     k.style.setProperty('--px',(100-x*100)+'%');k.style.setProperty('--py',(100-y*100)+'%');
@@ -1204,12 +1208,12 @@ async function drawOdemeHesabi(area){
   const birak=()=>{if(!cur)return;cur.classList.remove('parla','dokun');cur.style.transform='';cur._el=null;cur=null;dokun=false;
     if(oto){cancelAnimationFrame(oto);oto=0;}};
   const konum=(k,e)=>{const r=k._r||(k._r=k.getBoundingClientRect());return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];};
-  const oynat=(k,e)=>{if(cur!==k){birak();cur=k;k._r=k.getBoundingClientRect();cerceve(k);}k.classList.add('parla');const p=konum(k,e);ayarla(k,p[0],p[1]);};
+  const oynat=(k,e)=>{if(cur!==k){birak();cur=k;k._r=k.getBoundingClientRect();}k.classList.add('parla');const p=konum(k,e);ayarla(k,p[0],p[1]);};
   /* dokunmatikte parmak kalkınca kart kendi kendine yavaşça salınır */
   const gez=()=>{const t0=performance.now();const f=t=>{if(!cur||!dokun){oto=0;return;}
       if(!cur._el){const a=(t-t0)/1000;ayarla(cur,.5+.34*Math.sin(a*1.3),.5+.26*Math.sin(a*.9+1.2));}oto=requestAnimationFrame(f);};
     if(!oto)oto=requestAnimationFrame(f);};
-  const dokunBasla=(k,e)=>{birak();cur=k;dokun=true;k._r=k.getBoundingClientRect();cerceve(k);k.classList.add('parla','dokun');gez();};
+  const dokunBasla=(k,e)=>{birak();cur=k;dokun=true;k._r=k.getBoundingClientRect();k.classList.add('parla','dokun');gez();};
   document.addEventListener('pointermove',e=>{
     if(e.pointerType==='mouse'){const k=e.target.closest&&e.target.closest(SEL);if(k)oynat(k,e);else if(!dokun)birak();return;}
     if(dokun&&cur&&cur._el&&e.pointerId===cur._el.id){const p=konum(cur,e);ayarla(cur,p[0],p[1]);
@@ -6369,10 +6373,10 @@ window.ilanDuzenle=function(l){
 .kbdilmenu hr{border:0;border-top:1px solid var(--line,#2a3052);margin:6px 4px}
 </style>
 <script id="arayuz-dili-js">
-/* 16 Aralık 2026: Türkçe / English seçimi ve (İngilizcede) para birimi. Seçim tarayıcıda saklanır, sayfa yeniden yüklenir.
+/* 16 Aralık 2026: Türkçe / English seçimi ve (27 Aralık'tan beri iki dilde de) para birimi. Seçim tarayıcıda saklanır, sayfa yeniden yüklenir.
    Bu öğe çevrilmez (data-notr). */
 (function(){
-var L=window.KB_ARAYUZ==='en'?'en':'tr',P=window.KB_PARA||'USD';
+var L=window.KB_ARAYUZ==='en'?'en':'tr',P=window.KB_PARA||(L==='en'?'USD':'TRY');
 function sec(k,v){try{localStorage.setItem(k,v);}catch(e){}
   var u=new URL(location.href);u.searchParams.delete('lang');location.replace(u.toString());}
 function menuKapat(){var m=document.getElementById('kbDilMenu');if(m)m.remove();document.removeEventListener('pointerdown',disari,true);document.removeEventListener('keydown',esc,true);}
@@ -6383,9 +6387,9 @@ function menu(e){e.stopPropagation();if(document.getElementById('kbDilMenu')){me
   var m=document.createElement('div');m.id='kbDilMenu';m.className='kbdilmenu';m.setAttribute('data-notr','');m.setAttribute('role','menu');
   var h=document.createElement('b');h.textContent=L==='en'?'Language':'Dil / Language';m.append(h);
   m.append(dugme('Türkçe',L==='tr',function(){sec('kb_arayuz','tr');}),dugme('English',L==='en',function(){sec('kb_arayuz','en');}));
-  if(L==='en'){m.append(document.createElement('hr'));var h2=document.createElement('b');h2.textContent='Currency';m.append(h2);
-    [['USD','$ US dollar'],['EUR','€ Euro'],['TRY','₺ Turkish lira']].forEach(function(x){m.append(dugme(x[1],P===x[0],function(){sec('kb_para',x[0]);}));});
-    var n=document.createElement('small');n.textContent='Market prices come from TCGplayer (USD) and Cardmarket (EUR). Listing prices are set by sellers in Turkish lira and converted at the daily rate.';m.append(n);}
+  m.append(document.createElement('hr'));var h2=document.createElement('b');h2.textContent=L==='en'?'Currency':'Para birimi';m.append(h2);
+  (L==='en'?[['USD','$ US dollar'],['EUR','€ Euro'],['TRY','₺ Turkish lira']]:[['TRY','₺ Türk lirası'],['USD','$ ABD doları'],['EUR','€ Euro']]).forEach(function(x){m.append(dugme(x[1],P===x[0],function(){sec('kb_para',x[0]);}));});
+  var n=document.createElement('small');n.textContent=L==='en'?'Market prices come from TCGplayer (USD) and Cardmarket (EUR). Listing prices are set by sellers in Turkish lira and converted at the daily rate.':'Piyasa fiyatları TCGplayer (dolar) ve Cardmarket (euro) kaynaklıdır, günlük kurla çevrilir. İlan fiyatları ve ödemeler Türk lirasıdır.';m.append(n);
   document.body.append(m);
   var r=document.getElementById('kbDilBtn').getBoundingClientRect(),w=m.offsetWidth,hh=m.offsetHeight;
   var x=Math.min(Math.max(8,r.right-w),innerWidth-w-8),y=r.bottom+8;if(y+hh>innerHeight-8)y=Math.max(8,r.top-hh-8);
@@ -6394,8 +6398,8 @@ function menu(e){e.stopPropagation();if(document.getElementById('kbDilMenu')){me
 function kur(){if(document.getElementById('kbDilBtn'))return true;var bar=document.querySelector('header .bar');if(!bar)return false;
   var k=bar.querySelector('.kbtemalar');if(!k)return false;
   var b=document.createElement('button');b.id='kbDilBtn';b.type='button';b.className='kbtema kbdil';b.setAttribute('data-notr','');
-  b.setAttribute('aria-haspopup','menu');b.textContent=L==='en'?(P==='EUR'?'EN · €':P==='TRY'?'EN · ₺':'EN · $'):'TR';
-  b.title=L==='en'?'Language and currency':'Dil / Language';b.setAttribute('aria-label',b.title);b.onclick=menu;
+  b.setAttribute('aria-haspopup','menu');b.textContent=(L==='en'?'EN · ':'TR · ')+(P==='EUR'?'€':P==='TRY'?'₺':'$');
+  b.title=L==='en'?'Language and currency':'Dil ve para birimi / Language';b.setAttribute('aria-label',b.title);b.onclick=menu;
   k.insertBefore(b,k.firstChild);return true;}
 if(!kur()){var n=0,t=setInterval(function(){if(kur()||++n>80)clearInterval(t);},250);}
 })();

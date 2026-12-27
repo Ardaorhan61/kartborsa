@@ -529,9 +529,9 @@ function sahneAc(si,mod,onKapat){if(SAHNE)SAHNE.kapat(true);
   const holoTur=o=>o.etk?'ters':o.s==='r'&&yeniDonem?'resim':hepsiFolyo&&(o.s==='c'||o.s==='r')?'resim':HOLO_S[o.s]||'yok';
   let LOGO,FOTO=null;
   function yirtma3(mod){tusFn=null;atla.style.visibility='hidden';atla.onclick=null;kok.classList.remove('ozet');
-    const sonuc=paketUret(si,mod);sonuc.hediye=mod==='hediye';onYukle(sonuc.kartlar);
+    const sonuc=paketUret(si,mod);sonuc.hediye=mod==='hediye';   /* resimleri 3B motor yükler (U.onYukle); onYukle burada çağrılmaz: her kart üç ayrı boyutta iniyordu */
     ttl.textContent=s[1]+(mod==='hediye'?' · 🎁 Hediye paketi':'');
-    const l3=sonuc.kartlar.map((o,n)=>{const c=CAT.cards[o.i],b=resimUrl(c,true),k=resimUrl(c,false);return {anahtar:n+'|'+c[14],ad:c[0],url:[b&&px(b,640,84),k&&px(k,480,84),b,k].filter(Boolean),holo:holoTur(o),tier:tier(o)};});
+    const l3=sonuc.kartlar.map((o,n)=>{const c=CAT.cards[o.i],b=resimUrl(c,true),k=resimUrl(c,false);return {anahtar:n+'|'+c[14],ad:c[0],url:[b&&px(b,640,84),b].filter(Boolean),kucuk:[k&&px(k,200,82),k].filter(Boolean),holo:holoTur(o),tier:tier(o)};});
     const alanY=el('div',{class:'pk3Alan',tabindex:'0',role:'button','aria-label':'Paketi yırt: üst kısmı yana kaydır ya da Enter tuşuna bas'});
     const ipucu=el('div',{class:'pk3El'});alanY.append(ipucu);
     const oto=el('button',{type:'button',class:'pkOto'},'Otomatik aç');

@@ -44,6 +44,7 @@ window.veriYolu=u=>u+'?v='+(window.VERI_SURUMLERI[u]||window.SURUM);
 </script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://nhftbsguwnpknksqmqni.supabase.co" crossorigin>
+<link rel="preconnect" href="https://images.scrydex.com">
 <link rel="preconnect" href="https://wsrv.nl">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="dns-prefetch" href="https://fonts.googleapis.com"><link rel="dns-prefetch" href="https://images.scrydex.com"><link rel="dns-prefetch" href="https://assets.tcgdex.net"><link rel="dns-prefetch" href="https://images.pokemontcg.io">
@@ -597,9 +598,9 @@ function imgYol(c,large){const s=imgSmall(c);let b=null;
     return {src:s.replace(/\.png$/,'.thumb.png'),dog:px(s,320,80)};
   }
   if(s.includes('images.scrydex.com'))b=s.replace(/\/(small|medium|large)$/,'');
-  else if(!c[13]&&!String(c[14]).startsWith('ja-'))b='https://images.scrydex.com/pokemon/'+c[14];
+  else if((!c[13]||!large&&s.includes('images.pokemontcg.io')&&setDil(setOf(c))==='en')&&!String(c[14]).startsWith('ja-'))b='https://images.scrydex.com/pokemon/'+c[14];
   /* 27 Aralık 2026: büyük resim WebP olarak ekrana göre küçültülür: listede 520 px (~100 KB; eskiden 367 px PNG ~120 KB), detayda 734 px (~240 KB; eskiden ~730 KB) */
-  if(b)return large?{src:b+'/medium',srcset:b+'/medium 367w, '+px(b+'/large',734,90)+' 733w',dog:b+'/large'}:{src:b+'/small',srcset:b+'/small 245w, '+px(b+'/large',520,82)+' 520w',dog:b+'/medium'};
+  if(b)return large?{src:b+'/medium',srcset:b+'/medium 367w, '+px(b+'/large',734,90)+' 733w',dog:b+'/large'}:{src:b+'/small',srcset:b+'/small 245w, '+b+'/medium 367w',dog:b+'/medium'};   /* 27 Aralık 2026 (gece): listeler aracısız, doğrudan Scrydex (~0,1 sn; wsrv.nl önbelleğinde olmayan resimde 4–8 sn). pokemontcg.io kaynaklı İngilizce setler de. Olmayan resimde cardImg yedekleri (wsrv, asıl adres) devreye girer. */
   return null;}
 function cardImg(c,large,src,ilkSira=false){
   const box=el('div',{class:'cimg'});const fb=el('div',{class:'fb',text:c?c[0]:''});
@@ -1199,6 +1200,8 @@ async function drawOdemeHesabi(area){
        Böylece kart öne çıkarken arkada kaybolan ya da yanıp sönen bir şey de olmaz. Kapalı ürünler (.kpimg) eski görünümünde. */
     'body #modalBody .detail>div:first-child .cimg:not(.kpimg){padding:0!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:4.6%/3.3%!important}'+
     'body #modalBody .detail>div:first-child .cimg:not(.kpimg)::before{display:none!important}#modalBody .detail .cimg:has(img.ok)>.fb{visibility:hidden}'+
+    /* büyük resim gelene kadar küçük resmin bulanık hali (kart gelince tamamen kalkar) */
+    'body #modalBody .detail>div:first-child .cimg.onizle:not(.kpimg):not(:has(img.ok))::before{display:block!important;left:0;right:0;top:0;bottom:0;width:auto;height:auto;border-radius:0;background:var(--oniz) center/cover no-repeat}'+
     '#modalBody .detail .cimg.parla{scale:1.06;box-shadow:none!important;animation:kbSallan 2.6s ease-in-out infinite!important}'+
     '@media (prefers-reduced-motion:reduce){#modalBody .detail .cimg.parla{animation:none!important}}';document.head.appendChild(st);}
   const ayarla=(k,x,y)=>{x=Math.min(1,Math.max(0,x));y=Math.min(1,Math.max(0,y));

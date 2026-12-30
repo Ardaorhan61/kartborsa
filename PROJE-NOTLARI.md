@@ -1091,3 +1091,11 @@ Mevcut sipariş akışında kodda görülen eksikler:
 - Canlıda doğrulandı (yerleşik tarayıcı, 1024 px ve 375 px): gerçek kart resimleri geliyor, yaratık bulma ve deftere yazma çalışıyor, yatay taşma yok. 3B açılamayan tarayıcıda eski ana sayfa kendiliğinden geri gelir. Akıcılık (kare hızı) ölçülemedi: panel gizliydi.
 - ⏸ DEVAM: Arda telefonunda /?ada=1 dener → akıcıysa herkese açılır; takılıyorsa hafifletilir.
 - Fikir (Arda onaylamadı): 8 yaratığı bulana rozet ya da bedava sanal paket.
+
+## 31 Aralık 2026 — Borsi: sitenin yardımcısı (`kb-borsi.js`)
+- Sağ kenardaki "Sor" sekmesi, yoldaşa dokunmak ve Rehber'in başındaki kutu aynı sohbeti açar. `?ada=0` görünümünde de çalışır.
+- **Dil modeli değil.** Cevap cihazda üretilir (ortalama ~5 ms), ücretsizdir, soru hiçbir yere gitmez/kaydedilmez. Katmanlar: canlı veri (kart, set, bütçe, yükselen/düşen, kur, koleksiyon) → `BILGI` (elle yazılmış TR/EN cevaplar) → Rehber araması → "bilmiyorum" + bilgi@kartborsa.com.
+- **Site kuralı/ücreti/özelliği değişince `BILGI` de güncellenmeli.** Pazar açılınca dosyanın başındaki `PAZAR=true` yapılmalı (Kart Al / İlan Ver / Takas / teklif cevapları değişir); ödeme, kargo ve komisyon cevapları elle gözden geçirilmeli.
+- Yeni soru eklemek: `BILGI` içine `{s:[örnek sorular],tr,en,d:[düğme anahtarları]}`. Ek/eş anlamlı sorunu olursa `KOK` listesine kök ekle; konu belirtmeyen kelimeler `GENEL`de.
+- Deneme: konsolda `kbBorsi.cevap('soru')`. 351 örnek soruyla denendi.
+- Cevapsız soruları toplamak istenirse yeni bir Supabase tablosu ve gizlilik metninde değişiklik gerekir (yapılmadı).

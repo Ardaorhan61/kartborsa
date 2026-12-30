@@ -1056,6 +1056,14 @@ Mevcut sipariş akışında kodda görülen eksikler:
 - **Fiyatsız (enerji hariç, 29 Aralık verisi):** EN 6 (aynı; dpp DP25/54/55, bwp BW77/78, mep-120), JA 1.197 → 1.212 (+15; 29 Aralık 22:47 yayınında 7 günlük süresi dolan TCGplayer fiyatları — dalgalanma), Cyberpunk 28 → 29 (+1: cp-24860-715247 Adam Smasher - Ender of Legends; tcgcsv 92 prices ve TCGplayer pricepoints/ürün sayfasında 29'unun da fiyatı yok — Market Price "-", son satış yok), Magic 1.605 → 1.600 (1.600 kartın hepsi Scryfall /cards/collection ile yeniden tarandı, fiyatı olan çıkmadı). Elle yazılan fiyat 0.
 - **Güvenlik: temiz.** kb_guvenlik_olay son 26 saatte 0, 10 dk kontrolü çalışıyor (son 09:10 UTC), cron 4 iş aktif, başarısız çalışma 0, RLS kapalı tablo 0, anon yazma yetkisi 0, yeni hesap 0 (toplam 12), anonim hesap yalnız 16 Kasım'daki. Auth: anonim kapalı, manual linking kapalı, e-posta onayı açık, şifre ≥8 + harf ve rakam. E-posta gönderilmedi.
 
+## 30 Aralık 2026 (akşamüstü) — KartBorsa Dünyası: Fiyat Şehri, Koleksiyon Adası, Yoldaş, sayfa başlıkları (canlı)
+- Arda: "diğer sitelerde olmayan şeyleri ekle, detaylı araştır, marjinal olsun; diğer kısımları da değiştirebilirsin". Hepsi `kb-dunya.js` içinde (dosya başında açıklama var); `?ada=0` hepsini birden kapatır.
+- Fiyat Şehri (Piyasa üstü): 64 kart = 64 bina; En değerli / Yükselen / Düşen. Hava durumu = piyasada yükselen/düşen kart oranı (eşikler: %36, %46, %55); gece-gündüz İstanbul saati. Listeler ve çatı resimleri `ada_kart.py` → `/ada/sehir.json` + `sehir-<dil>-<kip>.webp`. Cyberpunk/Magic'te hazır liste yok: bina var, kart resmi yok.
+- Koleksiyon Adası (Koleksiyonum sekmesi): 0/1/10/50/200/1000 kartta seviye atlar; ev = set, ağaç = kart, kule = değer, ortada en değerli 3 kart. "Adanı paylaş" 1080x1080 resim. Girişsizde giriş formunun altında örnek ada. Sahte veriyle denendi; gerçek hesapla denenmedi.
+- Yoldaş: Borsi ya da bulunan yaratık sayfa altında gezer, dokununca gerçek fiyat haberi söyler. Gizlenirse ana sayfadaki "Yaratık defteri"nden geri gelir. 8/8 bulununca Borsi altın olur. Kayıt: localStorage kb_yoldas, kb_yol_ilk.
+- Yaratık resimleri `img/yaratik.webp` (kb-ada.js'teki voxel tanımlarından üretildi).
+- Fikir (yapılmadı): arkadaşın adasını ziyaret, haftalık şehir videosu, Cyberpunk/Magic şehirleri için kart resimleri.
+
 ## 30 Aralık 2026 (öğleden sonra) — Canlı Adalar HERKESE AÇIK + hız ve resim düzeltmesi
 - Arda: "evet siteye ekle, ama fotoğraflar yüklenmiyor ve site kasıyor, hepsini çöz". Aşağıdaki ÖNİZLEME bölümündeki açma/kapama bilgisi eskidi; geçerli olan burasıdır.
 - Herkese açık. `?ada=0` o tarayıcıda eski görünüme döner, `?ada=1` geri açar. 3B açılamazsa eski ana sayfa kendiliğinden gelir. Tümüyle kapatmak: index.html, v-katalog başındaki küçük betikte `window.KB_ADA=1` satırından önce `return;`.

@@ -100,4 +100,64 @@ with ThreadPoolExecutor(8) as ex:
             sonuc[dil] = cikti
         print(dil, {k: len(v) for k, v in cikti.items()})
 json.dump(sonuc, open(f'{S}/ada/ada.json', 'w'), separators=(',', ':'))
-print('ada.json', list(sonuc), round(sum(f.stat().st_size for f in os.scandir(f'{S}/ada')) / 1024), 'KB')
+print('ada.json', list(sonuc))
+
+# ---- Fiyat Şehri (kb-dunya.js): üç liste (en değerli, yükselen, düşen), 64'er kart; çatıdaki kart resimleri 8x8 tek tabloda
+KW, KH, sehir = 150, 210, {}
+
+
+def degisim(o):
+    s = lambda i: o[i] if len(o) > i and isinstance(o[i], (int, float)) and o[i] > 0 else 0
+    if s(0):
+        return (s(0) - s(4)) / s(4) * 100 if s(4) else None
+    return (s(1) - s(5)) / s(5) * 100 if s(1) and s(5) else None
+
+
+def kucuk(is_):
+    c, sid = is_
+    l = [re.sub(r'/large$', '/medium', u) for u in adresler(c, sid)]
+    for u in l:
+        try:
+            im = indir(u)
+            if im.width >= 140 and 1.25 < im.height / im.width < 1.55:
+                return im.resize((KW, KH), Image.LANCZOS)
+        except Exception:
+            pass
+    return None
+
+
+with ThreadPoolExecutor(12) as ex:
+    for dil, dosya in (('en', 'cards.json'), ('ja', 'cards_ja.json')):
+        if not os.path.exists(f'{S}/{dosya}'):
+            continue
+        d = json.load(open(f'{S}/{dosya}', encoding='utf-8'))
+        pfx, T = d.get('pfx') or [], []
+        for c in d['cards']:
+            v, s = deger(oz.get(c[14])), d['sets'][c[1]]
+            if not v or not c[13] or len(s) > 7 and s[7] == 'oz':
+                continue
+            c[13] = re.sub(r'^~(\d)', lambda m: pfx[int(m[1])], c[13])
+            T.append((v, degisim(oz[c[14]]), c, s[0]))
+        sehir[dil] = {}
+        for kip, l in (('val', sorted(T, key=lambda x: -x[0])), ('art', sorted((x for x in T if x[1] and x[1] > 0 and x[0] > 80), key=lambda x: -x[1])),
+                       ('dus', sorted((x for x in T if x[1] and x[1] < 0 and x[0] > 80), key=lambda x: x[1]))):
+            aday, ad = [], set()
+            for v, g, c, sid in l:
+                if c[0] in ad or 'archives.bulbagarden' in c[13]:
+                    continue
+                ad.add(c[0])
+                aday.append((c, sid))
+                if len(aday) == 74:
+                    break
+            r = [(c, im) for (c, _), im in zip(aday, ex.map(kucuk, aday)) if im][:64]
+            if len(r) < 12:
+                continue
+            tab = Image.new('RGBA', (KW * 8, KH * 8))
+            for i, (c, im) in enumerate(r):
+                tab.paste(im, (i % 8 * KW, i // 8 * KH), im)
+            ad_ = f'sehir-{dil}-{kip}.webp'
+            tab.save(f'{S}/ada/{ad_}', 'WEBP', quality=72, method=5)
+            sehir[dil][kip] = {'r': ad_ + '?' + hashlib.sha1(tab.tobytes()).hexdigest()[:8], 'l': [c[14] for c, _ in r]}
+            print('şehir', dil, kip, len(r), os.path.getsize(f'{S}/ada/{ad_}') // 1024, 'KB')
+json.dump(sehir, open(f'{S}/ada/sehir.json', 'w'), separators=(',', ':'))
+print('ada klasörü', round(sum(f.stat().st_size for f in os.scandir(f'{S}/ada')) / 1024), 'KB')

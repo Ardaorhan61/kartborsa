@@ -1061,11 +1061,11 @@ Mevcut sipariş akışında kodda görülen eksikler:
 - 3B kart: kart penceresinde "3 boyutlu incele". Kartın üstünde holo parlama YOK (Arda daha önce istemedi), kart penceresindeki düz resme dokunulmadı.
 - 3B albüm: set sayfasının üstünde; sayfa bükülerek döner, karta dokununca detay açılır, girişlide eksik kartlar soluk. "Albümü gizle" bilgisayar/iPad'de (localStorage kb_album). Kart listesi altında aynen duruyor.
 - 3B Türkiye: Harita sayfasının üstünde. Şu an etkinlik/dükkân kaydı 0; boş şehirde "Etkinlik öner" çıkar. Eski OpenStreetMap haritası altında duruyor.
-- Fikir (yapılmadı): arkadaşın adasını ziyaret; Oyunlar/Takas/Kart Al sayfaları 3B; Cyberpunk/Magic şehir resimleri.
+- Fikir (yapılmadı): arkadaşın adasını ziyaret; Oyunlar/Takas/Kart Al sayfaları 3B
 
 ## 30 Aralık 2026 (akşamüstü) — KartBorsa Dünyası: Fiyat Şehri, Koleksiyon Adası, Yoldaş, sayfa başlıkları (canlı)
 - Arda: "diğer sitelerde olmayan şeyleri ekle, detaylı araştır, marjinal olsun; diğer kısımları da değiştirebilirsin". Hepsi `kb-dunya.js` içinde (dosya başında açıklama var); `?ada=0` hepsini birden kapatır.
-- Fiyat Şehri (Piyasa üstü): 64 kart = 64 bina; En değerli / Yükselen / Düşen. Hava durumu = piyasada yükselen/düşen kart oranı (eşikler: %36, %46, %55); gece-gündüz İstanbul saati. Listeler ve çatı resimleri `ada_kart.py` → `/ada/sehir.json` + `sehir-<dil>-<kip>.webp`. Cyberpunk/Magic'te hazır liste yok: bina var, kart resmi yok.
+- Fiyat Şehri (Piyasa üstü): 64 kart = 64 bina; En değerli / Yükselen / Düşen. Hava durumu = piyasada yükselen/düşen kart oranı (eşikler: %36, %46, %55); gece-gündüz İstanbul saati. Listeler ve çatı resimleri `ada_kart.py` → `/ada/sehir.json` + `sehir-<dil>-<kip>.webp`. Cyberpunk/Magic'te hazır liste yok; resimler tarayıcıda birleştirilir (31 Aralık).
 - Koleksiyon Adası (Koleksiyonum sekmesi): 0/1/10/50/200/1000 kartta seviye atlar; ev = set, ağaç = kart, kule = değer, ortada en değerli 3 kart. "Adanı paylaş" 1080x1080 resim. Girişsizde giriş formunun altında örnek ada. Sahte veriyle denendi; gerçek hesapla denenmedi.
 - Yoldaş: Borsi ya da bulunan yaratık sayfa altında gezer, dokununca gerçek fiyat haberi söyler. Gizlenirse ana sayfadaki "Yaratık defteri"nden geri gelir. 8/8 bulununca Borsi altın olur. Kayıt: localStorage kb_yoldas, kb_yol_ilk.
 - Düzeltildi: katalogda resim adresi boş olan ~19.700 İngilizce kart (c[13]=='') hem adalarda hem şehirde seçimin dışında kalıyordu; Charizard ★ gibi en pahalılar görünmüyordu. Scrydex'in resmi olmayan karta gönderdiği kart arkası da artık elenir.

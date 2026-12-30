@@ -1093,9 +1093,15 @@ Mevcut sipariş akışında kodda görülen eksikler:
 - Fikir (Arda onaylamadı): 8 yaratığı bulana rozet ya da bedava sanal paket.
 
 ## 31 Aralık 2026 — Borsi: sitenin yardımcısı (`kb-borsi.js`)
-- Sağ kenardaki "Sor" sekmesi, yoldaşa dokunmak ve Rehber'in başındaki kutu aynı sohbeti açar. `?ada=0` görünümünde de çalışır.
+- Ekranda uçan Borsi'ye dokunmak ve Rehber'in başındaki kutu aynı sohbeti açar. `?ada=0` görünümünde de çalışır.
 - **Dil modeli değil.** Cevap cihazda üretilir (ortalama ~5 ms), ücretsizdir, soru hiçbir yere gitmez/kaydedilmez. Katmanlar: canlı veri (kart, set, bütçe, yükselen/düşen, kur, koleksiyon) → `BILGI` (elle yazılmış TR/EN cevaplar) → Rehber araması → "bilmiyorum" + bilgi@kartborsa.com.
 - **Site kuralı/ücreti/özelliği değişince `BILGI` de güncellenmeli.** Pazar açılınca dosyanın başındaki `PAZAR=true` yapılmalı (Kart Al / İlan Ver / Takas / teklif cevapları değişir); ödeme, kargo ve komisyon cevapları elle gözden geçirilmeli.
 - Yeni soru eklemek: `BILGI` içine `{s:[örnek sorular],tr,en,d:[düğme anahtarları]}`. Ek/eş anlamlı sorunu olursa `KOK` listesine kök ekle; konu belirtmeyen kelimeler `GENEL`de.
 - Deneme: konsolda `kbBorsi.cevap('soru')`. 351 örnek soruyla denendi.
 - Cevapsız soruları toplamak istenirse yeni bir Supabase tablosu ve gizlilik metninde değişiklik gerekir (yapılmadı).
+
+## 31 Aralık 2026 (gece) — Uçan Borsi, yazıyla renk, yeni sohbet penceresi (`kb-borsi.js`)
+- "Sor" sekmesi kaldırıldı; sohbet Borsi'nin üstüne tıklayınca açılır. Borsi artık alttan yürümüyor, bütün ekranda uçuyor (takla, hızlı geçiş, dans). Fare yaklaşınca yavaşlar ki tıklanabilsin; yazı yazılırken ve "azaltılmış hareket" ayarında köşede durur; kart penceresi açıkken gizlenir.
+- `img/borsi-uc.webp`: 8 kanat karesi x 2 sıra (üst yana uçuş, alt öne bakış), kb-ada.js'teki BORSI modelinden üretildi. Renk değişimi bu resmi tarayıcıda yeniden boyar (`boya()`), sonuç `--brs` CSS değişkeninde.
+- Komutlar: "mavi ol", "gövden siyah kanatların sarı olsun", "#ff00aa ol", "gökkuşağı ol", "eski haline dön", "takla at", "dans et", "dur", "uç", "hızlan", "yavaşla". localStorage: `kb_borsi_renk`, `kb_borsi_hiz`, `kb_brs_ilk`, `kb_yoldas`.
+- Yoldaş seçimi (adalarda bulunan yaratıklar) sohbetin üç nokta menüsüne taşındı; kb-dunya.js'teki eski yürüyen yoldaş ve balonu silindi. Adadaki 3B Borsi, ekranda Borsi uçarken gizlenir.

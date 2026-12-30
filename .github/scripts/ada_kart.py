@@ -57,7 +57,7 @@ def hazirla(is_):
             if im.width < 200 or not 1.25 < im.height / im.width < 1.55:
                 continue
             # kart oranı 63:88; saydam köşeler kart rengiyle dolmasın diye olduğu gibi kalır
-            for ek, w, q in (('k', 300, 80), ('b', 600, 84)):
+            for ek, w, q in (('k', 300, 74), ('b', 600, 77)):
                 im.resize((w, round(w * 88 / 63)), Image.LANCZOS).save(f'{S}/ada/{d}-{ek}.webp', 'WEBP', quality=q, method=4)
             return [c[14], d]
         except Exception as e:

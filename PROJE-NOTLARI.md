@@ -1056,6 +1056,14 @@ Mevcut sipariş akışında kodda görülen eksikler:
 - **Fiyatsız (enerji hariç, 29 Aralık verisi):** EN 6 (aynı; dpp DP25/54/55, bwp BW77/78, mep-120), JA 1.197 → 1.212 (+15; 29 Aralık 22:47 yayınında 7 günlük süresi dolan TCGplayer fiyatları — dalgalanma), Cyberpunk 28 → 29 (+1: cp-24860-715247 Adam Smasher - Ender of Legends; tcgcsv 92 prices ve TCGplayer pricepoints/ürün sayfasında 29'unun da fiyatı yok — Market Price "-", son satış yok), Magic 1.605 → 1.600 (1.600 kartın hepsi Scryfall /cards/collection ile yeniden tarandı, fiyatı olan çıkmadı). Elle yazılan fiyat 0.
 - **Güvenlik: temiz.** kb_guvenlik_olay son 26 saatte 0, 10 dk kontrolü çalışıyor (son 09:10 UTC), cron 4 iş aktif, başarısız çalışma 0, RLS kapalı tablo 0, anon yazma yetkisi 0, yeni hesap 0 (toplam 12), anonim hesap yalnız 16 Kasım'daki. Auth: anonim kapalı, manual linking kapalı, e-posta onayı açık, şifre ≥8 + harf ve rakam. E-posta gönderilmedi.
 
+## 30 Aralık 2026 (öğleden sonra) — Canlı Adalar HERKESE AÇIK + hız ve resim düzeltmesi
+- Arda: "evet siteye ekle, ama fotoğraflar yüklenmiyor ve site kasıyor, hepsini çöz". Aşağıdaki ÖNİZLEME bölümündeki açma/kapama bilgisi eskidi; geçerli olan burasıdır.
+- Herkese açık. `?ada=0` o tarayıcıda eski görünüme döner, `?ada=1` geri açar. 3B açılamazsa eski ana sayfa kendiliğinden gelir. Tümüyle kapatmak: index.html, v-katalog başındaki küçük betikte `window.KB_ADA=1` satırından önce `return;`.
+- Resimler: `.github/scripts/ada_kart.py` her yayında adaların kartlarını seçer, resimleri `/ada/` altına koyar (300 ve 600 px WebP + ada.json). Kaynak site yalnız yedek. Gelene kadar kartın arka yüzü görünür; olmazsa 3 kez yeniden denenir. Bekleme resimlerinde (img/ada-poster*.webp) artık çizilmiş sahte kart yok.
+- Hız: görünmeyen blok yüzleri üretilmez, adalar tek tek kurulur, uzak adaların ayrıntısı çizilmez, gölge haritası yalnız bilgisayarda. Kalite 0-3 kendiliğinden düşer (localStorage kb_ada_k, 3 gün). Ekranda değilken, kart penceresi açıkken, telefonda kaydırırken durur.
+- Ölçüm: konsolda `kbAda.durum().D.olcum(40)` → kare başına ms. Arda'nın bilgisayarında (RTX 4060 Ti) 1,3 ms. Gerçek telefonda ölçülmedi.
+- CSS index.html'de `<style id="kb-ada-css">`.
+
 ## 30 Aralık 2026 — "Canlı Adalar" 3B ana sayfa (ÖNİZLEME; Arda tasarım örneklerinden bunu seçti)
 - **Durum:** yalnız önizleme. `https://www.kartborsa.com/?ada=1` o tarayıcıda açar (localStorage kb_ada='1'), `?ada=0` kapatır. Ziyaretçiler eski görünümü görür; index.html'in sonundaki küçük betik koşul sağlanmadıkça hiçbir şey indirmez. Herkese açmak için o betikteki `kb_ada!=='1'` koşulunu `==='0'` yapmak yeterli (önce Arda'nın telefonunda denenecek).
 - **Dosyalar:** `kb-ada.js` (dünya + görünüm), `kb-three.js` (three r160, MIT, ~670 KB / sıkıştırılmış ~170 KB), `img/bungee-*.woff2`, `img/ada-poster*.webp` (yüklenirken görünen resim).

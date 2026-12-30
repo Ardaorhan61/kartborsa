@@ -1056,6 +1056,13 @@ Mevcut sipariş akışında kodda görülen eksikler:
 - **Fiyatsız (enerji hariç, 29 Aralık verisi):** EN 6 (aynı; dpp DP25/54/55, bwp BW77/78, mep-120), JA 1.197 → 1.212 (+15; 29 Aralık 22:47 yayınında 7 günlük süresi dolan TCGplayer fiyatları — dalgalanma), Cyberpunk 28 → 29 (+1: cp-24860-715247 Adam Smasher - Ender of Legends; tcgcsv 92 prices ve TCGplayer pricepoints/ürün sayfasında 29'unun da fiyatı yok — Market Price "-", son satış yok), Magic 1.605 → 1.600 (1.600 kartın hepsi Scryfall /cards/collection ile yeniden tarandı, fiyatı olan çıkmadı). Elle yazılan fiyat 0.
 - **Güvenlik: temiz.** kb_guvenlik_olay son 26 saatte 0, 10 dk kontrolü çalışıyor (son 09:10 UTC), cron 4 iş aktif, başarısız çalışma 0, RLS kapalı tablo 0, anon yazma yetkisi 0, yeni hesap 0 (toplam 12), anonim hesap yalnız 16 Kasım'daki. Auth: anonim kapalı, manual linking kapalı, e-posta onayı açık, şifre ≥8 + harf ve rakam. E-posta gönderilmedi.
 
+## 31 Aralık 2026 (gece) — Üç Boyut: 3B kart, 3B albüm, 3B Türkiye (canlı)
+- Arda: "başka değişiklikler de yap ama 3D olsun, farklı olsun, detaylı araştır". Hepsi `kb-ucboyut.js` içinde (dosya başında açıklama); kb-dunya.js'in `kbDunya.ortak` araçlarını kullanır. `?ada=0` hepsini kapatır.
+- 3B kart: kart penceresinde "3 boyutlu incele". Kartın üstünde holo parlama YOK (Arda daha önce istemedi), kart penceresindeki düz resme dokunulmadı.
+- 3B albüm: set sayfasının üstünde; sayfa bükülerek döner, karta dokununca detay açılır, girişlide eksik kartlar soluk. "Albümü gizle" bilgisayar/iPad'de (localStorage kb_album). Kart listesi altında aynen duruyor.
+- 3B Türkiye: Harita sayfasının üstünde. Şu an etkinlik/dükkân kaydı 0; boş şehirde "Etkinlik öner" çıkar. Eski OpenStreetMap haritası altında duruyor.
+- Fikir (yapılmadı): arkadaşın adasını ziyaret; Oyunlar/Takas/Kart Al sayfaları 3B; Cyberpunk/Magic şehir resimleri.
+
 ## 30 Aralık 2026 (akşamüstü) — KartBorsa Dünyası: Fiyat Şehri, Koleksiyon Adası, Yoldaş, sayfa başlıkları (canlı)
 - Arda: "diğer sitelerde olmayan şeyleri ekle, detaylı araştır, marjinal olsun; diğer kısımları da değiştirebilirsin". Hepsi `kb-dunya.js` içinde (dosya başında açıklama var); `?ada=0` hepsini birden kapatır.
 - Fiyat Şehri (Piyasa üstü): 64 kart = 64 bina; En değerli / Yükselen / Düşen. Hava durumu = piyasada yükselen/düşen kart oranı (eşikler: %36, %46, %55); gece-gündüz İstanbul saati. Listeler ve çatı resimleri `ada_kart.py` → `/ada/sehir.json` + `sehir-<dil>-<kip>.webp`. Cyberpunk/Magic'te hazır liste yok: bina var, kart resmi yok.

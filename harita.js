@@ -112,7 +112,7 @@ async function ciz(){
     d.forEach(x=>liste.append(el('div',{class:'hrOge',role:'button',tabindex:'0',onclick:()=>{try{mgzAc(x.slug);}catch(e){}},onkeydown:ev=>{if(ev.key==='Enter'){try{mgzAc(x.slug);}catch(e){}}}},
       el('div',{class:'hrTarih'},el('b',{text:'🏪'})),el('div',{style:'min-width:0'},el('b',{text:x.ad}),el('div',{class:'muted small',text:[x.sehir,x.adres].filter(Boolean).join(' · ')||'Adres yok'}),
         x.lat==null?el('div',{class:'muted small',text:'Haritada yeri işaretlenmemiş'}):null))));}
-  listeCiz();
+  listeCiz();document.dispatchEvent(new Event('kbHaritaVeri'));
   try{const L=await leafletYukle();if(!document.body.contains(harita))return;
     MAP=L.map(harita,{scrollWheelZoom:false,zoomControl:true}).setView([39.1,35.2],5);zemin(L).addTo(MAP);
     harita.addEventListener('click',()=>MAP&&MAP.scrollWheelZoom.enable(),{once:true});
@@ -220,5 +220,5 @@ function yoneticiKutusu(){const bek=ETK.filter(x=>x.durum==='onay_bekliyor');
 gorunumKur();
 try{if(new URLSearchParams(location.search).get('harita')){try{const u=new URL(location.href);u.searchParams.delete('harita');history.replaceState(history.state,'',u.pathname+(u.search||''));}catch(e){}
   (async()=>{for(let i=0;i<80&&!(typeof CAT!=='undefined'&&CAT);i++)await new Promise(r=>setTimeout(r,250));go('harita');})();}}catch(e){}
-window.kbHarita={ciz};
+window.kbHarita={ciz,veri:()=>({e:(ETK||[]).filter(x=>x.durum==='yayinda'),d:DUK||[]})};
 })();

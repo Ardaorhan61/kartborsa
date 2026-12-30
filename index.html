@@ -6462,5 +6462,8 @@ async function ymZiyaret(ic){
 <script src="/harita.js?v=__SURUM__" defer></script>
 <script src="/tasarim-parlak.js?v=__SURUM__" defer></script>
 <script src="/tasarim-rahat.js?v=__SURUM__" defer></script>
+<script>/* 30 Aralık 2026: "Canlı Adalar" ana sayfa önizlemesi (kb-ada.js). Yalnız ?ada=1 ile açılan tarayıcıda yüklenir; ?ada=0 kapatır. */
+(function(){try{var q=new URLSearchParams(location.search).get('ada');if(q==='1'||q==='0')localStorage.setItem('kb_ada',q);if(localStorage.getItem('kb_ada')!=='1')return;}catch(e){return;}
+addEventListener('DOMContentLoaded',function(){var s=document.createElement('script');s.src='/kb-ada.js?v=__SURUM__';document.body.append(s);});})();</script>
 </body>
 </html>

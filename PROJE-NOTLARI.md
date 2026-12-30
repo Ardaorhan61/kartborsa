@@ -1064,4 +1064,6 @@ Mevcut sipariş akışında kodda görülen eksikler:
 - Yalnız Pokémon (EN/JA) ana sayfasında; arama, set, Cyberpunk/Magic açılınca sahne kalkar ve WebGL bağlamı bırakılır. Ekran dışındayken, sekme gizliyken ve kart penceresi açıkken çizim durur. 50 karelik ortalama 27 ms'yi geçerse kalite üç adımda düşer (çözünürlük, gölge, parçacık): `kbAda.kalite`, `kbAda.ms`.
 - Sitenin kalanı önizlemede aynı dile uyar (body.ada: koyu toprak zemin, köşeli bloklar, Bungee başlık); Cyberpunk/Magic renkleri değişmez. Kart Al / İlan Ver / Takas "Yakında" düzeni aynen durur.
 - Yerelde denendi (yazılımsal 3B, sahte kart resimleri): masaüstü ve telefon boyutu, arama → geri, EN → JA → Cyberpunk, kart penceresi, yaratık bulma. Gerçek telefonda akıcılık denenmedi.
+- Canlıda doğrulandı (yerleşik tarayıcı, 1024 px ve 375 px): gerçek kart resimleri geliyor, yaratık bulma ve deftere yazma çalışıyor, yatay taşma yok. 3B açılamayan tarayıcıda eski ana sayfa kendiliğinden geri gelir. Akıcılık (kare hızı) ölçülemedi: panel gizliydi.
+- ⏸ DEVAM: Arda telefonunda /?ada=1 dener → akıcıysa herkese açılır; takılıyorsa hafifletilir.
 - Fikir (Arda onaylamadı): 8 yaratığı bulana rozet ya da bedava sanal paket.

@@ -265,6 +265,10 @@ body.ada.adaAcik #v-katalog>.hero{display:none}
 #adaSahne .adB{position:absolute;left:74%;top:44%;transform:translate(-50%,-100%);pointer-events:none;transition:opacity .2s;opacity:0;background:#fff;color:#17120F;border:4px solid #17120F;padding:9px 15px;width:max-content;max-width:210px;text-align:center;box-shadow:0 6px 0 #17120F;font-weight:600;font-size:15px;line-height:1.3}
 #adaSahne .adB b{display:block;font:400 16px/1.15 Bungee,sans-serif;text-transform:uppercase}
 #adaSahne .adO{display:none}
+@media (min-width:761px) and (max-width:1180px){
+  #adaSahne .adP{width:304px;padding:15px 17px 20px;bottom:26px}#adaSahne h2{font-size:22px!important}#adaSahne .adF b{font-size:26px}#adaSahne .adD button{font-size:15px;padding:0 6px}
+  #adaSahne .adT{grid-template-columns:repeat(8,44px);gap:8px;bottom:26px}#adaSahne .adT button{width:44px;height:44px;border-width:3px}#adaSahne .adT svg{width:22px;height:22px}#adaSahne .adT i{width:18px;height:18px}
+}
 @media (max-width:760px){
   #adaSahne{height:clamp(560px,calc(100svh - 190px),720px);margin-top:-14px;background-image:url(/img/ada-posterT.webp)}
   #adaSahne .adT{display:none}

@@ -530,6 +530,10 @@ jobs:
         run: |
           pip install --quiet pillow || true
           python3 site/.github/scripts/seo.py _site
+      - name: Canlı Adalar kart resimleri (en değerli kartlar, kendi sunucumuzdan)
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python3 site/.github/scripts/ada_kart.py _site
       - name: Magic kataloğunu ve fiyat özetini küçült (sütun biçimi; site geri açar)
         continue-on-error: true
         run: python3 site/.github/scripts/mg_kompakt.py _site

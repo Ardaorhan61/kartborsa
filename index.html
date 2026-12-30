@@ -422,6 +422,63 @@ body.oyun-cp #dilSec,body.oyun-mg #dilSec,body:has(#v-oyun.on) #oyunSec,body:has
 .k2dkart .k2img{width:100%}.k2dsay{position:absolute;top:8px;right:8px;background:#fcee0a;color:#000;font-weight:800;border-radius:999px;padding:1px 8px;font-size:13px}
 .k2kayit{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 </style>
+<style id="kb-ada-css">/* 30 Aralık 2026: Canlı Adalar (kb-ada.js). Yalnız body.ada iken etkili. */
+@font-face{font-family:Bungee;src:url(/img/bungee-ext.woff2) format('woff2');font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-024F,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:Bungee;src:url(/img/bungee-latin.woff2) format('woff2');font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+2212}
+html{overflow-x:clip}
+body.ada .kbhero{display:none!important}
+body.ada.adaAcik #v-katalog>.hero{display:none}
+#adaSahne{position:relative;width:100vw;margin:-20px 0 22px calc(50% - 50vw);height:clamp(540px,calc(100vh - 262px),780px);overflow:hidden;background:#8AD14B url(/img/ada-poster.webp) center/cover;color:#fff;font:500 16px/1.4 Figtree,system-ui,sans-serif;user-select:none;-webkit-user-select:none;isolation:isolate}
+#adaSahne canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline:0;opacity:0;transition:opacity .35s}
+#adaSahne.hazir canvas{opacity:1}
+#adaSahne .adP{position:absolute;left:clamp(12px,3vw,44px);bottom:32px;width:min(376px,calc(100vw - 24px));box-sizing:border-box;background:#17120F;padding:20px 22px 24px;box-shadow:0 8px 0 rgba(23,18,15,.35)}
+#adaSahne .adEl{display:inline-block;padding:3px 11px;font-weight:800;font-size:14px}
+#adaSahne h2{margin:9px 0 0!important;padding:0!important;font:400 29px/1.04 Bungee,sans-serif!important;letter-spacing:0!important;color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;text-transform:uppercase;overflow-wrap:anywhere}
+#adaSahne .adSet{margin-top:5px;font-size:15px;color:#D8CFC4;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#adaSahne .adF{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin-top:9px;font-weight:700}
+#adaSahne .adF b{font:400 33px/1 Bungee,sans-serif;color:#FFD23F}
+#adaSahne .adD{display:flex;gap:10px;margin-top:15px}
+#adaSahne button{font:800 16px/1.1 Figtree,sans-serif;border:0;border-radius:0;cursor:pointer;min-height:50px;transition:transform .12s;touch-action:manipulation}
+#adaSahne button:active{transform:translateY(4px)}
+#adaSahne button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (hover:hover){#adaSahne button:hover{transform:translateY(-2px)}}
+#adaSahne .adSari{flex:1;background:#FFD23F;color:#17120F;box-shadow:0 6px 0 #B98A00;padding:0 12px}
+#adaSahne .adBeyaz{flex:1;background:#fff;color:#17120F;box-shadow:0 6px 0 #A79E93;padding:0 12px}
+#adaSahne .adT{position:absolute;right:clamp(12px,3vw,44px);bottom:34px;display:grid;grid-template-columns:repeat(4,60px);gap:10px}
+#adaSahne .adT button{position:relative;width:60px;height:60px;min-height:0;padding:0;border:4px solid #17120F;box-shadow:0 6px 0 #17120F;display:grid;place-items:center}
+#adaSahne .adT button[aria-pressed=true]{border-color:#fff}
+#adaSahne .adT i{position:absolute;right:-9px;top:-9px;width:22px;height:22px;box-sizing:border-box;background:#FFD23F;border:3px solid #17120F;display:none}
+#adaSahne .adT .var i{display:block}
+#adaSahne .adN{position:absolute;right:clamp(12px,3vw,44px);top:20px;background:#FFD23F;color:#17120F;padding:7px 15px 8px;text-align:right;box-shadow:0 6px 0 #B98A00;font-weight:700;font-size:14px;line-height:1.2}
+#adaSahne .adN b{display:block;font:400 24px/1 Bungee,sans-serif}
+#adaSahne .adB{position:absolute;left:0;top:0;will-change:transform;pointer-events:none;transition:opacity .2s;opacity:0;background:#fff;color:#17120F;border:4px solid #17120F;padding:9px 15px;width:max-content;max-width:210px;text-align:center;box-shadow:0 6px 0 #17120F;font-weight:600;font-size:15px;line-height:1.3}
+#adaSahne .adB b{display:block;font:400 16px/1.15 Bungee,sans-serif;text-transform:uppercase}
+#adaSahne .adO{display:none}
+@media (min-width:761px) and (max-width:1180px){
+  #adaSahne .adP{width:304px;padding:15px 17px 20px;bottom:26px}#adaSahne h2{font-size:22px!important}#adaSahne .adF b{font-size:26px}#adaSahne .adD button{font-size:15px;padding:0 6px}
+  #adaSahne .adT{grid-template-columns:repeat(8,44px);gap:8px;bottom:26px}#adaSahne .adT button{width:44px;height:44px;border-width:3px}#adaSahne .adT svg{width:22px;height:22px}#adaSahne .adT i{width:18px;height:18px}
+}
+@media (max-width:760px){
+  #adaSahne{height:clamp(560px,calc(100svh - 190px),720px);margin-top:-14px;background-image:url(/img/ada-posterT.webp)}
+  #adaSahne .adT,#adaSahne .adB{display:none}
+  #adaSahne .adP{left:12px;right:12px;width:auto;bottom:86px;padding:12px 16px 18px}
+  #adaSahne h2{font-size:22px!important}#adaSahne .adF b{font-size:26px}#adaSahne .adF{margin-top:6px}#adaSahne .adD{margin-top:11px}
+  #adaSahne .adO{position:absolute;left:12px;right:12px;bottom:22px;display:flex;gap:10px}
+  #adaSahne .adO button{background:#17120F;color:#fff;box-shadow:0 6px 0 rgba(23,18,15,.35)}
+  #adaSahne .adO .ok{width:60px;display:grid;place-items:center;padding:0}
+  #adaSahne .adO .ot{flex:1;background:#fff;color:#17120F}
+  #adaSahne .adN{top:12px}
+}
+/* sitenin kalanı da aynı dünyadan: koyu toprak zemin, köşeli bloklar, kalın başlıklar (açık temada yalnız biçim) */
+body.t3.ada:not(.acik):not(.oyun-cp):not(.oyun-mg){--bg:#17120F;--panel:#251D17;--panel2:#32271F;--line:#54443A;--kenar:#54443A;--kenar2:#54443A;--text:#FFF6EA;--muted:#CDBFB0;--accent:#FFD23F;--accent2:#8AD14B;--etiket:#FFD23F;--murekkep:#17120F}
+body.t3.ada:not(.acik):not(.oyun-cp):not(.oyun-mg){background:#17120F!important}
+body.t3.ada #v-katalog>.card,body.t3.ada .kbbox,body.t3.ada .settile,body.t3.ada .settile::before,body.t3.ada .cgrid,body.t3.ada .pkVitrin,body.t3.ada .rfRaf,body.t3.ada .pkKesfet button,body.t3.ada .hizliekle,body.t3.ada .kbseri,body.t3.ada .setlogo,body.t3.ada .btn,body.t3.ada input:not([type=checkbox]),body.t3.ada select,body.t3.ada nav button{border-radius:0!important}
+body.t3.ada #v-katalog>.card,body.t3.ada .kbbox,body.t3.ada .pkVitrin,body.t3.ada .rfRaf{box-shadow:0 8px 0 rgba(0,0,0,.35)!important}
+body.t3.ada #v-katalog h3,body.t3.ada .view>.hero h2,body.t3.ada header .logo h1{font-family:Bungee,"Bricolage Grotesque",sans-serif!important;font-weight:400!important;letter-spacing:0!important}
+@media (prefers-reduced-motion:reduce){#adaSahne button{transition:none}}
+#adaYer{width:100vw;margin:-20px 0 22px calc(50% - 50vw);height:clamp(540px,calc(100vh - 262px),780px);background:#8AD14B url(/img/ada-poster.webp) center/cover}
+@media (max-width:760px){#adaYer{height:clamp(560px,calc(100svh - 190px),720px);margin-top:-14px;background-image:url(/img/ada-posterT.webp)}}
+</style>
 </head>
 <body>
 <header><div class="bar">
@@ -438,6 +495,11 @@ body.oyun-cp #dilSec,body.oyun-mg #dilSec,body:has(#v-oyun.on) #oyunSec,body:has
 
 <main>
   <section class="view on" id="v-katalog">
+    <script>/* Canlı Adalar: yer önceden ayrılır, sayfa zıplamaz; dosyalar erkenden inmeye başlar. ?ada=0 kapatır. */
+    (function(){try{var q=new URLSearchParams(location.search).get('ada');if(q==='1'||q==='0')localStorage.setItem('kb_ada',q);if(localStorage.getItem('kb_ada')==='0')return;}catch(e){}
+    if(!window.WebGLRenderingContext)return;window.KB_ADA=1;document.body.classList.add('ada');
+    ['/kb-ada.js','/kb-three.js'].forEach(function(u){var l=document.createElement('link');l.rel='preload';l.as='script';l.href=u+'?v=__SURUM__';document.head.append(l);});
+    if(/^#?$/.test(location.hash)&&!/[?&](kart|set|q)=/.test(location.search)){document.body.classList.add('adaAcik');var y=document.createElement('div');y.id='adaYer';document.currentScript.after(y);}})();</script>
     <div class="hero">
       <div><h2>Tüm Pokémon kartları</h2><div class="muted small" id="catInfo">Kartlar desteye diziliyor…</div></div>
     </div>
@@ -6462,8 +6524,7 @@ async function ymZiyaret(ic){
 <script src="/harita.js?v=__SURUM__" defer></script>
 <script src="/tasarim-parlak.js?v=__SURUM__" defer></script>
 <script src="/tasarim-rahat.js?v=__SURUM__" defer></script>
-<script>/* 30 Aralık 2026: "Canlı Adalar" ana sayfa önizlemesi (kb-ada.js). Yalnız ?ada=1 ile açılan tarayıcıda yüklenir; ?ada=0 kapatır. */
-(function(){try{var q=new URLSearchParams(location.search).get('ada');if(q==='1'||q==='0')localStorage.setItem('kb_ada',q);if(localStorage.getItem('kb_ada')!=='1')return;}catch(e){return;}
-addEventListener('DOMContentLoaded',function(){var s=document.createElement('script');s.src='/kb-ada.js?v=__SURUM__';document.body.append(s);});})();</script>
+<script>/* Canlı Adalar (kb-ada.js): açılamazsa eski ana sayfa geri gelir */
+if(window.KB_ADA)addEventListener('DOMContentLoaded',function(){var s=document.createElement('script');s.src='/kb-ada.js?v=__SURUM__';s.onerror=function(){document.body.classList.remove('ada','adaAcik');var y=document.getElementById('adaYer');if(y)y.remove();};document.body.append(s);});</script>
 </body>
 </html>

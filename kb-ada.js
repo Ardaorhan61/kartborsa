@@ -288,7 +288,7 @@ function adresler(c){const k=[],b=[],s=imgSmall(c)||'';
 const kartYaz=(i,yerel)=>{const c=CAT.cards[i],mv=OZET?mainValue(OZET.c[c[14]]):null,a=adresler(c);if(yerel){a.kucuk.unshift('/ada/'+yerel+'-k.webp');a.buyuk.unshift('/ada/'+yerel+'-b.webp');}return Object.assign({i,ad:c[0],set:setOf(c)[1]+' · #'+c[2],v:mv?mv.tl:0,p:mv?pct(mv.tl,mv.prev):null},a);};
 function kartlariSec(){const h=HAZ[DIL];if(h){const R={};let tam=true;for(const k in ADI){R[k]=(h[k]||[]).filter(x=>BYID[x[0]]!=null).map(x=>kartYaz(BYID[x[0]],x[1]));if(!R[k].length)tam=false;}if(tam)return R;}
   const L={};for(const k in ADI)L[k]=[];
-  for(let i=0;i<CAT.cards.length;i++){const c=CAT.cards[i];if(!c||dilOf(c)!==DIL||!c[13]||ozMu(setOf(c)))continue;const t=c[7]||'';if(!t)continue;
+  for(let i=0;i<CAT.cards.length;i++){const c=CAT.cards[i];if(!c||dilOf(c)!==DIL||(!c[13]&&DIL!=='en')||ozMu(setOf(c)))continue;const t=c[7]||'';if(!t)continue;
     const mv=OZET?mainValue(OZET.c[c[14]]):null,v=mv?mv.tl:0;if(OZET&&!v)continue;
     const buz=/Water/.test(t)&&BUZ.test(c[0]);let k=buz?'buz':null;if(!k)for(const x in TUR)if(t===TUR[x]){k=x;break;}if(!k)continue;
     const l=L[k];if(l.length<60||v>l[l.length-1][0]){l.push([v,i,mv]);l.sort((a,b)=>b[0]-a[0]);if(l.length>60)l.length=60;}}

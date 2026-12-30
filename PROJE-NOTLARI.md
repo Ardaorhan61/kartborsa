@@ -1061,6 +1061,7 @@ Mevcut sipariş akışında kodda görülen eksikler:
 - Fiyat Şehri (Piyasa üstü): 64 kart = 64 bina; En değerli / Yükselen / Düşen. Hava durumu = piyasada yükselen/düşen kart oranı (eşikler: %36, %46, %55); gece-gündüz İstanbul saati. Listeler ve çatı resimleri `ada_kart.py` → `/ada/sehir.json` + `sehir-<dil>-<kip>.webp`. Cyberpunk/Magic'te hazır liste yok: bina var, kart resmi yok.
 - Koleksiyon Adası (Koleksiyonum sekmesi): 0/1/10/50/200/1000 kartta seviye atlar; ev = set, ağaç = kart, kule = değer, ortada en değerli 3 kart. "Adanı paylaş" 1080x1080 resim. Girişsizde giriş formunun altında örnek ada. Sahte veriyle denendi; gerçek hesapla denenmedi.
 - Yoldaş: Borsi ya da bulunan yaratık sayfa altında gezer, dokununca gerçek fiyat haberi söyler. Gizlenirse ana sayfadaki "Yaratık defteri"nden geri gelir. 8/8 bulununca Borsi altın olur. Kayıt: localStorage kb_yoldas, kb_yol_ilk.
+- Düzeltildi: katalogda resim adresi boş olan ~19.700 İngilizce kart (c[13]=='') hem adalarda hem şehirde seçimin dışında kalıyordu; Charizard ★ gibi en pahalılar görünmüyordu. Scrydex'in resmi olmayan karta gönderdiği kart arkası da artık elenir.
 - Yaratık resimleri `img/yaratik.webp` (kb-ada.js'teki voxel tanımlarından üretildi).
 - Fikir (yapılmadı): arkadaşın adasını ziyaret, haftalık şehir videosu, Cyberpunk/Magic şehirleri için kart resimleri.
 

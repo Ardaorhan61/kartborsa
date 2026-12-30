@@ -30,6 +30,8 @@ def yalin(ad):
 def adresler(c, setid):
     s, cid = c[13] or '', str(c[14])
     l = []
+    if s.startswith('img/'):   # depodaki resim
+        l.append(s)
     if 'assets.tcgdex.net' in s:
         l.append(re.sub(r'/(low|high)\.webp$', '/high.webp', s))
     elif 'images.scrydex.com' in s:
@@ -40,10 +42,34 @@ def adresler(c, setid):
         l.append(f'https://images.scrydex.com/pokemon/{cid}/large')
     if s.startswith('http'):
         l.append(s)
+    elif not s and not cid.startswith('ja-'):   # katalogda adres yok: site de pokemontcg.io kullanıyor
+        l.append(f'https://images.pokemontcg.io/{setid}/{c[2]}_hires.png')
     return l
 
 
+ARKA = [None]
+
+
 def indir(u):
+    im = indir0(u)
+    # Scrydex, resmi olmayan karta kart arkası gönderiyor: onu resim sayma
+    if 'scrydex' in u and im.width >= 100:
+        if ARKA[0] is None:
+            try:
+                ARKA[0] = list(indir0('https://images.scrydex.com/pokemon/back/medium').convert('L').resize((12, 16)).getdata())
+            except Exception as e:
+                print('arka yüz alınamadı', repr(e)[:80])
+                ARKA[0] = []
+        if ARKA[0]:
+            k = list(im.convert('L').resize((12, 16)).getdata())
+            if sum(abs(a - b) for a, b in zip(k, ARKA[0])) / 192 < 9:
+                raise ValueError('kart arkası')
+    return im
+
+
+def indir0(u):
+    if u.startswith('img/'):
+        return Image.open(f'{S}/{u}').convert('RGBA')
     r = urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (KartBorsa; +https://www.kartborsa.com)', 'Accept': 'image/webp,image/png,image/*'})
     return Image.open(io.BytesIO(urllib.request.urlopen(r, timeout=25).read())).convert('RGBA')
 
@@ -75,9 +101,9 @@ with ThreadPoolExecutor(8) as ex:
         pfx, L = d.get('pfx') or [], {}
         for c in d['cards']:
             s = d['sets'][c[1]]
-            if len(s) > 7 and s[7] == 'oz' or not c[13] or not c[7]:
+            if len(s) > 7 and s[7] == 'oz' or not c[7] or not c[13] and dil != 'en':
                 continue
-            c[13] = re.sub(r'^~(\d)', lambda m: pfx[int(m[1])], c[13])
+            c[13] = re.sub(r'^~(\d)', lambda m: pfx[int(m[1])], c[13] or '')
             ad = c[0] if dil == 'en' else (c[15] if len(c) > 15 and c[15] else '') + ' ' + c[0]
             k = 'buz' if c[7] == 'Water' and BUZ.search(ad) else TUR.get(c[7])
             v = deger(oz.get(c[14]))
@@ -134,16 +160,16 @@ with ThreadPoolExecutor(12) as ex:
         pfx, T = d.get('pfx') or [], []
         for c in d['cards']:
             v, s = deger(oz.get(c[14])), d['sets'][c[1]]
-            if not v or not c[13] or len(s) > 7 and s[7] == 'oz':
+            if not v or not c[13] and dil != 'en' or len(s) > 7 and s[7] == 'oz':
                 continue
-            c[13] = re.sub(r'^~(\d)', lambda m: pfx[int(m[1])], c[13])
+            c[13] = re.sub(r'^~(\d)', lambda m: pfx[int(m[1])], c[13] or '')
             T.append((v, degisim(oz[c[14]]), c, s[0]))
         sehir[dil] = {}
         for kip, l in (('val', sorted(T, key=lambda x: -x[0])), ('art', sorted((x for x in T if x[1] and x[1] > 0 and x[0] > 80), key=lambda x: -x[1])),
                        ('dus', sorted((x for x in T if x[1] and x[1] < 0 and x[0] > 80), key=lambda x: x[1]))):
             aday, ad = [], set()
             for v, g, c, sid in l:
-                if c[0] in ad or 'archives.bulbagarden' in c[13]:
+                if c[0] in ad or 'archives.bulbagarden' in c[13] and dil == 'ja':
                     continue
                 ad.add(c[0])
                 aday.append((c, sid))
@@ -160,4 +186,5 @@ with ThreadPoolExecutor(12) as ex:
             sehir[dil][kip] = {'r': ad_ + '?' + hashlib.sha1(tab.tobytes()).hexdigest()[:8], 'l': [c[14] for c, _ in r]}
             print('şehir', dil, kip, len(r), os.path.getsize(f'{S}/ada/{ad_}') // 1024, 'KB')
 json.dump(sehir, open(f'{S}/ada/sehir.json', 'w'), separators=(',', ':'))
+print('şehir ilk 5:', {d: v.get('val', {}).get('l', [])[:5] for d, v in sehir.items()})
 print('ada klasörü', round(sum(f.stat().st_size for f in os.scandir(f'{S}/ada')) / 1024), 'KB')

@@ -2,7 +2,7 @@
    - index.html: <style id="kb-ada-css"> + v-katalog başındaki yer tutucu (#adaYer) + sondaki küçük yükleyici. Bu dosya ve kb-three.js yalnız ana görünüm açıkken iner.
    - 8 element adası; her adada o türün en değerli 6 gerçek kartı. Kartları .github/scripts/ada_kart.py her yayında seçer, resimlerini /ada/ altına koyar
      (dış siteye bağlı değil, hızlı). ada.json yoksa tarayıcı kataloğu tarar ve kaynak sitenin resimlerini kullanır. Fiyat her zaman OZET'ten canlı okunur.
-   - Yalnız Pokémon (İngilizce/Japonca) ana sayfasında; arama yapılınca, set açılınca ya da Cyberpunk/Magic seçilince kalkar.
+   - Pokémon, Cyberpunk ve Magic ana sayfasında (son ikisinin bölgeleri, canlıları ve arka planı kb-oyun.js'te); arama yapılınca ya da set açılınca kalkar.
    - Yaratıklar KartBorsa'ya özeldir (gerçek Pokémon çizilmez). Bulunanlar localStorage kb_ada_bul'da.
    - Kalite cihaza göre kendiliğinden düşer (kal 0-3, localStorage kb_ada_k'da 3 gün); ekranda değilken, pencere açıkken ve telefonda kaydırırken durur. */
 (function(){
@@ -17,7 +17,7 @@ const KARTLAR = [
   { id: 'kor', yar: 'Közgeç', soz: 'Kıskaçları hep sıcaktır.', sozEn: 'Its claws are always hot.', gok: '#FF7A3D', yazi: '#2A0610', vurgu: '#B3200F', koyu: '#2A0610', ust: ['#6e2a30', '#7c3034', '#61242b'], alt: ['#4a1a22', '#3a141c', '#52202a', '#421820'], ot: ['#ff9a1f', '#ffb52e', '#e8402a'], kaide: ['#2a0f18', '#431a24'], toz: ['#ffe04a'], tozYon: 1.3 },
   { id: 'dalga', yar: 'Dalgoz', soz: 'Kabuğunda deniz taşır.', sozEn: 'Carries the sea in its shell.', gok: '#4CC3EE', yazi: '#04203A', vurgu: '#0A4FA8', koyu: '#041D45', ust: ['#ffe3a8', '#ffd994', '#fbe9bd'], alt: ['#e0b46c', '#c99a55', '#d6a75f', '#b98a4a'], ot: ['#12a88a', '#1fc2a0', '#0d8f78'], golR: [-1.9, 1.9, 1.9], su: ['#1c9be6', '#29adf2', '#46bff8'], kaide: ['#0b5fae', '#1fa3e0'], toz: ['#ffffff'], tozYon: .7 },
   { id: 'simsek', yar: 'Voltekeç', soz: 'Boynuzuyla lamba yakar.', sozEn: 'Lights lamps with its horns.', gok: '#7B4DF0', yazi: '#FFFFFF', vurgu: '#3A1D9E', koyu: '#130A3A', ust: ['#5b46a8', '#6650b8', '#523e9a'], alt: ['#3b2b6e', '#322461', '#463580', '#2b1f55'], ot: ['#ffe23d', '#ffd21f', '#c9a9ff'], kaide: ['#2b1f55', '#ffd21f'], toz: ['#ffe23d'], tozYon: 0 },
-  { id: 'ay', gece: 1, yar: 'Aygüve', soz: 'Yalnız gece uçar.', sozEn: 'Flies only at night.', gok: '#33206E', yazi: '#FFFFFF', vurgu: '#7A2FA8', koyu: '#120824', ust: ['#7d5ad0', '#8a66de', '#7150c2'], alt: ['#4a2c8c', '#3c2275', '#553399', '#341c68'], ot: ['#ff8ad0', '#b98cf5', '#5ad0c0'], kaide: ['#2a1659', '#ffb8e2'], toz: ['#fff3b8'], tozYon: 0 },
+  { id: 'ay', gece: 1, uc: 1, kanY: 1.3, kan: (s) => [[s * .5, .2, 0, .9, .8, .1, '#b98cf5'], [s * .5, .2, .06, .5, .44, .04, '#ffe08a'], [s * .38, -.42, 0, .6, .5, .1, '#8f5fe0']], yar: 'Aygüve', soz: 'Yalnız gece uçar.', sozEn: 'Flies only at night.', gok: '#33206E', yazi: '#FFFFFF', vurgu: '#7A2FA8', koyu: '#120824', ust: ['#7d5ad0', '#8a66de', '#7150c2'], alt: ['#4a2c8c', '#3c2275', '#553399', '#341c68'], ot: ['#ff8ad0', '#b98cf5', '#5ad0c0'], kaide: ['#2a1659', '#ffb8e2'], toz: ['#fff3b8'], tozYon: 0 },
   { id: 'kristal', yar: 'Billurkele', soz: 'Kuyruğu müzik çalar.', sozEn: 'Its tail plays music.', gok: '#FF9CC7', yazi: '#3A0B22', vurgu: '#0B7A74', koyu: '#0A2A33', ust: ['#d9f7f0', '#c4efe6', '#e8fffa'], alt: ['#1f8f8a', '#177570', '#2aa49e', '#135f5b'], ot: ['#19b8ae', '#8a6bff', '#4fe0d2'], kaide: ['#0b5e5a', '#4fe0d2'], toz: ['#ffffff'], tozYon: 0 },
   { id: 'buz', yar: 'Karyak', soz: 'Tüylerinde kar biriktirir.', sozEn: 'Gathers snow in its fur.', gok: '#A6DDF7', yazi: '#0B2540', vurgu: '#1F6FB0', koyu: '#0B2540', ust: ['#ffffff', '#eef9ff', '#e0f3fd'], alt: ['#a9dcf5', '#7cc4ee', '#93d0f2', '#5aa9dc'], ot: ['#4aa3e0', '#7cc9f7', '#2f86c6'], kaide: ['#3a86c0', '#dff4fd'], toz: ['#ffffff'], tozYon: -1 },
   { id: 'col', yar: 'Hörgüç', soz: 'Atkısını hiç çıkarmaz.', sozEn: 'Never takes its scarf off.', gok: '#FFB848', yazi: '#3A1504', vurgu: '#A8430F', koyu: '#4A1505', ust: ['#ffd98a', '#f7cb74', '#ffe3a2'], alt: ['#d98a36', '#c9762a', '#e0983f', '#b5651f'], ot: ['#e8c23a', '#d9a62a', '#b8862a'], kaide: ['#a8430f', '#f0912b'], toz: ['#fff6cf'], tozYon: .4 }
@@ -35,7 +35,7 @@ function sahne(THREE, tuval, o) {
   const PR = () => [Math.min(oran, 1.5), Math.min(oran, o.dokun ? 1.5 : 1.2), Math.min(oran, 1.1), Math.min(oran, 1)][kal];
   gl.setPixelRatio(PR()); gl.shadowMap.enabled = kal < 1; gl.shadowMap.autoUpdate = false; gl.shadowMap.type = THREE.PCFShadowMap;
   const sc = new THREE.Scene(), kam = new THREE.PerspectiveCamera(o.dar ? 44 : 34, 1, .5, 120);
-  const gok = renk(o.K[0].gok); sc.background = gok; sc.fog = new THREE.Fog(gok, 24, 62); sc.fog.color = gok;
+  const gok = renk(o.K[0].gok); sc.background = gok; sc.fog = new THREE.Fog(gok, 24, o.sis || 62); sc.fog.color = gok;
   const yari = new THREE.HemisphereLight('#ffffff', '#8a7aa8', 1.75); sc.add(yari);
   const gun = new THREE.DirectionalLight('#fff3dc', 2.5); gun.position.set(-9, 17, R + 13); gun.target.position.set(0, 0, R); gun.castShadow = kal < 1;
   gun.shadow.mapSize.set(1024, 1024); Object.assign(gun.shadow.camera, { left: -9, right: 9, top: 10, bottom: -8, near: 2, far: 44 }); gun.shadow.bias = -.0006; gun.shadow.normalBias = .03; sc.add(gun, gun.target);
@@ -169,15 +169,15 @@ function sahne(THREE, tuval, o) {
   const adalar = o.K.map((k, i) => { const g = new THREE.Group(), a = i / N * TAU, A = { g, k, i, faz: i * 1.13, sira: 0, cev: 0, keskin: 0 }; g.position.set(Math.sin(a) * R, 0, Math.cos(a) * R); g.rotation.y = a; halka.add(g); A.kart = kartYap(k); A.kart.position.set(0, 3.15, -.9); g.add(A.kart); return A; });
   /* adalar tek tek kurulur (önce görünen): sayfa açılırken donma olmaz */
   const kur = (A) => {
-    const { g, k, i } = A, r = rr(31 + i * 517), L = [], { F, su } = govde(k, i), P = []; SUS[k.id](L, P, r); kaide(L, k.kaide[0], k.kaide[1]);
+    const { g, k, i } = A, r = rr(31 + i * 517), L = [], { F, su } = govde(k, i), P = []; (o.SUS || SUS)[k.id](L, P, r); kaide(L, k.kaide[0], k.kaide[1]);
     g.add(ag(L, null, F)); if (P.length) g.add(A.par = ag(P, isik));
     if (su.length) { A.su = ag(su, new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .88 })); A.su.castShadow = false; g.add(A.su); }
     // uzun ot
     A.ot = new THREE.Group(); A.ot.position.set(2.35, 0, 2.3); g.add(A.ot); A.bic = [];
-    for (let q = 0; q < 5; q++) { const B = []; for (let e = 0; e < 13; e++) { const x = (r() - .5) * 2.7, z = (r() - .5) * 1.7, h = .8 + r() * .75; B.push([x, h / 2, z, .17, h, .17, k.ot[(r() * k.ot.length) | 0], r(), (r() - .5) * .3], [x + .1, h * .4, z + .05, .13, h * .8, .13, k.ot[(r() * k.ot.length) | 0], r(), (r() - .5) * .8]); } const m = ag(B); A.ot.add(m); A.bic.push(m); }
+    for (let q = 0; q < 5; q++) { const B = []; for (let e = 0; e < 13; e++) { const x = (r() - .5) * 2.7, z = (r() - .5) * 1.7, h = .8 + r() * .75; B.push([x, h / 2, z, .17, h, .17, k.ot[(r() * k.ot.length) | 0], r(), (r() - .5) * .3], [x + .1, h * .4, z + .05, .13, h * .8, .13, k.ot[(r() * k.ot.length) | 0], r(), (r() - .5) * .8]); } const m = ag(B, o.otIsik ? isik : null); A.ot.add(m); A.bic.push(m); }
     // yaratik
-    A.y = new THREE.Group(); const c = ag(YAR[k.id]); A.y.add(c); A.y.scale.setScalar(1.12); A.govde = c; g.add(A.y);
-    if (k.id === 'ay') { A.kan = [-1, 1].map((s) => { const m = ag([[s * .5, .2, 0, .9, .8, .1, '#b98cf5'], [s * .5, .2, .06, .5, .44, .04, '#ffe08a'], [s * .38, -.42, 0, .6, .5, .1, '#8f5fe0']]); m.position.set(s * .28, 1.3, -.2); A.y.add(m); return m; }); }
+    A.y = new THREE.Group(); const c = ag((o.YAR || YAR)[k.id]); A.y.add(c); A.y.scale.setScalar(1.12); A.govde = c; g.add(A.y);
+    if (k.kan) A.kan = [-1, 1].map((s) => { const m = ag(k.kan(s)); m.position.set(s * .28, k.kanY, k.id === 'ay' ? -.2 : 0); A.y.add(m); return m; });
     A.bul = !!k.bulundu; A.yt = 0; A.zip = 0; A.don = 0; A.gez = .55;
     const hit = (x, y, z, s, t) => { const m = new THREE.Mesh(new THREE.SphereGeometry(s, 8, 6), new THREE.MeshBasicMaterial({ visible: false })); m.position.set(x, y, z); m.userData = { t, i }; return m; };
     A.hY = hit(0, 1, 0, 1.25, 'yaratik'); A.y.add(A.hY); g.add(A.hO = hit(2.35, .7, 2.3, 1.5, 'ot'), A.hA = hit(0, 0, 0, 5.4, 'ada')); A.hK = hit(0, 3.2, -.9, 2.1, 'kart'); g.add(A.hK);
@@ -188,7 +188,8 @@ function sahne(THREE, tuval, o) {
   const borsi = ag(BORSI), bGrup = new THREE.Group(); bGrup.add(borsi); const kanat = [-1, 1].map((s) => { const m = ag([[s * .5, .2, 0, .9, .5, .1, '#e8503a', 0, s * .35], [s * .84, -.02, 0, .44, .4, .1, '#c93a28', 0, s * .35]]); m.position.set(s * .36, .8, -.3); bGrup.add(m); return m; }); bGrup.scale.setScalar(.78); sc.add(bGrup);
   const hB = new THREE.Mesh(new THREE.SphereGeometry(1.3, 8, 6), new THREE.MeshBasicMaterial({ visible: false })); hB.position.y = 1; hB.userData = { t: 'borsi' }; bGrup.add(hB);
   // bulutlar
-  const bulut = Array.from({ length: 9 }, (_, i) => { const r = rr(900 + i * 77), L = []; for (let q = 0; q < 5; q++) L.push([(q - 2) * 1.1, r() * .5, r() * .6, 1.5, .7 + r() * .8, 1.3, '#ffffff']); const m = ag(L, new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .9 })); m.castShadow = m.receiveShadow = false; const a = i / 9 * TAU; m.position.set(Math.sin(a) * (25 + r() * 8), -5 + r() * 13, -22 - r() * 12); m.scale.setScalar(.8 + r()); sc.add(m); return m; });
+  const bulut = Array.from({ length: 9 }, (_, i) => { const r = rr(900 + i * 77), L = []; for (let q = 0; q < 5; q++) L.push([(q - 2) * 1.1, r() * .5, r() * .6, 1.5, .7 + r() * .8, 1.3, o.bulut || '#ffffff']); const m = ag(L, new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .9 })); m.castShadow = m.receiveShadow = false; const a = i / 9 * TAU; m.position.set(Math.sin(a) * (25 + r() * 8), -5 + r() * 13, -22 - r() * 12); m.scale.setScalar(.8 + r()); m.visible = !o.bulutsuz; sc.add(m); return m; });
+  const arka = o.arka ? o.arka(THREE, { sc, ag, rr, isik, R }) : null;
   // patlama
   const pn = 40, pat = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial(), pn), pv = []; pat.frustumCulled = false; sc.add(pat); const M = new THREE.Matrix4(), V = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler(), SK = new THREE.Vector3();
   for (let i = 0; i < pn; i++) { pv.push({ p: new THREE.Vector3(0, -99, 0), v: new THREE.Vector3(), s: 0 }); pat.setColorAt(i, renk('#fff')); }
@@ -226,7 +227,7 @@ function sahne(THREE, tuval, o) {
     const dt = Math.min(.05, (z - son) / 1000 || .016) * (o.hiz || 1); son = z; const dur = sakin.matches; if (!dur) t += dt; const yum = dur ? 1 : 1 - Math.pow(.0025, dt), y2 = dur ? 1 : 1 - Math.pow(.02, dt);
     aci += (hedef - aci) * yum; halka.rotation.y = -aci; fx += (mx - fx) * y2; fy += (my - fy) * y2;
     kp0.lerp(hp, yum); kb.lerp(hb, yum); const c = mod === 'kart' ? 3.4 : 1.6; kam.position.set(kp0.x + (dur ? 0 : fx * c), kp0.y - (dur ? 0 : fy * c * .55), kp0.z); kam.lookAt(kb);
-    gok.lerp(gokR[sec], yum); yari.intensity += ((o.K[sec].gece ? 1.15 : 1.75) - yari.intensity) * yum; gun.intensity += ((o.K[sec].gece ? 1.5 : 2.5) - gun.intensity) * yum;
+    gok.lerp(gokR[sec], yum); yari.intensity += ((o.K[sec].isik || (o.K[sec].gece ? 1.15 : 1.75)) - yari.intensity) * yum; gun.intensity += ((o.K[sec].gun || (o.K[sec].gece ? 1.5 : 2.5)) - gun.intensity) * yum;
     adalar.forEach((A, i) => {
       const yak = i === sec; A.g.position.y = Math.sin(t * .7 + A.faz) * .22;
       const uzak = Math.abs(((i - aci / TAU * N) % N + N + N / 2) % N - N / 2); A.canli = A.hazir && uzak < 1.6; A.g.visible = uzak < (kal > 1 ? 2.4 : 4.1); A.kart.par.visible = A.canli && kal < 2; if (A.hazir) { A.ot.visible = A.canli; A.y.visible = A.canli; A.toz.visible = A.canli && kal < 2; }
@@ -241,18 +242,19 @@ function sahne(THREE, tuval, o) {
       else {
         A.yt += dur ? 0 : dt; const dv = A.yt * .32, dm = (Math.sin(dv * 1.7) > .35) ? 0 : 1; if (dm && A.zip <= 0) A.gez += dt * .34 * (Math.sin(dv * .6) > 0 ? 1 : -1);
         const aa = (o.dar ? -.2 : -.05) + Math.sin(A.gez * .9) * (o.dar ? .42 : .55), rd = 3.5, tx = Math.sin(aa) * rd, tz = Math.cos(aa) * rd * .95; const hz = dm && A.zip <= 0 ? Math.abs(Math.sin(t * 7)) : 0;
-        const dx = tx - A.y.position.x, dz = tz - A.y.position.z, uc = A.k.id === 'ay' ? .7 + Math.sin(t * 2) * .2 : 0; A.y.position.x += dx * y2; A.y.position.z += dz * y2; A.y.position.y = hz * .3 + h + uc;
+        const dx = tx - A.y.position.x, dz = tz - A.y.position.z, uc = A.k.uc ? .7 + Math.sin(t * 2) * .2 : 0; A.y.position.x += dx * y2; A.y.position.z += dz * y2; A.y.position.y = hz * .3 + h + uc;
         const hy = dm && Math.hypot(dx, dz) > .01 ? Math.atan2(dx, dz) * .75 : fx * .5; A.y.rotation.y += ((A.don > 0 ? hy : hy) - A.y.rotation.y) * y2 * .6; A.govde.rotation.y = A.don * TAU; const ez = 1 + (hz < .15 && dm ? -.09 : 0) + Math.sin(t * 3) * .02; A.govde.scale.set(2 - ez, ez, 2 - ez);
       }
       A.golge.visible = kal > 0 && A.bul; if (A.golge.visible) { A.golge.position.x = A.y.position.x; A.golge.position.z = A.y.position.z; A.golge.scale.setScalar(Math.max(.4, 1 - A.y.position.y * .22)); }
       if (A.kan) A.kan.forEach((m, q) => { m.rotation.y = (q ? -1 : 1) * (.35 + Math.sin(t * 9) * .6); });
       // toz
-      if (!A.toz.visible) return; const f = A.k.tozYon; A.tz.forEach((p, q) => { if (q >= A.toz.count) return; let y = f > 0 ? (p[1] + t * p[4] * f) % 9 : f < 0 ? 9 - ((p[1] - t * p[4] * f) % 9) : p[1] + Math.sin(t * p[4] + p[5]) * .4; const s = p[3] * (f ? Math.min(1, y, 9 - y) : .5 + .5 * Math.sin(t * 2 * p[4] + p[5])); E.set(t * p[4], t * p[4] + p[5], 0); M.compose(V.set(p[0] + Math.sin(t * p[4] + p[5]) * .5, y - .6, p[2]), Q.setFromEuler(E), SK.setScalar(Math.max(.001, s))); A.toz.setMatrixAt(q, M); }); A.toz.instanceMatrix.needsUpdate = true;
+      if (!A.toz.visible) return; const f = A.k.tozYon; A.tz.forEach((p, q) => { if (q >= A.toz.count) return; let y = f > 0 ? (p[1] + t * p[4] * f) % 9 : f < 0 ? 9 - ((p[1] - t * p[4] * f) % 9) : p[1] + Math.sin(t * p[4] + p[5]) * .4; const s = p[3] * (f ? Math.min(1, y, 9 - y) : .5 + .5 * Math.sin(t * 2 * p[4] + p[5])); if (A.k.yagmur) { E.set(0, 0, .06); SK.set(.028, .5 * Math.min(1, s * 14), .028); } else { E.set(t * p[4], t * p[4] + p[5], 0); SK.setScalar(Math.max(.001, s)); } M.compose(V.set(p[0] + Math.sin(t * p[4] + p[5]) * .5, y - .6, p[2]), Q.setFromEuler(E), SK); A.toz.setMatrixAt(q, M); }); A.toz.instanceMatrix.needsUpdate = true;
     });
     // borsi
     bGrup.visible = !(window.kbBorsi && window.kbBorsi.ucuyor()); /* Borsi ekranda uçuyorsa adada ikincisi durmasın */ bZip = Math.max(0, bZip - dt * 1.1); const bx = mod === 'kart' ? (o.dar ? -1.9 : 2.5) : (o.dar ? -2.7 : -2.9), dn = aci - hedef; V.set(bx + Math.sin(t * .8) * .22, (mod === 'kart' ? .1 : 1.15) + Math.sin(t * 2.1) * .2 + Math.sin((1 - bZip) * Math.PI) * (bZip > 0 ? 1.6 : 0), R + 2.6); bGrup.position.lerp(V, y2); if (bGrup.position.y < -50) bGrup.position.copy(V);
     bGrup.rotation.y = .42 + fx * .5 + bZip * TAU; bGrup.rotation.z = Math.max(-.5, Math.min(.5, dn * .8)); kanat.forEach((m, q) => { m.rotation.y = (q ? -1 : 1) * (.2 + Math.sin(t * 13) * .55); });
     bulut.forEach((b, i) => { b.position.x += dur ? 0 : dt * (.15 + i * .02); if (b.position.x > 34) b.position.x = -34; });
+    if (arka) arka(t, dur ? 0 : dt, mod === 'kart');
     if (pat.visible = pv[0].s > 0 || pat.visible && pv.some((q) => q.s > 0)) pv.forEach((q, i) => { if (q.s > 0) { q.v.y -= 14 * dt; q.p.addScaledVector(q.v, dt); q.s = Math.max(0, q.s - dt * .22); } E.set(t * 4 + i, t * 3, 0); M.compose(q.p, Q.setFromEuler(E), SK.setScalar(Math.max(.0001, q.s))); pat.setMatrixAt(i, M); }); pat.instanceMatrix.needsUpdate = true;
     if (kal < 1 && (Math.abs(aci - hedef) > .002 || ++golSay % 2 === 0)) gl.shadowMap.needsUpdate = true;
     gl.render(sc, kam);
@@ -275,10 +277,14 @@ const BUZ=/\b(Articuno|Glaceon|Lapras|Regice|Kyurem|Baxcalibur|Chien-Pao|Froslas
 const TUR={orman:'Grass',kor:'Fire',dalga:'Water',simsek:'Lightning',ay:'Darkness',kristal:'Psychic',col:'Fighting'};
 const ADI={orman:['Çimen','Grass'],kor:['Ateş','Fire'],dalga:['Su','Water'],simsek:['Elektrik','Lightning'],ay:['Karanlık','Darkness'],kristal:['Psişik','Psychic'],buz:['Buz','Ice'],col:['Dövüş','Fighting']};
 const YOL={orman:'M16 2L26 14H21L28 23H18V30H14V23H4L11 14H6Z',kor:'M17 1C19 8 27 12 27 20A11 11 0 0 1 5 20C5 15 8 13 9 8C12 10 13 12 13 14C16 11 17 6 17 1Z',dalga:'M16 2C21 9 26 14 26 20A10 10 0 0 1 6 20C6 14 11 9 16 2Z',simsek:'M19 1L6 18H14L11 31L26 12H17Z',ay:'M20 3A13 13 0 1 0 29 21A11 11 0 0 1 20 3Z',kristal:'M9 4H23L30 13L16 30L2 13Z',buz:'M14 1H18V8L23 4L26 7L20 13H31V18H20L26 25L23 28L18 23V31H14V23L9 28L6 25L12 18H1V13H12L6 7L9 4L14 8Z',col:'M16 5L31 28H1Z'};
-const bulOku=()=>{try{return JSON.parse(localStorage.getItem('kb_ada_bul')||'[]').filter(x=>ADI[x]);}catch(e){return [];}};
+/* oyun: 'pk' (İngilizce/Japonca Pokémon), 'cp', 'mg'. X = o oyunun dünyası */
+const PK={K:KARTLAR,ADI,YOL,M:{defter:['Yaratık defteri','Creature notebook'],ses:['Bir şey kıpırdadı!','Something moved!'],dokun:['Otlara dokun','Tap the grass'],hepsi:['Bütün yaratıkları buldun!','You found every creature!'],sahne:['Döndürülebilen 3 boyutlu kart adaları','Rotatable 3D card islands'],ada:[' adası',' island'],onceki:['Önceki ada','Previous island'],sonraki:['Sonraki ada','Next island'],sec:['Ada seç','Pick an island']}};
+let X=PK,OY='pk';const oyun=()=>DIL==='cp'||DIL==='mg'?DIL:'pk',BA=()=>'kb_ada_bul'+(OY==='pk'?'':'_'+OY),m2=k=>X.M[k][EN?1:0];
+let oyP=null;const oyunYukle=()=>window.KB_OYUN?Promise.resolve():oyP||(oyP=new Promise((y,n)=>{const s=document.createElement('script');s.src='/kb-oyun.js'+(SUR?'?'+SUR:'');s.onload=y;s.onerror=()=>{oyP=null;n(new Error('oyun'));};document.head.append(s);}));
+const bulOku=()=>{try{return JSON.parse(localStorage.getItem(BA())||'[]').filter(x=>X.ADI[x]);}catch(e){return [];}};
 let bul=bulOku();
 let HAZ={};const hazP=fetch('/ada/ada.json'+(SUR?'?'+SUR:'')).then(r=>r.ok?r.json():{}).then(j=>{HAZ=j||{};}).catch(()=>{});
-function adresler(c){const k=[],b=[],s=imgSmall(c)||'';
+function adresler(c){const k=[],b=[],s=imgSmall(c)||'';if(OY!=='pk'){const u=String(c[13]||s);return {kucuk:[px(u,367,82),u+(u.includes('?')?'&':'?')+'kb=c'],buyuk:[px(u,734,88),u+(u.includes('?')?'&':'?')+'kb=c']};}
   if(/assets\.tcgdex\.net/.test(s)){const t=s.replace(/\/(low|high)\.webp$/,'');k.push(t+'/low.webp');b.push(t+'/high.webp');}
   else{let t=null;if(/images\.scrydex\.com/.test(s))t=s.replace(/\/(small|medium|large)$/,'');else if(!String(c[14]).startsWith('ja-'))t='https://images.scrydex.com/pokemon/'+c[14];
     if(t){k.push(t+'/medium');b.push(t+'/large');}}
@@ -286,7 +292,14 @@ function adresler(c){const k=[],b=[],s=imgSmall(c)||'';
   return {kucuk:k,buyuk:b};}
 /* hazır liste (ada_kart.py her yayında seçer; resimleri kendi sunucumuzda). Yoksa tarayıcı kataloğu kendisi tarar. */
 const kartYaz=(i,yerel)=>{const c=CAT.cards[i],mv=OZET?mainValue(OZET.c[c[14]]):null,a=adresler(c);if(yerel){a.kucuk.unshift('/ada/'+yerel+'-k.webp');a.buyuk.unshift('/ada/'+yerel+'-b.webp');}return Object.assign({i,ad:c[0],set:setOf(c)[1]+' · #'+c[2],v:mv?mv.tl:0,p:mv?pct(mv.tl,mv.prev):null},a);};
-function kartlariSec(){const h=HAZ[DIL];if(h){const R={};let tam=true;for(const k in ADI){R[k]=(h[k]||[]).filter(x=>BYID[x[0]]!=null).map(x=>kartYaz(BYID[x[0]],x[1]));if(!R[k].length)tam=false;}if(tam)return R;}
+/* Cyberpunk: önce türler (Legend, Program, Gear, Unit), kalanlar renge göre. Magic: araziler ayrı, gerisi renge göre; token ve art kartları girmez. ada_kart.py ile aynı kural */
+const OK_MG={'Beyaz':'beyaz','Mavi':'mavi','Siyah':'siyah','Kırmızı':'kirmizi','Yeşil':'yesil','Çok renkli':'cok','Renksiz':'renksiz'},OK_CP={Legend:'efsane',Program:'program',Gear:'donanim',Unit:'birim'};
+function oyunKartlari(){const T=[];for(let i=0;i<CAT.cards.length;i++){const c=CAT.cards[i];if(!c||dilOf(c)!==DIL||!c[13])continue;const m=mainValue(OZET&&OZET.c[c[14]]);if(m&&m.tl)T.push([m.tl,i,c]);}T.sort((a,b)=>b[0]-a[0]);
+  const R={},gor=new Set();for(const k in X.ADI)R[k]=[];const koy=(k,i,c)=>{if(!k||R[k].length>5||gor.has(c[0]))return;gor.add(c[0]);R[k].push(kartYaz(i));};
+  if(DIL==='mg')for(const [,i,c] of T){if(/^(Token|Art Card|Emblem|Card|Plane|Scheme|Stickers|Phenomenon)$/.test(c[4]))continue;koy(c[4]==='Land'?'arazi':OK_MG[c[5]],i,c);}
+  else{for(const [,i,c] of T)koy(OK_CP[c[4]],i,c);for(const [,i,c] of T)koy(OK_MG[c[5]]||(c[5]==='Sarı'?'sari':null),i,c);}return R;}
+function kartlariSec(){const h=HAZ[DIL];if(h){const R={};let tam=true;for(const k in X.ADI){R[k]=(h[k]||[]).filter(x=>BYID[x[0]]!=null).map(x=>kartYaz(BYID[x[0]],x[1]));if(!R[k].length)tam=false;}if(tam)return R;}
+  if(OY!=='pk')return oyunKartlari();
   const L={};for(const k in ADI)L[k]=[];
   for(let i=0;i<CAT.cards.length;i++){const c=CAT.cards[i];if(!c||dilOf(c)!==DIL||(!c[13]&&DIL!=='en')||ozMu(setOf(c)))continue;const t=c[7]||'';if(!t)continue;
     const mv=OZET?mainValue(OZET.c[c[14]]):null,v=mv?mv.tl:0;if(OZET&&!v)continue;
@@ -302,42 +315,42 @@ const ok=(d,ad,f)=>{const b=el('button',{type:'button',class:'ok','aria-label':a
 const three=()=>kur3||(kur3=new Promise((y,n)=>{if(window.THREE)return y();const s=document.createElement('script');s.src='/kb-three.js'+(SUR?'?'+SUR:'');s.onload=y;s.onerror=()=>{kur3=null;n(new Error('three'));};document.head.append(s);}));
 const kartO=()=>K[sec].kartlar[sira[sec]||0];
 function yaz(){if(!kutu||!K)return;const k=K[sec],c=kartO(),q=kutu._q;
-  q.el.textContent=ADI[k.id][EN?1:0];q.el.style.background=k.gok;q.el.style.color=k.yazi;kutu.style.backgroundColor=k.gok;
+  q.el.textContent=X.ADI[k.id][EN?1:0];q.el.style.background=k.gok;q.el.style.color=k.yazi;kutu.style.backgroundColor=k.gok;
   q.ad.textContent=c?c.ad:'';q.set.textContent=c?c.set:'';q.f.textContent=c&&c.v?tlx(c.v):'—';q.p.innerHTML='';if(c&&c.p!=null)q.p.append(chg(c.p));
   q.nb.textContent=bul.length+'/8';q.t.forEach((b,i)=>{b.setAttribute('aria-pressed',i===sec);b.classList.toggle('var',bul.includes(K[i].id));});
-  const v=bul.includes(k.id);q.bb.textContent=v?k.yar:C('Bir şey kıpırdadı!','Something moved!');q.ba.textContent=v?C(k.soz,k.sozEn):C('Otlara dokun','Tap the grass');q.ot.textContent=v?C(k.yar+' ile oyna','Play with '+k.yar):C('Otlara dokun','Tap the grass');}
+  const v=bul.includes(k.id);q.bb.textContent=v?k.yar:m2('ses');q.ba.textContent=v?C(k.soz,k.sozEn):m2('dokun');q.ot.textContent=v?C(k.yar+' ile oyna','Play with '+k.yar):m2('dokun');}
 const ac=()=>{const c=kartO();if(c)openCard(c.i);};
-function bulundu(i){const id=K[i].id;if(bul.includes(id))return;bul.push(id);try{localStorage.setItem('kb_ada_bul',JSON.stringify(bul));}catch(e){}yaz();
-  if(typeof toast==='function')try{toast(bul.length===8?C('Bütün yaratıkları buldun!','You found every creature!'):K[i].yar+C(' defterine eklendi',' added to your notebook')+' ('+bul.length+'/8)');}catch(e){}}
+function bulundu(i){const id=K[i].id;if(bul.includes(id))return;bul.push(id);try{localStorage.setItem(BA(),JSON.stringify(bul));}catch(e){}yaz();
+  if(typeof toast==='function')try{toast(bul.length===8?m2('hepsi'):K[i].yar+C(' defterine eklendi',' added to your notebook')+' ('+bul.length+'/8)');}catch(e){}}
 function kutuYap(){const q={};
-  const cv=el('canvas',{role:'img','aria-label':C('Döndürülebilen 3 boyutlu kart adaları','Rotatable 3D card islands')});
+  const cv=el('canvas',{role:'img','aria-label':m2('sahne')});
   q.b=el('div',{class:'adB'},q.bb=el('b'),q.ba=el('span'));
-  q.t=K.map((k,i)=>{const b=el('button',{type:'button','aria-label':ADI[k.id][EN?1:0]+C(' adası',' island'),'aria-pressed':'false',style:'background:'+k.gok+';color:'+k.yazi,onclick:()=>D&&D.git(i)});b.append(svg(YOL[k.id],32),el('i'));return b;});
-  const n=el('section',{id:'adaSahne','aria-label':C('Kart adaları','Card islands')},cv,q.b,
-    el('div',{class:'adN'},el('span',{text:C('Yaratık defteri','Creature notebook')}),q.nb=el('b')),
+  q.t=K.map((k,i)=>{const b=el('button',{type:'button','aria-label':X.ADI[k.id][EN?1:0]+m2('ada'),'aria-pressed':'false',style:'background:'+k.gok+';color:'+k.yazi,onclick:()=>D&&D.git(i)});b.append(svg(X.YOL[k.id],32),el('i'));return b;});
+  const n=el('section',{id:'adaSahne',class:'oy-'+OY,'aria-label':C('Kart adaları','Card islands')},cv,q.b,
+    el('div',{class:'adN'},el('span',{text:m2('defter')}),q.nb=el('b')),
     el('div',{class:'adP','aria-live':'polite'},q.el=el('span',{class:'adEl'}),q.ad=el('h2',{lang:'en'}),q.set=el('div',{class:'adSet'}),el('div',{class:'adF'},q.f=el('b'),q.p=el('span')),
       el('div',{class:'adD'},el('button',{type:'button',class:'adSari',onclick:ac,text:C('Karta bak','View card')}),el('button',{type:'button',class:'adBeyaz',onclick:()=>{if(D){sira[sec]=D.sirada();yaz();}},text:C('Başka kart','Next card')}))),
-    el('div',{class:'adT',role:'group','aria-label':C('Ada seç','Pick an island')},...q.t),
-    el('div',{class:'adO'},ok('M21 5L10 16L21 27L18 30L4 16L18 2Z',C('Önceki ada','Previous island'),()=>D&&D.yon(-1)),q.ot=el('button',{type:'button',class:'ot',onclick:()=>D&&D.bulYap()}),ok('M11 5L22 16L11 27L14 30L28 16L14 2Z',C('Sonraki ada','Next island'),()=>D&&D.yon(1))));
+    el('div',{class:'adT',role:'group','aria-label':m2('sec')},...q.t),
+    el('div',{class:'adO'},ok('M21 5L10 16L21 27L18 30L4 16L18 2Z',m2('onceki'),()=>D&&D.yon(-1)),q.ot=el('button',{type:'button',class:'ot',onclick:()=>D&&D.bulYap()}),ok('M11 5L22 16L11 27L14 30L28 16L14 2Z',m2('sonraki'),()=>D&&D.yon(1))));
   n._q=q;n._cv=cv;return n;}
 function yerSil(){const y=document.getElementById('adaYer');if(y)y.remove();}
 function kaldir(){yerSil();document.body.classList.remove('adaAcik');if(D){try{D.kapat();}catch(e){}D=null;}if(kutu){kutu.remove();kutu=null;}}
 function bozuldu(e){console.warn('ada',e);kaldir();document.body.classList.remove('ada');bozuk=true;}
-let bozuk=false,basliyor=false;
+let bozuk=false,basliyor=false,yok='';
 /* bu cihazda daha önce düşürülen kalite 3 gün hatırlanır (her açılışta baştan kasmasın) */
 const kalOku=()=>{try{const [n,z]=(localStorage.getItem('kb_ada_k')||'').split('|');return z&&Date.now()-z<2592e5?+n:null;}catch(e){return null;}};
 async function baslat(){if(kutu||basliyor||bozuk)return;basliyor=true;
-  try{await Promise.race([hazP,new Promise(r=>setTimeout(r,2500))]);if(!evMi()){basliyor=false;return;}const S=kartlariSec();K=KARTLAR.map(k=>Object.assign({},k,{kartlar:S[k.id]||[],bulundu:bul.includes(k.id)}));if(K.some(k=>!k.kartlar.length)){basliyor=false;kaldir();return;}
-    sec=0;sira=[];kutu=kutuYap();{const y=document.getElementById('adaYer');if(y)y.replaceWith(kutu);else document.getElementById('v-katalog').prepend(kutu);}document.body.classList.add('adaAcik');yaz();await three();if(!kutu){basliyor=false;return;}
+  try{await Promise.race([hazP,new Promise(r=>setTimeout(r,2500))]);if(!evMi()){basliyor=false;return;}const dil0=DIL,ov=oyun();if(ov!=='pk')await oyunYukle();for(let i=0;ov==='mg'&&i<40&&!(OZET&&OZET.__mg);i++)await new Promise(r=>setTimeout(r,250));if(DIL!==dil0||!evMi()){basliyor=false;setTimeout(bakin,0);return;}OY=ov;X=ov==='pk'?PK:window.KB_OYUN[ov];bul=bulOku();const S=kartlariSec();K=X.K.map(k=>Object.assign({},k,{kartlar:S[k.id]||[],bulundu:bul.includes(k.id)}));if(K.some(k=>!k.kartlar.length)){basliyor=false;yok=dil0;kaldir();return;}
+    sec=0;sira=[];kutu=kutuYap();{const y=document.getElementById('adaYer');if(y)y.replaceWith(kutu);else document.getElementById('v-katalog').prepend(kutu);}document.body.classList.add('adaAcik');yaz();await three();if(!kutu){basliyor=false;return;}if(DIL!==dil0){basliyor=false;kaldir();setTimeout(bakin,0);return;}
     const modal=document.getElementById('modal'),bb=kutu._q.b;
-    D=sahne(window.THREE,kutu._cv,{K,dar:innerWidth<=760,dokun:matchMedia('(pointer:coarse)').matches,kal0:kalOku(),logo:'/img/logo-128.webp',degis:({sec:s})=>{sec=s;yaz();},bulundu,kartAc:ac,dur:()=>modal.classList.contains('on'),
+    D=sahne(window.THREE,kutu._cv,{K,SUS:X.SUS,YAR:X.YAR,arka:X.arka,bulut:X.bulut,bulutsuz:X.bulutsuz,sis:X.sis,otIsik:X.otIsik,dar:innerWidth<=760,dokun:matchMedia('(pointer:coarse)').matches,kal0:kalOku(),logo:'/img/logo-128.webp',degis:({sec:s})=>{sec=s;yaz();},bulundu,kartAc:ac,dur:()=>modal.classList.contains('on'),
       kalite:(n,ms,dustu)=>{window.kbAda.kalite=n;window.kbAda.ms=Math.round(ms);if(dustu)try{localStorage.setItem('kb_ada_k',n+'|'+Date.now());}catch(e){}},
       balon:(x,y,g)=>{const w=kutu?kutu.clientWidth:0;const X=Math.round(Math.max(40,Math.min(w-190,x))),Y=Math.round(Math.max(150,y)),t='translate3d('+X+'px,'+Y+'px,0) translate(-14%,-100%)';if(bb._t!==t)bb.style.transform=bb._t=t;if(bb._g!==g){bb._g=g;bb.style.opacity=g?1:0;}}});
     window.kbAda.kalite=D.olcum(1).kal;const ku=kutu;Promise.race([D.ilk,new Promise(r=>setTimeout(r,1500))]).then(()=>ku.classList.add('hazir'));
     kutu._cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(D&&kutu&&e.target===kutu._cv)bozuldu('bağlam');});
   }catch(e){bozuldu(e);}basliyor=false;}
 /* ana sayfa mı? (kbhero varsa evet) — arama, set, başka oyun açılınca sahne kalkar */
-const evMi=()=>!!document.querySelector('#catArea .kbhero')&&(DIL==='en'||DIL==='ja')&&!!CAT;
+const evMi=()=>!!document.querySelector('#catArea .kbhero')&&['en','ja','cp','mg'].includes(DIL)&&yok!==DIL&&!!CAT;
 function bakin(){const uy=evMi();
   if(!uy){if(kutu||(CAT&&document.getElementById('adaYer')&&document.getElementById('catArea').childElementCount))kaldir();return;}
   const im=DIL+'|'+(OZET?1:0)+'|'+CAT.cards.length;if(kutu&&im!==imza&&imza[0]+imza[1]!==DIL)kaldir();

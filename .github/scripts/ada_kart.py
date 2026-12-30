@@ -128,6 +128,45 @@ with ThreadPoolExecutor(8) as ex:
 json.dump(sonuc, open(f'{S}/ada/ada.json', 'w'), separators=(',', ':'))
 print('ada.json', list(sonuc))
 
+# ---- Cyberpunk ve Magic dünyaları (kb-oyun.js). Kural kb-ada.js oyunKartlari() ile aynı olmalı
+if os.path.exists(f'{S}/fiyat/ozet_mg.json'):
+    oz.update(json.load(open(f'{S}/fiyat/ozet_mg.json'))['c'])
+RENK = {'Beyaz': 'beyaz', 'Mavi': 'mavi', 'Siyah': 'siyah', 'Kırmızı': 'kirmizi', 'Yeşil': 'yesil', 'Çok renkli': 'cok', 'Renksiz': 'renksiz', 'Sarı': 'sari'}
+CTUR = {'Legend': 'efsane', 'Program': 'program', 'Gear': 'donanim', 'Unit': 'birim'}
+YOK = {'Token', 'Art Card', 'Emblem', 'Card', 'Plane', 'Scheme', 'Stickers', 'Phenomenon'}
+
+
+def oyun_adres(c, sid):
+    return [c[13].replace('/normal/', '/large/'), c[13]]
+
+
+adresler0 = adresler
+adresler = lambda c, sid: oyun_adres(c, sid) if str(c[14])[:3] in ('cp-', 'mg-') else adresler0(c, sid)
+with ThreadPoolExecutor(8) as ex:
+    for dil in ('cp', 'mg'):
+        yol = f'{S}/cards_{dil}.json'
+        if not os.path.exists(yol):
+            continue
+        try:
+            d = json.load(open(yol, encoding='utf-8'))
+            pfx = d.get('pfx') or []
+            T = sorted(((deger(oz.get(c[14])), c) for c in d['cards'] if c[13] and not (dil == 'mg' and c[4] in YOK)), key=lambda x: -x[0])
+            T = [c for v, c in T if v > 0]
+            L, gor = {}, set()
+            for gecis in ((lambda c: 'arazi' if c[4] == 'Land' else RENK.get(c[5])),) if dil == 'mg' else ((lambda c: CTUR.get(c[4])), (lambda c: RENK.get(c[5]))):
+                for c in T:
+                    k = gecis(c)
+                    if not k or c[0] in gor or len(L.setdefault(k, [])) >= 8:
+                        continue
+                    gor.add(c[0])
+                    c[13] = re.sub(r'^~(\d)', lambda m: pfx[int(m[1])], c[13])
+                    L[k].append((c, d['sets'][c[1]][0]))
+            sonuc[dil] = {k: [x for x in ex.map(hazirla, l) if x][:6] for k, l in L.items()}
+            print(dil, {k: len(v) for k, v in sonuc[dil].items()})
+        except Exception as e:
+            print('oyun dünyası olmadı', dil, repr(e)[:200])
+json.dump(sonuc, open(f'{S}/ada/ada.json', 'w'), separators=(',', ':'))
+
 # ---- Fiyat Şehri (kb-dunya.js): üç liste (en değerli, yükselen, düşen), 64'er kart; çatıdaki kart resimleri 8x8 tek tabloda
 KW, KH, sehir = 150, 210, {}
 
@@ -153,14 +192,14 @@ def kucuk(is_):
 
 
 with ThreadPoolExecutor(12) as ex:
-    for dil, dosya in (('en', 'cards.json'), ('ja', 'cards_ja.json')):
+    for dil, dosya in (('en', 'cards.json'), ('ja', 'cards_ja.json'), ('cp', 'cards_cp.json'), ('mg', 'cards_mg.json')):
         if not os.path.exists(f'{S}/{dosya}'):
             continue
         d = json.load(open(f'{S}/{dosya}', encoding='utf-8'))
         pfx, T = d.get('pfx') or [], []
         for c in d['cards']:
             v, s = deger(oz.get(c[14])), d['sets'][c[1]]
-            if not v or not c[13] and dil != 'en' or len(s) > 7 and s[7] == 'oz':
+            if not v or not c[13] and dil != 'en' or dil == 'mg' and c[4] in YOK or len(s) > 7 and s[7] == 'oz':
                 continue
             c[13] = re.sub(r'^~(\d)', lambda m: pfx[int(m[1])], c[13] or '')
             T.append((v, degisim(oz[c[14]]), c, s[0]))

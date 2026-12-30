@@ -59,6 +59,7 @@ body.dunya #v-oyun>h2:first-child,body.dunya #v-harita>h2:first-child,body.dunya
 .dKut .cu{height:12px;background:#4a3f36;margin-top:12px}.dKut .cu i{display:block;height:100%;background:#FFD23F}
 @media (max-width:760px){#dSehir{height:clamp(540px,calc(100svh - 190px),680px);margin-top:-14px}#dBant{margin-top:-14px;height:142px}#dBant h2{max-width:66%}#dBant p{max-width:62%}#dBant .yar{right:4px;width:118px}
 .dKut .kip{left:12px;right:12px;top:auto;bottom:14px}.dKut .kip button{flex:1;padding:0 4px;font-size:14px}#dSehir .pn{bottom:76px;padding:12px 16px 17px}.dKut .pn h3{font-size:20px!important}.dKut .pn .f b{font-size:24px}.dKut .ip{display:none}#dAda{height:470px}}
+body.oyun-cp #dBant .yar{background-image:url(/img/yaratik-cp.webp?1)}body.oyun-mg #dBant .yar{background-image:url(/img/yaratik-mg.webp?1)}
 @media (prefers-reduced-motion:reduce){#dBant .yar{animation:none!important}}
 `;document.head.append(st);document.body.classList.add('dunya');
 const yar=(i,yan,t='span',a={})=>el(t,Object.assign({class:'yar'+(yan?' yan':''),style:'--i:'+i},t==='button'?{type:'button'}:{'aria-hidden':'true'},a));
@@ -100,7 +101,7 @@ let S=null,sKip='val',sNo=0;
 function sehirKapat(){sNo++;if(S){S.kapat();S=null;}const k=document.getElementById('dSehir');if(k)k.remove();}
 async function sehirAc(){const v=document.getElementById('v-piyasa');if(!v||!v.classList.contains('on')||!CAT||!OZET||!KUR)return;
   const im=DIL+'|'+sKip+'|'+OZET.u;const es=document.getElementById('dSehir');if(es&&es._im===im)return;sehirKapat();const no=++sNo;
-  const H=havaBul(),ge=saat(),gece=ge>=19||ge<7,koyu=gece||H.h[0]==='firtina';
+  const H=havaBul(),ge=saat(),gece=DIL==='cp'||ge>=19||ge<7, /* Cyberpunk şehri hep gece */ koyu=gece||H.h[0]==='firtina';
   const cv=el('canvas',{role:'img','aria-label':C('Kart fiyatlarından kurulan 3 boyutlu şehir','3D city built from card prices')}),pn=el('div',{class:'pn',hidden:'','aria-live':'polite'}),ip=el('div',{class:'ip',text:C('Çevir, bir binaya dokun','Spin it, tap a building')});
   const kip=el('div',{class:'kip',role:'group','aria-label':C('Şehir görünümü','City view')},...[['val',C('En değerli','Most valuable')],['art',C('Yükselen','Rising')],['dus',C('Düşen','Falling')]].map(([k,t])=>el('button',{type:'button','aria-pressed':String(k===sKip),onclick:()=>{if(sKip!==k){sKip=k;sehirAc();}}},t)));
   const bin=n=>n.toLocaleString(EN?'en-US':'tr-TR');
@@ -205,7 +206,11 @@ harita:[7,'#FFB848','#3A1504','#ffe3a2','#d98a36',C('Harita','Map'),C('Yakının
 al:[0,'#8AD14B','#10300A','#5ecb4a','#8a5a34',C('Kart al','Buy cards'),C('Koleksiyonculardan, aracısız.','Straight from collectors.')],ver:[1,'#FF7A3D','#2A0610','#7c3034','#4a1a22',C('İlan ver','Sell'),C('Kartını seç, fiyatını yaz, yayınla.','Pick your card, set a price, publish.')],
 profil:[4,'#33206E','#ffffff','#8a66de','#4a2c8c',C('Hesabım','My account'),C('Koleksiyonun, takip listen ve kendi adan.','Your collection, watchlist and island.')],deste:[3,'#7B4DF0','#ffffff','#6650b8','#3b2b6e',C('Desteler','Decks'),C('Desteni kur, eksik kartını gör.','Build your deck, see what is missing.')]};
 const bant=el('section',{id:'dBant',hidden:''});document.querySelector('main').prepend(bant);let bV='';
-function bantYaz(v){if(v===bV)return;bV=v;const b=BANT[v];bant.hidden=!b;if(!b)return;bant.style.cssText='--g:'+b[1]+';--y:'+b[2]+';--u:'+b[3]+';--a:'+b[4];const y=yar(b[0],false,'button',{'aria-label':AD[b[0]],onclick:()=>{y.classList.remove('zip');void y.offsetWidth;y.classList.add('zip');}});bant.replaceChildren(el('div',{class:'ic'},el('h2',{text:b[5]}),el('p',{text:b[6]})),y);}
+/* Cyberpunk ve Magic seçiliyken aynı sayfalar o dünyanın canlısı ve rengiyle (resim: body.oyun-cp/-mg #dBant .yar) : [zemin, yazı, üst, alt] */
+const BANT_OY={cp:[['#3d0f52','#fff','#ff3fa4','#1d2032'],['#4a0d22','#fff','#ff3b3b','#2b1d25'],['#0b2a66','#fff','#2fb4ff','#1f2b43'],['#063d38','#fff','#2bff9a','#1a2d2b'],['#7a3a12','#fff','#fcee0a','#3b281b'],['#04333f','#fff','#00e5ff','#122831'],['#5a2408','#fff','#ff8a1f','#302926'],['#26125e','#fff','#a06bff','#1d2032']],
+mg:[['#5fb3b0','#06211f','#b9bfc0','#6f777d'],['#F2D48A','#3a2806','#fff6dd','#d1b97f'],['#4d9be0','#04203f','#dff0f8','#5b86ad'],['#372a48','#fff','#8a6ab0','#2f2b34'],['#d9603a','#2a0905','#ffb23f','#5e2f28'],['#7cc27a','#0c2a12','#54a84c','#6b4a30'],['#d58ac6','#2f0a2c','#f3e6f7','#865ca3'],['#f0b86a','#3a1f05','#b6cc58','#a8713f']]};
+let bD='';
+function bantYaz(v){const oy=DIL==='cp'||DIL==='mg'?DIL:'';if(v===bV&&oy===bD)return;bV=v;bD=oy;let b=BANT[v];bant.hidden=!b;if(!b)return;if(oy)b=[b[0],...BANT_OY[oy][b[0]],b[5],b[6]];bant.style.cssText='--g:'+b[1]+';--y:'+b[2]+';--u:'+b[3]+';--a:'+b[4];const y=yar(b[0],false,'button',{'aria-label':AD[b[0]],onclick:()=>{y.classList.remove('zip');void y.offsetWidth;y.classList.add('zip');}});bant.replaceChildren(el('div',{class:'ic'},el('h2',{text:b[5]}),el('p',{text:b[6]})),y);}
 
 /* ================= 3) YOLDAŞ: 31 Aralık 2026'dan beri kb-borsi.js'te (uçan Borsi). Burada yalnız söylediği haberler ve yaratık defteri bağlantısı var. */
 function haber(){const l=[],T=OZET&&CAT&&KUR?pzTaban():[];if(T.length){const a=T.filter(r=>r.v>100&&r.d1>0).sort((x,y)=>y.d1-x.d1).slice(0,5),d=T.filter(r=>r.v>100&&r.d1<0).sort((x,y)=>x.d1-y.d1).slice(0,4),z=x=>x[(Math.random()*x.length)|0],yz=n=>(EN?Math.abs(n).toFixed(1)+'%':'%'+Math.abs(n).toFixed(1).replace('.',','));

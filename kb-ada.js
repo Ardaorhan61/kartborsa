@@ -35,7 +35,7 @@ function sahne(THREE, tuval, o) {
   const PR = () => [Math.min(oran, 1.5), Math.min(oran, o.dokun ? 1.5 : 1.2), Math.min(oran, 1.1), Math.min(oran, 1)][kal];
   gl.setPixelRatio(PR()); gl.shadowMap.enabled = kal < 1; gl.shadowMap.autoUpdate = false; gl.shadowMap.type = THREE.PCFShadowMap;
   const sc = new THREE.Scene(), kam = new THREE.PerspectiveCamera(o.dar ? 44 : 34, 1, .5, 120);
-  const gok = renk(o.K[0].gok); sc.background = gok; sc.fog = new THREE.Fog(gok, 24, o.sis || 62); sc.fog.color = gok;
+  const gok = renk(o.K[0].gok); sc.background = gok; sc.fog = new THREE.Fog(gok, 24, 62); sc.fog.color = gok;
   const yari = new THREE.HemisphereLight('#ffffff', '#8a7aa8', 1.75); sc.add(yari);
   const gun = new THREE.DirectionalLight('#fff3dc', 2.5); gun.position.set(-9, 17, R + 13); gun.target.position.set(0, 0, R); gun.castShadow = kal < 1;
   gun.shadow.mapSize.set(1024, 1024); Object.assign(gun.shadow.camera, { left: -9, right: 9, top: 10, bottom: -8, near: 2, far: 44 }); gun.shadow.bias = -.0006; gun.shadow.normalBias = .03; sc.add(gun, gun.target);
@@ -169,14 +169,14 @@ function sahne(THREE, tuval, o) {
   const adalar = o.K.map((k, i) => { const g = new THREE.Group(), a = i / N * TAU, A = { g, k, i, faz: i * 1.13, sira: 0, cev: 0, keskin: 0 }; g.position.set(Math.sin(a) * R, 0, Math.cos(a) * R); g.rotation.y = a; halka.add(g); A.kart = kartYap(k); A.kart.position.set(0, 3.15, -.9); g.add(A.kart); return A; });
   /* adalar tek tek kurulur (önce görünen): sayfa açılırken donma olmaz */
   const kur = (A) => {
-    const { g, k, i } = A, r = rr(31 + i * 517), L = [], { F, su } = govde(k, i), P = []; (o.SUS || SUS)[k.id](L, P, r); kaide(L, k.kaide[0], k.kaide[1]);
+    const { g, k, i } = A, r = rr(31 + i * 517), L = [], { F, su } = govde(k, i), P = []; SUS[k.id](L, P, r); kaide(L, k.kaide[0], k.kaide[1]);
     g.add(ag(L, null, F)); if (P.length) g.add(A.par = ag(P, isik));
     if (su.length) { A.su = ag(su, new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .88 })); A.su.castShadow = false; g.add(A.su); }
     // uzun ot
     A.ot = new THREE.Group(); A.ot.position.set(2.35, 0, 2.3); g.add(A.ot); A.bic = [];
-    for (let q = 0; q < 5; q++) { const B = []; for (let e = 0; e < 13; e++) { const x = (r() - .5) * 2.7, z = (r() - .5) * 1.7, h = .8 + r() * .75; B.push([x, h / 2, z, .17, h, .17, k.ot[(r() * k.ot.length) | 0], r(), (r() - .5) * .3], [x + .1, h * .4, z + .05, .13, h * .8, .13, k.ot[(r() * k.ot.length) | 0], r(), (r() - .5) * .8]); } const m = ag(B, o.otIsik ? isik : null); A.ot.add(m); A.bic.push(m); }
+    for (let q = 0; q < 5; q++) { const B = []; for (let e = 0; e < 13; e++) { const x = (r() - .5) * 2.7, z = (r() - .5) * 1.7, h = .8 + r() * .75; B.push([x, h / 2, z, .17, h, .17, k.ot[(r() * k.ot.length) | 0], r(), (r() - .5) * .3], [x + .1, h * .4, z + .05, .13, h * .8, .13, k.ot[(r() * k.ot.length) | 0], r(), (r() - .5) * .8]); } const m = ag(B); A.ot.add(m); A.bic.push(m); }
     // yaratik
-    A.y = new THREE.Group(); const c = ag((o.YAR || YAR)[k.id]); A.y.add(c); A.y.scale.setScalar(1.12); A.govde = c; g.add(A.y);
+    A.y = new THREE.Group(); const c = ag(YAR[k.id]); A.y.add(c); A.y.scale.setScalar(1.12); A.govde = c; g.add(A.y);
     if (k.kan) A.kan = [-1, 1].map((s) => { const m = ag(k.kan(s)); m.position.set(s * .28, k.kanY, k.id === 'ay' ? -.2 : 0); A.y.add(m); return m; });
     A.bul = !!k.bulundu; A.yt = 0; A.zip = 0; A.don = 0; A.gez = .55;
     const hit = (x, y, z, s, t) => { const m = new THREE.Mesh(new THREE.SphereGeometry(s, 8, 6), new THREE.MeshBasicMaterial({ visible: false })); m.position.set(x, y, z); m.userData = { t, i }; return m; };
@@ -188,8 +188,7 @@ function sahne(THREE, tuval, o) {
   const borsi = ag(BORSI), bGrup = new THREE.Group(); bGrup.add(borsi); const kanat = [-1, 1].map((s) => { const m = ag([[s * .5, .2, 0, .9, .5, .1, '#e8503a', 0, s * .35], [s * .84, -.02, 0, .44, .4, .1, '#c93a28', 0, s * .35]]); m.position.set(s * .36, .8, -.3); bGrup.add(m); return m; }); bGrup.scale.setScalar(.78); sc.add(bGrup);
   const hB = new THREE.Mesh(new THREE.SphereGeometry(1.3, 8, 6), new THREE.MeshBasicMaterial({ visible: false })); hB.position.y = 1; hB.userData = { t: 'borsi' }; bGrup.add(hB);
   // bulutlar
-  const bulut = Array.from({ length: 9 }, (_, i) => { const r = rr(900 + i * 77), L = []; for (let q = 0; q < 5; q++) L.push([(q - 2) * 1.1, r() * .5, r() * .6, 1.5, .7 + r() * .8, 1.3, o.bulut || '#ffffff']); const m = ag(L, new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .9 })); m.castShadow = m.receiveShadow = false; const a = i / 9 * TAU; m.position.set(Math.sin(a) * (25 + r() * 8), -5 + r() * 13, -22 - r() * 12); m.scale.setScalar(.8 + r()); m.visible = !o.bulutsuz; sc.add(m); return m; });
-  const arka = o.arka ? o.arka(THREE, { sc, ag, rr, isik, R }) : null;
+  const bulut = Array.from({ length: 9 }, (_, i) => { const r = rr(900 + i * 77), L = []; for (let q = 0; q < 5; q++) L.push([(q - 2) * 1.1, r() * .5, r() * .6, 1.5, .7 + r() * .8, 1.3, '#ffffff']); const m = ag(L, new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .9 })); m.castShadow = m.receiveShadow = false; const a = i / 9 * TAU; m.position.set(Math.sin(a) * (25 + r() * 8), -5 + r() * 13, -22 - r() * 12); m.scale.setScalar(.8 + r()); sc.add(m); return m; });
   // patlama
   const pn = 40, pat = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial(), pn), pv = []; pat.frustumCulled = false; sc.add(pat); const M = new THREE.Matrix4(), V = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler(), SK = new THREE.Vector3();
   for (let i = 0; i < pn; i++) { pv.push({ p: new THREE.Vector3(0, -99, 0), v: new THREE.Vector3(), s: 0 }); pat.setColorAt(i, renk('#fff')); }
@@ -227,7 +226,7 @@ function sahne(THREE, tuval, o) {
     const dt = Math.min(.05, (z - son) / 1000 || .016) * (o.hiz || 1); son = z; const dur = sakin.matches; if (!dur) t += dt; const yum = dur ? 1 : 1 - Math.pow(.0025, dt), y2 = dur ? 1 : 1 - Math.pow(.02, dt);
     aci += (hedef - aci) * yum; halka.rotation.y = -aci; fx += (mx - fx) * y2; fy += (my - fy) * y2;
     kp0.lerp(hp, yum); kb.lerp(hb, yum); const c = mod === 'kart' ? 3.4 : 1.6; kam.position.set(kp0.x + (dur ? 0 : fx * c), kp0.y - (dur ? 0 : fy * c * .55), kp0.z); kam.lookAt(kb);
-    gok.lerp(gokR[sec], yum); yari.intensity += ((o.K[sec].isik || (o.K[sec].gece ? 1.15 : 1.75)) - yari.intensity) * yum; gun.intensity += ((o.K[sec].gun || (o.K[sec].gece ? 1.5 : 2.5)) - gun.intensity) * yum;
+    gok.lerp(gokR[sec], yum); yari.intensity += ((o.K[sec].gece ? 1.15 : 1.75) - yari.intensity) * yum; gun.intensity += ((o.K[sec].gece ? 1.5 : 2.5) - gun.intensity) * yum;
     adalar.forEach((A, i) => {
       const yak = i === sec; A.g.position.y = Math.sin(t * .7 + A.faz) * .22;
       const uzak = Math.abs(((i - aci / TAU * N) % N + N + N / 2) % N - N / 2); A.canli = A.hazir && uzak < 1.6; A.g.visible = uzak < (kal > 1 ? 2.4 : 4.1); A.kart.par.visible = A.canli && kal < 2; if (A.hazir) { A.ot.visible = A.canli; A.y.visible = A.canli; A.toz.visible = A.canli && kal < 2; }
@@ -248,13 +247,12 @@ function sahne(THREE, tuval, o) {
       A.golge.visible = kal > 0 && A.bul; if (A.golge.visible) { A.golge.position.x = A.y.position.x; A.golge.position.z = A.y.position.z; A.golge.scale.setScalar(Math.max(.4, 1 - A.y.position.y * .22)); }
       if (A.kan) A.kan.forEach((m, q) => { m.rotation.y = (q ? -1 : 1) * (.35 + Math.sin(t * 9) * .6); });
       // toz
-      if (!A.toz.visible) return; const f = A.k.tozYon; A.tz.forEach((p, q) => { if (q >= A.toz.count) return; let y = f > 0 ? (p[1] + t * p[4] * f) % 9 : f < 0 ? 9 - ((p[1] - t * p[4] * f) % 9) : p[1] + Math.sin(t * p[4] + p[5]) * .4; const s = p[3] * (f ? Math.min(1, y, 9 - y) : .5 + .5 * Math.sin(t * 2 * p[4] + p[5])); if (A.k.yagmur) { E.set(0, 0, .06); SK.set(.028, .5 * Math.min(1, s * 14), .028); } else { E.set(t * p[4], t * p[4] + p[5], 0); SK.setScalar(Math.max(.001, s)); } M.compose(V.set(p[0] + Math.sin(t * p[4] + p[5]) * .5, y - .6, p[2]), Q.setFromEuler(E), SK); A.toz.setMatrixAt(q, M); }); A.toz.instanceMatrix.needsUpdate = true;
+      if (!A.toz.visible) return; const f = A.k.tozYon; A.tz.forEach((p, q) => { if (q >= A.toz.count) return; let y = f > 0 ? (p[1] + t * p[4] * f) % 9 : f < 0 ? 9 - ((p[1] - t * p[4] * f) % 9) : p[1] + Math.sin(t * p[4] + p[5]) * .4; const s = p[3] * (f ? Math.min(1, y, 9 - y) : .5 + .5 * Math.sin(t * 2 * p[4] + p[5])); E.set(t * p[4], t * p[4] + p[5], 0); SK.setScalar(Math.max(.001, s)); M.compose(V.set(p[0] + Math.sin(t * p[4] + p[5]) * .5, y - .6, p[2]), Q.setFromEuler(E), SK); A.toz.setMatrixAt(q, M); }); A.toz.instanceMatrix.needsUpdate = true;
     });
     // borsi
     bGrup.visible = !(window.kbBorsi && window.kbBorsi.ucuyor()); /* Borsi ekranda uçuyorsa adada ikincisi durmasın */ bZip = Math.max(0, bZip - dt * 1.1); const bx = mod === 'kart' ? (o.dar ? -1.9 : 2.5) : (o.dar ? -2.7 : -2.9), dn = aci - hedef; V.set(bx + Math.sin(t * .8) * .22, (mod === 'kart' ? .1 : 1.15) + Math.sin(t * 2.1) * .2 + Math.sin((1 - bZip) * Math.PI) * (bZip > 0 ? 1.6 : 0), R + 2.6); bGrup.position.lerp(V, y2); if (bGrup.position.y < -50) bGrup.position.copy(V);
     bGrup.rotation.y = .42 + fx * .5 + bZip * TAU; bGrup.rotation.z = Math.max(-.5, Math.min(.5, dn * .8)); kanat.forEach((m, q) => { m.rotation.y = (q ? -1 : 1) * (.2 + Math.sin(t * 13) * .55); });
     bulut.forEach((b, i) => { b.position.x += dur ? 0 : dt * (.15 + i * .02); if (b.position.x > 34) b.position.x = -34; });
-    if (arka) arka(t, dur ? 0 : dt, mod === 'kart');
     if (pat.visible = pv[0].s > 0 || pat.visible && pv.some((q) => q.s > 0)) pv.forEach((q, i) => { if (q.s > 0) { q.v.y -= 14 * dt; q.p.addScaledVector(q.v, dt); q.s = Math.max(0, q.s - dt * .22); } E.set(t * 4 + i, t * 3, 0); M.compose(q.p, Q.setFromEuler(E), SK.setScalar(Math.max(.0001, q.s))); pat.setMatrixAt(i, M); }); pat.instanceMatrix.needsUpdate = true;
     if (kal < 1 && (Math.abs(aci - hedef) > .002 || ++golSay % 2 === 0)) gl.shadowMap.needsUpdate = true;
     gl.render(sc, kam);
@@ -325,7 +323,7 @@ function bulundu(i){const id=K[i].id;if(bul.includes(id))return;bul.push(id);try
 function kutuYap(){const q={};
   const cv=el('canvas',{role:'img','aria-label':m2('sahne')});
   q.b=el('div',{class:'adB'},q.bb=el('b'),q.ba=el('span'));
-  q.t=K.map((k,i)=>{const b=el('button',{type:'button','aria-label':X.ADI[k.id][EN?1:0]+m2('ada'),'aria-pressed':'false',style:'background:'+k.gok+';color:'+k.yazi,onclick:()=>D&&D.git(i)});b.append(svg(X.YOL[k.id],32),el('i'));return b;});
+  q.t=K.map((k,i)=>{const b=el('button',{type:'button','aria-label':X.ADI[k.id][EN?1:0]+m2('ada'),'aria-pressed':'false',style:'background:'+k.gok+';color:'+k.yazi,onclick:()=>D&&D.git(i)});b.append(svg(X.YOL[k.id],32),el('em',{text:X.ADI[k.id][EN?1:0]}),el('i'));return b;});
   const n=el('section',{id:'adaSahne',class:'oy-'+OY,'aria-label':C('Kart adaları','Card islands')},cv,q.b,
     el('div',{class:'adN'},el('span',{text:m2('defter')}),q.nb=el('b')),
     el('div',{class:'adP','aria-live':'polite'},q.el=el('span',{class:'adEl'}),q.ad=el('h2',{lang:'en'}),q.set=el('div',{class:'adSet'}),el('div',{class:'adF'},q.f=el('b'),q.p=el('span')),
@@ -343,9 +341,9 @@ async function baslat(){if(kutu||basliyor||bozuk)return;basliyor=true;
   try{await Promise.race([hazP,new Promise(r=>setTimeout(r,2500))]);if(!evMi()){basliyor=false;return;}const dil0=DIL,ov=oyun();if(ov!=='pk')await oyunYukle();for(let i=0;ov==='mg'&&i<40&&!(OZET&&OZET.__mg);i++)await new Promise(r=>setTimeout(r,250));if(DIL!==dil0||!evMi()){basliyor=false;setTimeout(bakin,0);return;}OY=ov;X=ov==='pk'?PK:window.KB_OYUN[ov];bul=bulOku();const S=kartlariSec();K=X.K.map(k=>Object.assign({},k,{kartlar:S[k.id]||[],bulundu:bul.includes(k.id)}));if(K.some(k=>!k.kartlar.length)){basliyor=false;yok=dil0;kaldir();return;}
     sec=0;sira=[];kutu=kutuYap();{const y=document.getElementById('adaYer');if(y)y.replaceWith(kutu);else document.getElementById('v-katalog').prepend(kutu);}document.body.classList.add('adaAcik');yaz();await three();if(!kutu){basliyor=false;return;}if(DIL!==dil0){basliyor=false;kaldir();setTimeout(bakin,0);return;}
     const modal=document.getElementById('modal'),bb=kutu._q.b;
-    D=sahne(window.THREE,kutu._cv,{K,SUS:X.SUS,YAR:X.YAR,arka:X.arka,bulut:X.bulut,bulutsuz:X.bulutsuz,sis:X.sis,otIsik:X.otIsik,dar:innerWidth<=760,dokun:matchMedia('(pointer:coarse)').matches,kal0:kalOku(),logo:'/img/logo-128.webp',degis:({sec:s})=>{sec=s;yaz();},bulundu,kartAc:ac,dur:()=>modal.classList.contains('on'),
+    D=(X.sahne||sahne)(window.THREE,kutu._cv,{K,dar:innerWidth<=760,dokun:matchMedia('(pointer:coarse)').matches,kal0:kalOku(),logo:'/img/logo-128.webp',degis:({sec:s})=>{sec=s;yaz();},bulundu,kartAc:ac,dur:()=>modal.classList.contains('on'),
       kalite:(n,ms,dustu)=>{window.kbAda.kalite=n;window.kbAda.ms=Math.round(ms);if(dustu)try{localStorage.setItem('kb_ada_k',n+'|'+Date.now());}catch(e){}},
-      balon:(x,y,g)=>{const w=kutu?kutu.clientWidth:0;const X=Math.round(Math.max(40,Math.min(w-190,x))),Y=Math.round(Math.max(150,y)),t='translate3d('+X+'px,'+Y+'px,0) translate(-14%,-100%)';if(bb._t!==t)bb.style.transform=bb._t=t;if(bb._g!==g){bb._g=g;bb.style.opacity=g?1:0;}}});
+      balon:(x,y,g)=>{const w=kutu?kutu.clientWidth:0;const X=Math.round(Math.max(40,Math.min(OY==='mg'&&w>760?w-540:w-190,x))),Y=Math.round(Math.max(150,y)),t='translate3d('+X+'px,'+Y+'px,0) translate(-14%,-100%)';if(bb._t!==t)bb.style.transform=bb._t=t;if(bb._g!==g){bb._g=g;bb.style.opacity=g?1:0;}}});
     window.kbAda.kalite=D.olcum(1).kal;const ku=kutu;Promise.race([D.ilk,new Promise(r=>setTimeout(r,1500))]).then(()=>ku.classList.add('hazir'));
     kutu._cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(D&&kutu&&e.target===kutu._cv)bozuldu('bağlam');});
   }catch(e){bozuldu(e);}basliyor=false;}

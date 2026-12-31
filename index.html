@@ -381,7 +381,7 @@ body.oyun-cp .logo .dot{background:#fcee0a;color:#000}
 .cpmetin .small{margin-top:4px;line-height:1.5}
 @media (max-width:640px){#oyunSec{margin:0 2px}#oyunSec button{padding:5px 8px;font-size:12px}}
 /* 27 Aralık 2026: İngilizce / Japonca yalnız Pokémon'da; Oyunlar sayfası yalnız Pokémon olduğundan oyun ve dil seçimi orada hiç görünmez (paket dilini 'Paket seç' kutusundaki düğme değiştirir) */
-body.oyun-cp #dilSec,body.oyun-mg #dilSec,body:has(#v-oyun.on) #oyunSec,body:has(#v-oyun.on) #dilSec{display:none!important}
+body.oyun-cp #dilSec,body.oyun-mg #dilSec,body:has(#v-oyun.on) #dilSec{display:none!important} /* oyun sekmeleri her sayfada görünür (31 Ara: Oyunlar'da gizliyken kullanıcı Cyberpunk'tan çıkamıyordu) */
 .derfiyat{margin-top:14px;padding:12px;border:1px solid var(--line,#2a2f3a);border-radius:12px;background:var(--panel2,rgba(255,255,255,.03))}.dergrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.dersat{display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);font-size:13px}.dersat b{color:var(--accent,#ffcb3d)}.dersite{color:var(--ok,#3fb950);font-weight:700}
 </style>
 <style id="ozellikler2">
@@ -478,24 +478,39 @@ body.t3.ada #v-katalog h3,body.t3.ada .view>.hero h2,body.t3.ada header .logo h1
 @media (prefers-reduced-motion:reduce){#adaSahne button{transition:none}}
 #adaYer{width:100vw;margin:-20px 0 22px calc(50% - 50vw);height:clamp(540px,calc(100vh - 262px),780px);background:#8AD14B url(/img/ada-poster.webp?2) center/cover}
 @media (max-width:760px){#adaYer{height:clamp(560px,calc(100svh - 190px),720px);margin-top:-14px;background-image:url(/img/ada-posterT.webp?2)}}
-/* ---- 31 Aralık 2026: Cyberpunk ve Magic dünyaları (kb-oyun.js) ---- */
-#adaSahne.oy-cp,#adaYer.oy-cp{background:#3d0f52 url(/img/ada-cp.webp?1) center/cover}#adaSahne.oy-mg,#adaYer.oy-mg{background:#8fa3b5 url(/img/ada-mg.webp?1) center/cover}
-@media (max-width:760px){#adaSahne.oy-cp,#adaYer.oy-cp{background-image:url(/img/ada-cpT.webp?1)}#adaSahne.oy-mg,#adaYer.oy-mg{background-image:url(/img/ada-mgT.webp?1)}}
-#adaSahne.oy-cp .adP{background:#0b0b14;border-left:6px solid #fcee0a;box-shadow:none;clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,30px 100%,0 calc(100% - 30px))}
-#adaSahne.oy-cp h2{text-shadow:2px 0 #ff2f6a,-2px 0 #00d5ef!important}#adaSahne.oy-cp .adF b{color:#fcee0a}#adaSahne.oy-cp .adSet{color:#b9c0dc}
-#adaSahne.oy-cp .adEl{clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%);padding-right:20px}
-#adaSahne.oy-cp .adD button{box-shadow:none;clip-path:polygon(0 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%)}#adaSahne.oy-cp .adSari{background:#fcee0a}#adaSahne.oy-cp .adBeyaz{background:#00e5ff}
-#adaSahne.oy-cp .adN{background:#fcee0a;box-shadow:none;clip-path:polygon(16px 0,100% 0,100% 100%,0 100%,0 16px);padding-left:22px}
-#adaSahne.oy-cp .adT button{border:2px solid #00e5ff;box-shadow:none}#adaSahne.oy-cp .adT button[aria-pressed=true]{border-color:#fcee0a;box-shadow:0 0 0 2px #fcee0a}
-#adaSahne.oy-cp .adB{background:#0b0b14;color:#fff;border:2px solid #00e5ff;box-shadow:none}#adaSahne.oy-cp .adO button{background:#0b0b14;border:2px solid #00e5ff;box-shadow:none}#adaSahne.oy-cp .adO .ot{background:#00e5ff;color:#0b0b14}
+/* ---- 31 Aralık 2026: Cyberpunk (neon cadde) ve Magic (büyü kitabı) — kb-oyun.js. Yerleşim de Pokémon'dan farklı ---- */
+#adaSahne .adT em{display:none}
+#adaSahne.oy-cp,#adaYer.oy-cp{background:#12071c url(/img/ada-cp.webp?2) center/cover}#adaSahne.oy-mg,#adaYer.oy-mg{background:#1a1018 url(/img/ada-mg.webp?2) center/cover}
+/* Cyberpunk: altta tam genişlikte ekran + metro hattı gibi semt seçici */
+#adaSahne.oy-cp .adP{left:0;right:0;bottom:0;width:auto;background:rgba(7,8,16,.94);border-top:2px solid #00e5ff;box-shadow:none;padding:16px clamp(16px,3vw,44px) 18px;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:2px 22px}
+#adaSahne.oy-cp .adEl{grid-row:1/3;padding:9px 22px 9px 14px;font-size:15px;clip-path:polygon(0 0,100% 0,calc(100% - 13px) 100%,0 100%)}#adaSahne.oy-cp h2{grid-column:2;margin:0!important;font-size:24px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:2px 0 #ff2f6a,-2px 0 #00d5ef!important}
+#adaSahne.oy-cp .adSet{grid-column:2;margin:0;color:#b9c0dc}#adaSahne.oy-cp .adF{grid-column:3;grid-row:1/3;margin:0;flex-direction:column;align-items:flex-end}#adaSahne.oy-cp .adF b{color:#fcee0a;font-size:30px}#adaSahne.oy-cp .adD{grid-column:4;grid-row:1/3;margin:0}
+#adaSahne.oy-cp .adD button{box-shadow:none;white-space:nowrap;padding:0 24px;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}#adaSahne.oy-cp .adSari{background:#fcee0a}#adaSahne.oy-cp .adBeyaz{background:#00e5ff}
+#adaSahne.oy-cp .adT{left:clamp(16px,3vw,44px);right:clamp(16px,3vw,44px);bottom:112px;grid-template-columns:repeat(8,1fr);gap:0}
+#adaSahne.oy-cp .adT::after{content:"";position:absolute;z-index:-1;left:-60px;right:-60px;top:-34px;bottom:-16px;background:linear-gradient(rgba(7,8,16,0),rgba(7,8,16,.86) 45%)}#adaSahne.oy-cp .adT::before{content:"";position:absolute;left:6.25%;right:6.25%;top:16px;height:4px;background:#00e5ff}
+#adaSahne.oy-cp .adT button{width:auto;height:auto;border:0;box-shadow:none;background:none!important;color:#fff!important;display:flex;flex-direction:column;align-items:center;gap:7px;min-height:62px;overflow:visible}
+#adaSahne.oy-cp .adT svg{width:36px;height:36px;box-sizing:border-box;padding:8px;background:#0a0b16;border:3px solid #00e5ff;border-radius:50%;position:relative}#adaSahne.oy-cp .adT em{display:block;font:700 14px/1.2 Figtree,sans-serif;text-shadow:0 1px 6px #000,0 0 3px #000}
+#adaSahne.oy-cp .adT button[aria-pressed=true] svg{background:#fcee0a;border-color:#fcee0a;color:#0a0b16}#adaSahne.oy-cp .adT button[aria-pressed=true] em{color:#fcee0a}#adaSahne.oy-cp .adT i{right:calc(50% - 25px);top:-5px;width:14px;height:14px;border-width:2px;background:#2bff9a;border-radius:50%}
+#adaSahne.oy-cp .adN{background:rgba(7,8,16,.9);color:#fff;border:2px solid #fcee0a;box-shadow:none}#adaSahne.oy-cp .adN b{color:#fcee0a}
+#adaSahne.oy-cp .adB{background:rgba(7,8,16,.92);color:#fff;border:2px solid #00e5ff;box-shadow:none}#adaSahne.oy-cp .adO button{background:#0a0b16;border:2px solid #00e5ff;box-shadow:none}#adaSahne.oy-cp .adO .ot{background:#00e5ff;color:#0a0b16}
+/* Magic: solda kitap ayraçları, sağda parşömen */
 #adaSahne.oy-mg h2,#adaSahne.oy-mg .adF b,#adaSahne.oy-mg .adN b,#adaSahne.oy-mg .adB b{font-family:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif!important;font-weight:700!important;text-transform:none}
-#adaSahne.oy-mg .adP{background:#f6ead0;color:#2a1c0c;border-radius:14px;box-shadow:0 0 0 3px #2a1c0c,0 0 0 8px #d9a94a,0 0 0 10px #2a1c0c;margin:0 0 6px 6px}
-#adaSahne.oy-mg h2{color:#2a1c0c!important;-webkit-text-fill-color:#2a1c0c!important;font-size:31px!important}#adaSahne.oy-mg .adSet{color:#6a5232}#adaSahne.oy-mg .adF b{color:#7a2f12;font-size:35px}
-#adaSahne.oy-mg .adEl{border-radius:20px;padding:3px 14px}#adaSahne.oy-mg .adD button{border-radius:10px;box-shadow:inset 0 0 0 2px rgba(42,28,12,.75)}#adaSahne.oy-mg .adSari{background:#e3ad45}#adaSahne.oy-mg .adBeyaz{background:#fffaf0}
-#adaSahne.oy-mg .adP .chg{color:inherit}#adaSahne.oy-mg .adN{background:#f6ead0;border-radius:12px;box-shadow:0 0 0 2px #2a1c0c,0 0 0 6px #d9a94a}
-#adaSahne.oy-mg .adT button{border-radius:50%;border:3px solid #2a1c0c;box-shadow:0 0 0 3px #d9a94a}#adaSahne.oy-mg .adT button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 4px #2a1c0c}#adaSahne.oy-mg .adT i{border-radius:50%;right:-5px;top:-5px}
-#adaSahne.oy-mg .adB{background:#fffaf0;border:2px solid #2a1c0c;border-radius:14px;box-shadow:none}#adaSahne.oy-mg .adO button{border-radius:12px;box-shadow:none;background:#2a1c0c}#adaSahne.oy-mg .adO .ot{background:#f6ead0;color:#2a1c0c}
-@media (max-width:760px){#adaSahne.oy-mg h2{font-size:24px!important}#adaSahne.oy-mg .adF b{font-size:28px}#adaSahne.oy-mg .adP{margin:0 8px 8px}}
+#adaSahne.oy-mg .adP{left:auto;right:clamp(12px,3vw,44px);top:50%;bottom:auto;translate:0 -46%;width:min(292px,27vw);background:#f6e8c8;color:#2a1a0c;border-radius:4px;box-shadow:0 14px 34px rgba(0,0,0,.55);padding:26px 24px 26px;text-align:center}
+#adaSahne.oy-mg .adP::before,#adaSahne.oy-mg .adP::after{content:"";position:absolute;left:-9px;right:-9px;height:18px;border-radius:9px;background:linear-gradient(#fff3d6,#cfae72)}#adaSahne.oy-mg .adP::before{top:-9px}#adaSahne.oy-mg .adP::after{bottom:-9px}
+#adaSahne.oy-mg h2{color:#2a1a0c!important;-webkit-text-fill-color:#2a1a0c!important;font-size:29px!important}#adaSahne.oy-mg .adSet{color:#6a5030;white-space:normal}#adaSahne.oy-mg .adF{justify-content:center}#adaSahne.oy-mg .adF b{color:#8a2f14;font-size:33px}#adaSahne.oy-mg .adEl{border-radius:20px;padding:3px 15px}
+#adaSahne.oy-mg .adF .chg{color:#4a3a24!important;background:none!important}#adaSahne.oy-mg .adF .chg.up{color:#1f6b34!important}#adaSahne.oy-mg .adF .chg.down{color:#a32414!important}#adaSahne.oy-mg .adD{flex-direction:column}#adaSahne.oy-mg .adD button{border-radius:8px;box-shadow:none;min-height:46px;flex:none}#adaSahne.oy-mg .adSari{background:#7a1f2e;color:#fff3d6}#adaSahne.oy-mg .adBeyaz{background:none;color:#2a1a0c;border:2px solid #7a5a34}
+#adaSahne.oy-mg .adT{left:0;right:auto;top:50%;bottom:auto;translate:0 -50%;grid-template-columns:1fr;gap:8px}
+#adaSahne.oy-mg .adT button{width:154px;height:46px;border:0;box-shadow:0 4px 12px rgba(0,0,0,.45);display:flex;align-items:center;gap:10px;padding:0 14px 0 clamp(12px,2vw,26px);clip-path:polygon(0 0,100% 0,calc(100% - 15px) 50%,100% 100%,0 100%);transform:none}#adaSahne.oy-mg .adT svg{width:20px;height:20px;flex:none}#adaSahne.oy-mg .adT em{display:block;font:700 15.5px/1 "Palatino Linotype",Palatino,Georgia,serif}
+#adaSahne.oy-mg .adT button[aria-pressed=true]{width:184px}#adaSahne.oy-mg .adT i{position:static;width:9px;height:9px;border:0;border-radius:50%;background:currentColor;margin-left:auto;margin-right:8px}
+#adaSahne.oy-mg .adN{background:none;box-shadow:none;color:#f6e8c8;text-shadow:0 1px 8px #000}#adaSahne.oy-mg .adN b{color:#f3c65a}
+#adaSahne.oy-mg .adB{background:#fff6e0;border:0;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.45)}#adaSahne.oy-mg .adO button{border-radius:10px;box-shadow:none;background:#4a1a26;color:#f6e8c8}#adaSahne.oy-mg .adO .ot{background:#f3c65a;color:#2a1a0c}
+@media (min-width:761px) and (max-width:1180px){#adaSahne.oy-cp .adP{width:auto;padding:12px 18px 14px;gap:2px 14px}#adaSahne.oy-cp h2{font-size:19px!important}#adaSahne.oy-cp .adF b{font-size:24px}#adaSahne.oy-cp .adD button{padding:0 16px}#adaSahne.oy-cp .adT{bottom:98px;gap:0}#adaSahne.oy-cp .adT button{width:auto;height:auto}#adaSahne.oy-cp .adT svg{width:32px;height:32px}
+  #adaSahne.oy-mg .adP{width:232px;padding:20px 16px}#adaSahne.oy-mg h2{font-size:23px!important}#adaSahne.oy-mg .adF b{font-size:26px}#adaSahne.oy-mg .adT{grid-template-columns:1fr}#adaSahne.oy-mg .adT button{width:132px;height:42px}#adaSahne.oy-mg .adT button[aria-pressed=true]{width:152px}#adaSahne.oy-mg .adT svg{width:18px;height:18px}#adaSahne.oy-mg .adT em{font-size:14px}}
+@media (max-width:760px){#adaSahne.oy-cp,#adaYer.oy-cp{background-image:url(/img/ada-cpT.webp?2)}#adaSahne.oy-mg,#adaYer.oy-mg{background-image:url(/img/ada-mgT.webp?2)}
+  #adaSahne.oy-cp .adP{bottom:0;padding:12px 14px 86px;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px}#adaSahne.oy-cp .adEl{grid-row:auto;grid-column:1;justify-self:start;padding:4px 20px 4px 10px;font-size:13.5px}#adaSahne.oy-cp h2{grid-column:1/3;font-size:19px!important}#adaSahne.oy-cp .adSet{grid-column:1/3}#adaSahne.oy-cp .adF{grid-column:2;grid-row:1}#adaSahne.oy-cp .adF b{font-size:23px}#adaSahne.oy-cp .adD{grid-column:1/3;grid-row:auto;margin-top:8px}#adaSahne.oy-cp .adT{display:none}
+  #adaSahne.oy-mg .adT{display:none}#adaSahne.oy-mg .adP{top:auto;translate:none;left:18px;right:18px;bottom:94px;width:auto;padding:14px 16px 16px}#adaSahne.oy-mg h2{font-size:23px!important}#adaSahne.oy-mg .adF b{font-size:26px}#adaSahne.oy-mg .adD{flex-direction:row}#adaSahne.oy-mg .adD button{flex:1}}
+/* oyun sekmeleri: seçili olmayanlar da net görünsün */
+body.t3.ada:not(.acik) #oyunSec button:not(.on){color:#fff;background:#2b2b3a;border-color:#8b8fa8}
 /* sayfanın kalanı */
 body.t3.ada.oyun-cp:not(.acik){--bg:#0a0a12;--panel:#14141f;--panel2:#1d1d2c;--line:#2f3350;--kenar:#2f3350;--kenar2:#2f3350;--text:#eef4ff;--muted:#a6afcf;--accent:#fcee0a;--accent2:#00e5ff;--etiket:#fcee0a;--murekkep:#0a0a12;background:linear-gradient(rgba(0,229,255,.05) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(0,229,255,.05) 1px,transparent 1px) 0 0/48px 48px,#0a0a12!important;background-attachment:fixed!important}
 body.t3.ada.oyun-cp #v-katalog>.card,body.t3.ada.oyun-cp .kbbox,body.t3.ada.oyun-cp .pkVitrin,body.t3.ada.oyun-cp .rfRaf,body.t3.ada.oyun-cp .hizliekle{box-shadow:none!important;border-left:4px solid var(--accent)!important}

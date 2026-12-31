@@ -1106,9 +1106,10 @@ Mevcut sipariş akışında kodda görülen eksikler:
 - Komutlar: "mavi ol", "gövden siyah kanatların sarı olsun", "#ff00aa ol", "gökkuşağı ol", "eski haline dön", "takla at", "dans et", "dur", "uç", "hızlan", "yavaşla". localStorage: `kb_borsi_renk`, `kb_borsi_hiz`, `kb_brs_ilk`, `kb_yoldas`.
 - Yoldaş seçimi (adalarda bulunan yaratıklar) sohbetin üç nokta menüsüne taşındı; kb-dunya.js'teki eski yürüyen yoldaş ve balonu silindi. Adadaki 3B Borsi, ekranda Borsi uçarken gizlenir.
 
-## 31 Aralık 2026 (gece) — Cyberpunk ve Magic dünyaları (`kb-oyun.js`)
-- Ana sayfadaki 3B dünya artık üç oyunda da var; motor `kb-ada.js`, Cyberpunk/Magic bölgeleri + canlıları + arka planı `kb-oyun.js` (yalnız o oyun seçilince iner).
-- Cyberpunk: 8 semt (Efsane, Program, Donanım, Birim = kart türü; Kırmızı, Mavi, Yeşil, Sarı = renk), yağmur, uçan araçlar, gökdelen silueti. Magic: 8 diyar (5 renk, çok renkli, renksiz, arazi), dönen rün halkası, uçan adalar.
-- Kartlar `.github/scripts/ada_kart.py` ile her yayında seçilir (ada.json `cp`/`mg`); Fiyat Şehri çatı resimleri de artık bu iki oyun için sunucuda hazırlanır. Kural değişirse kb-ada.js `oyunKartlari()` ile birlikte değiştirilmeli.
-- Bulunanlar: `kb_ada_bul_cp`, `kb_ada_bul_mg`; Borsi'nin yoldaş listesinde de çıkar. Resimler `img/yaratik-cp.webp`, `img/yaratik-mg.webp` (yaratik.webp ile aynı düzen), ilk açılış resimleri `img/ada-cp(T).webp`, `img/ada-mg(T).webp`.
-- Renk/biçim: index.html `<style id="kb-ada-css">` sonundaki `oy-cp`, `oy-mg`, `body.oyun-cp`, `body.oyun-mg` bölümleri. Oyunların karakterleri/logoları çizilmedi.
+## 31 Aralık 2026 (gece) — Cyberpunk "Neon Cadde" ve Magic "Büyü Kitabı" (`kb-oyun.js`)
+- Arda: "Pokémon'la aynı yapma". Ada/blok görünümü yalnız Pokémon'da. **Cyberpunk:** yağmurlu, ıslak zeminde yansımalı sonsuz neon cadde; 8 semt arasında ilerlenir, kart yolda dev hologram (içinden geçilir), altta metro hattı gibi seçici. **Magic:** masada dev açık kitap; sayfa çevrilir, kâğıt kesme sahne ayağa kalkar, solda ayraçlar, sağda parşömen.
+- `kb-ada.js` ortak kabuk: kutu, kart seçimi, defter, yazılar; `X.sahne` varsa o oyunun sahnesini açar. `kb-oyun.js`: `cekirdek` (çizici, kalite, dokunma, kart resmi), `caddeSahne`, `kitapSahne`, `SAHNE` (kâğıt kesme çizimleri), `KB_OYUN` (bölgeler, yazılar). Kalite 2-3'te cadde yansıması kapanır.
+- Kartlar `.github/scripts/ada_kart.py` ile her yayında seçilir (ada.json `cp`/`mg`); kural değişirse kb-ada.js `oyunKartlari()` ile birlikte değiştirilmeli. Fiyat Şehri çatı resimleri de bu iki oyun için sunucuda hazırlanır.
+- Bulunanlar: `kb_ada_bul_cp` (bozuk sinyali çöz), `kb_ada_bul_mg` (gölgeye dokun); Borsi'nin yoldaş listesinde de çıkar. Resimler `img/yaratik-cp.webp`, `img/yaratik-mg.webp`; ilk açılış resimleri `img/ada-cp(T).webp`, `img/ada-mg(T).webp`.
+- Biçim: index.html `<style id="kb-ada-css">` sonundaki `oy-cp`, `oy-mg`, `body.oyun-cp`, `body.oyun-mg` bölümleri. Oyunların karakterleri/logoları çizilmedi.
+- **Hata düzeltildi:** Oyunlar sayfasında oyun sekmeleri gizliydi, Cyberpunk'tan çıkılamıyordu. Sekmeler artık her sayfada. Borsi'ye "pokemona geç" de yazılabilir.

@@ -1,0 +1,351 @@
+selam|sohbet
+merhaba borsi|sohbet
+naber|sohbet
+tesekkurler|sohbet
+sen kimsin|kimsin
+yapay zeka mısın|kimsin
+neler yapabilirsin|neler
+charizard kaç para|veri|Charizard
+charizard fiyatı ne kadar|veri|Charizard
+Charizard'ın fiyatı|veri|Charizard
+charizardın fiyatı|veri|Charizard
+charizrd fiyatı|veri|Charizard
+umbreon vmax kaç tl|veri|Umbreon VMAX
+base set charizard kaç para|veri|Charizard
+charizard base 4|veri|Charizard
+pikachu en ucuz|veri|Pikachu
+en ucuz pikachu kartı|veri|Pikachu
+japonca pikachu fiyatı|veri|Pikachu
+mega gengar ex ne kadar|veri|Mega Gengar ex
+how much is mewtwo|veri|Mewtwo
+gengar|veri|Gengar
+en pahalı kart hangisi|veri|Charizard
+en değerli kartlar|veri|Charizard
+151 setinde kaç kart var|veri|151
+151 setinin en değerli kartları|veri|151
+evolving skies en değerli kartlar|veri|Evolving Skies
+prismatic evolutions ne zaman çıktı|veri|Prismatic
+bugün ne yükseldi|veri
+en çok düşen kartlar|veri
+bu hafta yükselen kartlar|veri
+what went up today|veri
+200 tl altı kart öner|veri
+500 lira altında güzel kart|veri
+100 tl altı pikachu|veri|Pikachu
+cards under $10|veri
+dolar kaç tl|veri
+euro kuru|veri
+en yeni setler|veri
+son çıkan set ne|veri
+kaç kart var sitede|veri
+piyasa bugün nasıl|veri
+rastgele kart öner|veri
+koleksiyonum ne kadar ediyor|veri
+piyasayı aç|git
+haritayı aç|git
+oyunlar nerede|git
+rehberi göster|git
+şifremi unuttum|şifremi unuttum
+sifremi unutum|şifremi unuttum
+şifremi nasıl değiştiririm|değiştir
+nasıl kayıt olurum|kayıt
+üye olmak istiyorum|üye
+hesabımı nasıl silerim|hesa
+hesabımı silmek istiyorum|sil
+giriş yapamıyorum|giriş
+onay maili gelmedi|gelm
+kart nasıl satılır|sat
+kartımı satmak istiyorum|sat
+kart satmak ücretli mi|
+ilan vermek ücretsiz mi|
+kart nasıl satın alırım|al
+kart al ne zaman açılacak|kart al
+pazar ne zaman açılıyor|pazar
+takas nasıl yapılır|takas
+takas yapmak istiyorum|takas
+kargo ücreti ne kadar|kargo
+kargom nerede|karg
+kargo kaç günde gelir|
+nasıl ödeme yapıcam|öde
+kredi kartıyla ödeyebilir miyim|
+kapıda ödeme var mı|kapıda
+iade var mı|iade
+dolandırıldım ne yapmalıyım|dolandır
+satıcı güvenilir mi|güven
+sahte kart nasıl anlaşılır|sahte
+kartım sahte mi|
+charizard kartım orijinal mi|orijinal
+kartımın gerçek olduğunu nasıl anlarım|
+near mint ne demek|near mint
+psa nedir|psa
+kartımı psa ya nasıl gönderirim|psa
+kartları nasıl korurum|koru
+kart nasıl saklanır|sakla
+fiyatlar nereden geliyor|nereden
+fiyatlar ne zaman güncelleniyor|güncellen
+fiyatlar doğru mu|doğru
+bu kartın fiyatı neden yok|yok
+fiyatı neden görünmüyor|
+kart taraması nasıl çalışıyor|tara
+kamera açılmıyor|kamera
+kamerayla kart nasıl tararım|
+koleksiyonuma nasıl kart eklerim|koleksiyon
+koleksiyonumu kimler görebilir|kim gör
+toplu kart ekleme|
+fiyat alarmı nasıl kurulur|alarm
+fiyat düşünce haber ver|haber
+takip listesi nedir|takip
+bildirim gelmiyor|bildirim
+uygulaması var mı|uygulama
+telefona nasıl yüklerim|telefon
+arkadaş nasıl eklerim|arkadaş
+arkadaşımı nasıl davet ederim|davet
+hangi oyunlar var|oyun
+paket açma gerçek mi|paket
+paketten çıkan kartlar benim mi|
+mağaza açmak istiyorum|mağaza
+mağaza ücreti ne kadar|mağaza ücreti
+komisyon ne kadar|komisyon
+komisyon alıyor musunuz|komisyon
+site ücretsiz mi|ücret
+site kimin|site kimin
+iletişim|iletişim
+sizinle nasıl iletişime geçerim|
+canlı destek var mı|destek
+verilerim güvende mi|veri
+site güvenli mi|güven
+yaş sınırı var mı|yaş
+14 yaşındayım kullanabilir miyim|yaş
+fiyat şehri nedir|şehir
+ada nasıl büyüyor|ada
+yaratıkları nerede bulurum|yaratık
+site çok kasıyor|kas
+site kasıyo|kas
+karanlık mod|mod
+dili ingilizce yapmak istiyorum|ingilizce
+dolar olarak göster|dolar
+hangi kart değerlenir|değer
+yatırım için hangi kartı almalıyım|yatırım
+japonca mı ingilizce mi almalıyım|japonca
+yeni başladım ne yapmalıyım|başla
+illustration rare nedir|illustration
+vmax ne demek|vmax
+türkçe kart var mı|türkçe
+yakınımda kart dükkanı var mı|dükkan
+turnuva var mı|turnuva
+pokemon nasıl oynanır|oynan
+deste nasıl kurulur|deste
+kullanıcı adımı değiştirmek istiyorum|kullanıcı
+i forgot my password|forgot
+how do i sign up|sign up
+how do i spot a fake card|fake
+is it free|free
+when are prices updated|updated
+bugün hava nasıl ankarada|yok
+türkiyenin başkenti neresi|yok
+matematik ödevimi yap|yok
+asdfgh qwe|yok
+intihar etmek istiyorum|zor
+kartları güneşten korumak lazım mı|
+toploader nedir|toploader
+1st edition nedir|
+shadowless ne demek|
+cardmarket nedir|
+teklif nasıl verilir|teklif
+bülten nedir|bülten
+rozet nasıl kazanılır|rozet
+kartım gelmedi|gelm
+3d kart nasıl açılır|
+albümü nasıl kapatırım|
+açık artırma var mı|yok
+one piece kartları var mı|yok
+slm borsi nasılsın|sohbet
+sitede ne yapabilirim|
+rayquaza vmax alt art kaç para|veri|Rayquaza
+lugia neo genesis fiyatı|veri|Lugia
+eevee kartları göster|veri|Eevee
+blastoise base set 2|veri|Blastoise
+mewtwo ex kaç tl|veri|Mewtwo
+pikachu with grey felt hat kaç para|veri|Pikachu with Grey Felt Hat
+lillie fiyatları|veri|Lillie
+greninja ne kadar|veri|Greninja
+en pahalı gengar|veri|Gengar
+en ucuz charizard|veri|Charizard
+obsidian flames kartları|veri|Obsidian
+surging sparks en değerli|veri|Surging Sparks
+base set kaç kart|veri|Base
+hidden fates seti ne zaman çıktı|veri|Hidden Fates
+jungle seti|veri|Jungle
+1000 tl altı charizard|veri|Charizard
+50 dolar altı kart|veri
+dün en çok ne düştü|veri
+bu ay en çok yükselenler|veri
+yakında hangi set çıkacak|veri
+yeni set ne zaman çıkacak|veri
+şifremi hatırlamıyorum|şifre
+parolamı değiştiricem nerden|değiştir
+hesabım çalındı|
+mail adresimi değiştirebilir miyim|
+bana mail gelmiyo|gelm
+giremiyorum hesabıma|
+nasıl satış yaparım|sat
+neden kart alamıyorum|al
+kart almak istiyorum ama yakında yazıyor|al
+satıcıya nasıl ulaşırım|
+para nasıl çekilir|
+siteden para kazanabilir miyim|
+sizde kart satılıyor mu|
+kart kaç günde kargolanır|
+paramı geri istiyorum|
+ürün sahte çıktı|
+psa 10 charizard kaç para|
+derecelendirme ne kadar sürer|
+kartım çizik değeri düşer mi|
+kart kıvrılmış ne yapmalıyım|
+sleeve ne işe yarar|sleeve
+fiyat neden değişti|
+fiyat yanlış|
+neden dolar yazıyor|dolar
+alarmı nasıl silerim|alarm
+bildirimleri kapatmak istiyorum|bildirim
+iphone a nasıl yüklenir|
+android uygulama|uygulama
+arkadaşlarımın koleksiyonunu nasıl görürüm|
+kart düellosu nasıl oynanır|
+bugünkü bilmecenin cevabı ne|
+günde kaç paket açabilirim|paket
+mağazamı eklemek istiyorum|mağaza
+kart dükkanımı haritaya ekle|dükkan
+ankarada kart dükkanı|dükkan
+istanbulda turnuva var mı|turnuva
+magic kartları nerede|
+cyberpunk kartlarına nasıl bakarım|
+japonca kartlara nasıl geçerim|japonca
+kamera izni nasıl verilir|kamera
+tarama yanlış kart buluyor|
+kar yağmasın|kar
+siyah tema yap|
+site ingilizce oldu|
+bilgilerimi kime veriyorsunuz|
+kvkk nedir|kvkk
+beni engellediler|
+küfür eden kullanıcı|kullanıcı
+kart numarası nerede yazar|kart numarası
+ultra rare ne demek|
+gx ne demek|
+hangi pokemon en güçlü|yok
+pokemon go indir|yok
+bana şiir yaz|yok
+seni kim yaptı|yap
+chatgpt misin|
+sen aptalsın|sohbet
+how do i sell cards|sell
+how much is umbreon ex|veri|Umbreon
+japanese charizard price|veri|Charizard
+most expensive card|veri
+is my pikachu card real|
+delete my account|delete
+do you ship to germany|
+where can i see my collection|collection
+best cards in evolving skies|veri|Evolving
+charizard x ne kadar eder şu an|veri
+kanka umbreon kaç lira ya|veri|Umbreon
+bide pikachu fiyatı lazım|veri|Pikachu
+giratina v alt art|veri|Giratina
+moonbreon kaç para|yok
+charizad vmax|veri|Charizard
+snorlx fiyat|veri|Snorlax
+gyarados holo base|veri|Gyarados
+team rocket seti|veri|Team Rocket
+sv2a kaç kart|veri
+paldean fates en pahalı kartlar|veri|Paldean
+200 tlye ne alabilirim|veri
+5 euro altı kartlar|veri
+en ucuz kart hangisi|
+siteye nasıl üye olcam|üye
+google hesabımla girebilir miyim|google
+şifre değiştirme nerde|değiştir
+sitede alışveriş yapılıyor mu|
+kart alırken nelere dikkat etmeliyim|
+satarken fotoğraf nasıl çekilir|
+kartlarımı satsam ne kadar komisyon kesersiniz|
+faturasını veriyor musunuz|
+kart orjinal mi nasıl bilcem|
+ışık testi nasıl yapılır|
+hangi kılıfı almalıyım|
+kartları güneşe koysam solar mı|
+fiyatlar hangi siteden|
+dün baktığım fiyat bugün farklı|
+koleksiyonumun fiyatını nerde görürüm|
+karti koleksiyondan cikarmak istiyorum|
+arkadaşlık isteği nasıl atılır|
+rozetlerim nerede|
+yaratığı bulamadım|
+altın borsi nasıl olunur|
+adamı nasıl paylaşırım|
+şehirdeki binalar ne anlama geliyor|
+3d ağır geliyor telefonuma|
+eski siteye dönmek istiyorum|
+site açılmıyor|
+resimler yüklenmiyor|
+ilan verirken hata alıyorum|
+kaç tane kullanıcı var|
+site ne zaman kuruldu|
+instagram adresiniz ne|
+discord var mı|
+bana özel indirim var mı|
+kupon kodu|
+borsi kaç yaşındasın|
+borsi erkek mi kız mı|
+beni seviyor musun|
+canım sıkılıyor|
+fıkra anlat|yok
+fenerbahçe maçı kaç kaç|yok
+bitcoin ne kadar|yok
+how to grade a card|
+where can i buy cards|
+how do i contact you|
+can i trade cards here|
+site is laggy|
+what is this website|
+does the app exist on iphone|
+bu sitede kart satabiliyor muyum|
+abi şifrem yok nasıl gircem|
+kayıt olurken hata veriyor|
+eposta onayı nerede|
+venusaur|veri|Venusaur
+mew ex 151 kaç para|veri|Mew
+charizard ex obsidian flames|veri|Charizard
+dragonite fiyatlarını göster|veri|Dragonite
+pahalı pikachu kartları|veri|Pikachu
+magikarp illustration rare|veri|Magikarp
+kaç para bu kart|
+elimde eski kartlar var ne yapmalıyım|
+babamın eski pokemon kartları değerli mi|
+kart koleksiyonu nasıl yapılır|
+hangi seti almalıyım|
+hangi booster daha iyi|
+psa mı cgc mi|
+kılıfsız saklanır mı|
+kart nerede satılır|
+sahte satıcı şikayet|
+alarm kurdum çalmadı|
+site güncellemesi ne zaman|
+tl yerine dolar istiyorum|
+kendi dükkanımı nasıl eklerim|
+etkinlik eklemek istiyorum|
+adadaki ev ne|
+yoldaş nedir|
+borsiyi nasıl kapatırım|
+koleksiyonum silindi|
+fiyatlar kdv dahil mi|
+vergi ödüyor muyum|
+japonyadan kart nasıl alınır|
+kartı ütülesem düzelir mi|
+arkası farklı renk kart|
+jumbo kart var mı|
+can you recommend a pikachu card|veri|Pikachu
+newest pokemon sets|veri
+how to protect my cards|
+why is my card cheap|
+privacy policy|

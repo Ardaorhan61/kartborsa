@@ -1113,3 +1113,10 @@ Mevcut sipariş akışında kodda görülen eksikler:
 - Bulunanlar: `kb_ada_bul_cp` (bozuk sinyali çöz), `kb_ada_bul_mg` (gölgeye dokun); Borsi'nin yoldaş listesinde de çıkar. Resimler `img/yaratik-cp.webp`, `img/yaratik-mg.webp`; ilk açılış resimleri `img/ada-cp(T).webp`, `img/ada-mg(T).webp`.
 - Biçim: index.html `<style id="kb-ada-css">` sonundaki `oy-cp`, `oy-mg`, `body.oyun-cp`, `body.oyun-mg` bölümleri. Oyunların karakterleri/logoları çizilmedi.
 - **Hata düzeltildi:** Oyunlar sayfasında oyun sekmeleri gizliydi, Cyberpunk'tan çıkılamıyordu. Sekmeler artık her sayfada. Borsi'ye "pokemona geç" de yazılabilir.
+
+## ⏸ 31 Aralık 2026 (~03:20) – DEVAM NOKTASI
+- Yayında ve push'lu: Borsi yardımcı (uçan, yazıyla renk değiştiren, yeni sohbet penceresi), Cyberpunk "Neon Cadde", Magic "Büyü Kitabı", oyun sekmeleri her sayfada.
+- Arda'ya sorulan, cevabı beklenen: Oyunlar'da Cyberpunk ve Magic için kendi booster paketleri yapılsın mı? (Şu an yalnız Pokémon paketleri var.)
+- Denenmeyenler: gerçek telefon, giriş yapılmış hesapla Koleksiyon Adası.
+- Arda'yı bekleyenler: PayTR başvurusu, Resend anahtarı, haritaya ilk kayıtlar.
+- Yardımcı betikler yalnız sohbet ortamında: resimleri üretenler (ucan.py, yaratik2.py, poster2.py) repoda değil; aşağıdaki klasöre kopyalandı: `.github/arac/`.

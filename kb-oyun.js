@@ -15,18 +15,19 @@ function cekirdek(T,cv,o,kare0,vur,surukle){
   try{gl=new T.WebGLRenderer({canvas:cv,antialias:oran<2,stencil:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:o.kal0==null});}catch(e){gl=new T.WebGLRenderer({canvas:cv});kal=3;}
   if(o.dokun&&kal<1)kal=1;const PR=()=>[Math.min(oran,1.5),Math.min(oran,o.dokun?1.5:1.2),Math.min(oran,1),Math.min(oran,.8)][kal];gl.setPixelRatio(PR());
   const sc=new T.Scene(),kam=new T.PerspectiveCamera(40,1,.1,400),S={gl,sc,kam,t:0,fx:0,fy:0,sakin,kalite:()=>kal};let mx=0,my=0,son=0,kap=false,gor=true,uy=0,kay=0,ob=Infinity,ol=[],tut=null,yol=0;
-  S.uyan=(ms=1600)=>{uy=Math.max(uy,performance.now()+ms);};S.hazir=()=>{ob=performance.now()+1500;};
+  let pk=0,uyur=0;const sir=ms=>{if(pk)return;if(ms)pk=setTimeout(()=>{pk=1;requestAnimationFrame(kare);},ms)+1;else{pk=1;requestAnimationFrame(kare);}},diril=()=>{if(uyur&&gor&&!document.hidden&&!kap){uyur=0;sir(0);}};document.addEventListener('visibilitychange',diril);
+  S.uyan=(ms=1600)=>{uy=Math.max(uy,performance.now()+ms);if(pk>1){clearTimeout(pk-1);pk=0;sir(0);}};S.hazir=()=>{ob=performance.now()+1500;S.uyan(5000);};
   const boy=()=>{S.uyan();const w=cv.clientWidth||300,h=cv.clientHeight||300;gl.setSize(w,h,false);kam.aspect=w/h;S.boy&&S.boy(w,h);kam.updateProjectionMatrix();};S.boyut=boy;
-  const ro=new ResizeObserver(boy);ro.observe(cv);const io=new IntersectionObserver(e=>{gor=e[0].isIntersecting&&e[0].intersectionRatio>.04;},{threshold:[0,.05,.2]});io.observe(cv);
+  const ro=new ResizeObserver(boy);ro.observe(cv);const io=new IntersectionObserver(e=>{gor=e[0].isIntersecting&&e[0].intersectionRatio>.04;diril();},{threshold:[0,.05,.2]});io.observe(cv);
   const ray=new T.Raycaster(),nk=new T.Vector2(),at=e=>{const b=cv.getBoundingClientRect();nk.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(nk,kam);return ray;};let fs=0;
   cv.addEventListener('pointerdown',e=>{tut=e.clientX;yol=0;S.uyan(3000);});
   cv.addEventListener('pointermove',e=>{const b=cv.getBoundingClientRect();mx=(e.clientX-b.left)/b.width*2-1;my=(e.clientY-b.top)/b.height*2-1;S.uyan(tut!=null?3000:900);if(tut!=null){const d=e.clientX-tut;tut=e.clientX;yol+=Math.abs(d);surukle(d,0);}else if(e.pointerType==='mouse'&&e.timeStamp-fs>80){fs=e.timeStamp;cv.style.cursor=vur(at(e),1)?'pointer':'grab';}});
   for(const n of['pointerup','pointercancel','pointerleave'])cv.addEventListener(n,e=>{if(tut==null)return;tut=null;S.uyan(3000);surukle(0,1);if(n==='pointerup'&&yol<7)vur(at(e),0);});
   const kayd=()=>{kay=performance.now();};addEventListener('scroll',kayd,{passive:true});
-  const kare=z=>{if(kap)return;requestAnimationFrame(kare);if(!gor||document.hidden||(o.dur&&o.dur())||(o.dokun&&z-kay<110)||(kal>2&&z>uy)){son=z;return;}if(z-son<9.5)return;
-    const ar=z-son;if(z>ob&&ar<260&&ol.push(ar)===45){ol.sort((a,b)=>a-b);const m=ol[30];ol=[];o.kalite&&o.kalite(kal,m);if(m>23&&kal<3){kal++;gl.setPixelRatio(PR());boy();S.kalDegis&&S.kalDegis(kal);ob=z+700;o.kalite&&o.kalite(kal,m,1);}}
+  const kare=z=>{if(kap)return;pk=0;if(!gor||document.hidden){son=z;uyur=1;return;}const bk=(o.dur&&o.dur())||(o.dokun&&z-kay<110)||(kal>2&&z>uy)||(o.dokun&&z>uy+20000),ayik=z<uy;sir(bk?180:ayik?0:22);if(bk){son=z;return;}if(z-son<(ayik?9.5:31))return;
+    const ar=z-son;if(ayik&&z>ob&&ar<260&&ol.push(ar)===45){ol.sort((a,b)=>a-b);const m=ol[30];ol=[];o.kalite&&o.kalite(kal,m);if(m>23&&kal<3){kal++;gl.setPixelRatio(PR());boy();S.kalDegis&&S.kalDegis(kal);ob=z+700;o.kalite&&o.kalite(kal,m,1);}}
     const dt=Math.min(.05,ar/1000||.016);son=z;const d=sakin.matches;if(!d)S.t+=dt;S.fx=yum(S.fx,d?0:mx,4,dt);S.fy=yum(S.fy,d?0:my,4,dt);kare0(dt,d);gl.render(sc,kam);};
-  S.basla=()=>{boy();requestAnimationFrame(kare);S.uyan(5000);};
+  S.basla=()=>{boy();sir(0);S.uyan(5000);};
   /* kart resimleri: önce kendi sunucumuz, sonra yedek adresler */
   const depo=new Map(),bir=u=>new Promise((ok,no)=>{const im=new Image();if(u[0]!=='/')im.crossOrigin='anonymous';const z=setTimeout(no,9000);im.onload=()=>{clearTimeout(z);const t=new T.Texture(im);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.needsUpdate=true;ok(t);};im.onerror=()=>{clearTimeout(z);no();};im.src=u;});
   S.resim=l=>{const k=l[0];let p=depo.get(k);if(!p){p=(async()=>{for(const u of l)try{return await bir(u);}catch(e){}depo.delete(k);return null;})();depo.set(k,p);}return p;};

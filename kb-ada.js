@@ -195,13 +195,15 @@ function sahne(THREE, tuval, o) {
   const patla = (w, cs) => { pat.visible = true; pv.forEach((q, i) => { q.p.copy(w); q.v.set((Math.random() - .5) * 7, 3 + Math.random() * 6, (Math.random() - .5) * 7); q.s = .1 + Math.random() * .2; pat.setColorAt(i, renk(cs[i % cs.length])); pat.instanceColor.needsUpdate = true; }); };
 
   let sec = 0, aci = 0, hedef = 0, mod = 'genel', fx = 0, fy = 0, mx = 0, my = 0, tut = null, yol = 0, bZip = 0, gorunur = true, son = 0, t = 0, kap = false, uyanik = 0, kay = 0, olcBas = Infinity, olc = [], sayac = 0, golSay = 0;
-  const uyan = (ms = 1400) => { uyanik = Math.max(uyanik, performance.now() + ms); };
+  const uyan = (ms = 1400) => { uyanik = Math.max(uyanik, performance.now() + ms); if (planK > 1) { clearTimeout(planK - 1); planK = 0; sirada_(0); } };
+  let planK = 0, uyur = 0; const sirada_ = (ms) => { if (planK) return; if (ms) planK = setTimeout(() => { planK = 1; requestAnimationFrame(kare); }, ms) + 1; else { planK = 1; requestAnimationFrame(kare); } };
+  const diril = () => { if (uyur && gorunur && !document.hidden && !kap) { uyur = 0; sirada_(0); } }; document.addEventListener('visibilitychange', diril);
   const kp0 = new THREE.Vector3(), kb = new THREE.Vector3(), hp = new THREE.Vector3(), hb = new THREE.Vector3();
   const kameraHedef = () => { if (mod === 'kart') { hp.set(o.dar ? 0 : -.2, 3.5, R + (o.dar ? 11.4 : 9.6)); hb.set(o.dar ? 0 : -1.5, o.dar ? 2.2 : 3.65, R - .9); } else { hp.set(0, o.dar ? 6.8 : 5.9, R + (o.dar ? 18.5 : 17)); hb.set(o.dar ? 0 : -1.5, o.dar ? -1.15 : 1.75, R); } };
   kameraHedef(); kp0.copy(hp); kb.copy(hb);
   const boy = () => { uyan(); const w = tuval.clientWidth || 300, h = tuval.clientHeight || 300; gl.setSize(w, h, false); kam.aspect = w / h; kam.updateProjectionMatrix(); };
   const ro = new ResizeObserver(boy); ro.observe(tuval); boy();
-  const io = new IntersectionObserver((e) => { gorunur = e[0].isIntersecting && e[0].intersectionRatio > .04; }, { threshold: [0, .05, .2] }); io.observe(tuval);
+  const io = new IntersectionObserver((e) => { gorunur = e[0].isIntersecting && e[0].intersectionRatio > .04; diril(); }, { threshold: [0, .05, .2] }); io.observe(tuval);
   const git = (i) => { const n = Math.round(hedef / (TAU / N)); let d = ((i - ((n % N) + N) % N) + N) % N; if (d > N / 2) d -= N; hedef = (n + d) * TAU / N; uyan(2600); bildir(); };
   const bildir = () => { const n = ((Math.round(hedef / (TAU / N)) % N) + N) % N; if (n !== sec) { sec = n; mod = 'genel'; kameraHedef(); giydir(adalar[n], true); o.degis({ sec, mod }); } };
   const modYap = (m) => { uyan(); mod = m; kameraHedef(); o.degis({ sec, mod }); };
@@ -218,11 +220,14 @@ function sahne(THREE, tuval, o) {
   const gokR = o.K.map((k) => renk(k.gok));
 
   const kare = (z) => {
-    if (kap) return; requestAnimationFrame(kare);
-    if (!gorunur || document.hidden || (o.dur && o.dur()) || (o.dokun && z - kay < 110)) { son = z; return; }   // telefonda sayfa kayarken çizim durur: kaydırma takılmaz
-    if (kal > 2 && z > uyanik) { son = z; return; }
-    if (z - son < 9.5) return;   // 120/144 Hz ekranlarda yarı hız yeter
-    const ara = z - son; if (z > olcBas && ara < 260 && olc.push(ara) === 45) { olc.sort((p, q) => p - q); const or = olc[30]; olc = []; o.kalite && o.kalite(kal, or); if (or > 23 && kal < 3) { kal++; kaliteUygula(); olcBas = z + 700; o.kalite && o.kalite(kal, or, 1); } }
+    /* 2 Ocak 2027 (hız): çizim gerekmiyorsa kare de istenmez; döngü sayfayı boşuna uyandırmaz */
+    if (kap) return; planK = 0; if (!gorunur || document.hidden) { son = z; uyur = 1; return; }
+    const bekle = (o.dur && o.dur()) || (o.dokun && z - kay < 110) || (kal > 2 && z > uyanik) || (o.dokun && z > uyanik + 20000); sirada_(bekle ? 180 : z < uyanik ? 0 : 22);
+    if (bekle) { son = z; return; }   // telefonda sayfa kayarken çizim durur: kaydırma takılmaz
+    /* 2 Ocak 2027 (hız): dokunulurken/dönerken tam hız; kendi halindeyken saniyede 30 kare; telefonda 20 sn dokunulmazsa durur (pil, ısınma, kasma) */
+    const ayik = z < uyanik;
+    if (z - son < (ayik ? 9.5 : 31)) return;
+    const ara = z - son; if (ayik && z > olcBas && ara < 260 && olc.push(ara) === 45) { olc.sort((p, q) => p - q); const or = olc[30]; olc = []; o.kalite && o.kalite(kal, or); if (or > 23 && kal < 3) { kal++; kaliteUygula(); olcBas = z + 700; o.kalite && o.kalite(kal, or, 1); } }
     const dt = Math.min(.05, (z - son) / 1000 || .016) * (o.hiz || 1); son = z; const dur = sakin.matches; if (!dur) t += dt; const yum = dur ? 1 : 1 - Math.pow(.0025, dt), y2 = dur ? 1 : 1 - Math.pow(.02, dt);
     aci += (hedef - aci) * yum; halka.rotation.y = -aci; fx += (mx - fx) * y2; fy += (my - fy) * y2;
     kp0.lerp(hp, yum); kb.lerp(hb, yum); const c = mod === 'kart' ? 3.4 : 1.6; kam.position.set(kp0.x + (dur ? 0 : fx * c), kp0.y - (dur ? 0 : fy * c * .55), kp0.z); kam.lookAt(kb);
@@ -258,12 +263,14 @@ function sahne(THREE, tuval, o) {
     gl.render(sc, kam);
     if (o.balon) { const A = adalar[sec]; if (A.bul) A.y.getWorldPosition(V), V.y += 2.5; else A.g.localToWorld(V.set(2.35, 2, 2.3)); V.project(kam); const w = tuval.clientWidth, h = tuval.clientHeight; o.balon((V.x * .5 + .5) * w, (-V.y * .5 + .5) * h, mod === 'genel' && Math.abs(aci - hedef) < .12 && !tut); }
   };
-  kur(adalar[0]); requestAnimationFrame(kare); uyan(4000);
+  kur(adalar[0]); sirada_(0); uyan(4000);
   const ilk = giydir(adalar[0], true), sirali = [1, 7, 2, 6, 3, 5, 4]; adalar.forEach((A, i) => { if (i) giydir(A, false); });
-  const sonraki = () => { if (kap) return; const n = sirali.shift(); if (n == null) { olcBas = performance.now() + 1500; return; } kur(adalar[n]); uyan(); setTimeout(sonraki, 40); }; setTimeout(sonraki, 60);
+  const sonraki = () => { if (kap) return; const n = sirali.shift(); if (n == null) { olcBas = performance.now() + 1200; uyan(5000); return; } kur(adalar[n]); uyan(); bosta(sonraki); };
+  /* uzak adalar tarayıcı boştayken tek tek kurulur: açılışta sayfa kilitlenmez */
+  const bosta = (f) => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 120); setTimeout(() => bosta(sonraki), 500);
   /* olc(n): n kareyi art arda çizip ekran kartını bekler → kare başına ms (sekme gizliyken de ölçer) */
   const olcum = (n = 40) => { const c = gl.getContext(), b = new Uint8Array(4), t0 = performance.now(); for (let i = 0; i < n; i++) { gl.shadowMap.needsUpdate = kal < 1; gl.render(sc, kam); } c.readPixels(0, 0, 1, 1, c.RGBA, c.UNSIGNED_BYTE, b); return { ms: +((performance.now() - t0) / n).toFixed(2), cagri: gl.info.render.calls, ucgen: gl.info.render.triangles, kal }; };
-  return { ilk, olcum, git, bulYap, modYap, sirada: () => { const A = adalar[sec]; if (A.k.kartlar.length > 1 && !A.cev) { A.cev = 1; A.bek = 1; A.siraS = (A.sira + 1) % A.k.kartlar.length; const c = A.k.kartlar[A.siraS]; A.siraT = doku(c.kucuk[0]); A.siraT.catch(() => {}); uyan(2200); return A.siraS; } return A.sira; }, sira: () => adalar[sec].sira, yon: (d) => { uyan(2600); hedef = (Math.round(hedef / (TAU / N)) + d) * TAU / N; bildir(); }, kapat: () => { kap = true; removeEventListener('scroll', kayd); ro.disconnect(); depo.forEach((s) => s.t && s.t.dispose()); depo.clear(); io.disconnect(); sc.traverse((m) => { m.geometry && m.geometry.dispose && m.geometry.dispose(); }); gl.dispose(); gl.forceContextLoss && gl.forceContextLoss(); } };
+  return { ilk, olcum, kalite: () => kal, git, bulYap, modYap, sirada: () => { const A = adalar[sec]; if (A.k.kartlar.length > 1 && !A.cev) { A.cev = 1; A.bek = 1; A.siraS = (A.sira + 1) % A.k.kartlar.length; const c = A.k.kartlar[A.siraS]; A.siraT = doku(c.kucuk[0]); A.siraT.catch(() => {}); uyan(2200); return A.siraS; } return A.sira; }, sira: () => adalar[sec].sira, yon: (d) => { uyan(2600); hedef = (Math.round(hedef / (TAU / N)) + d) * TAU / N; bildir(); }, kapat: () => { kap = true; clearTimeout(planK - 1); document.removeEventListener('visibilitychange', diril); removeEventListener('scroll', kayd); ro.disconnect(); depo.forEach((s) => s.t && s.t.dispose()); depo.clear(); io.disconnect(); sc.traverse((m) => { m.geometry && m.geometry.dispose && m.geometry.dispose(); }); gl.dispose(); gl.forceContextLoss && gl.forceContextLoss(); } };
 }
 
 /* ---------- görünüm ---------- */
@@ -344,7 +351,7 @@ async function baslat(){if(kutu||basliyor||bozuk)return;basliyor=true;
     D=(X.sahne||sahne)(window.THREE,kutu._cv,{K,dar:innerWidth<=760,dokun:matchMedia('(pointer:coarse)').matches,kal0:kalOku(),logo:'/img/logo-128.webp',degis:({sec:s})=>{sec=s;yaz();},bulundu,kartAc:ac,dur:()=>modal.classList.contains('on'),
       kalite:(n,ms,dustu)=>{window.kbAda.kalite=n;window.kbAda.ms=Math.round(ms);if(dustu)try{localStorage.setItem('kb_ada_k',n+'|'+Date.now());}catch(e){}},
       balon:(x,y,g)=>{const w=kutu?kutu.clientWidth:0;const X=Math.round(Math.max(40,Math.min(OY==='mg'&&w>760?w-(w>1180?470:405):w-190,x))),Y=Math.round(Math.max(150,y)),t='translate3d('+X+'px,'+Y+'px,0) translate(-14%,-100%)';if(bb._t!==t)bb.style.transform=bb._t=t;if(bb._g!==g){bb._g=g;bb.style.opacity=g?1:0;}}});
-    window.kbAda.kalite=D.olcum(1).kal;const ku=kutu;Promise.race([D.ilk,new Promise(r=>setTimeout(r,1500))]).then(()=>ku.classList.add('hazir'));
+    window.kbAda.kalite=D.kalite?D.kalite():0;const ku=kutu;Promise.race([D.ilk,new Promise(r=>setTimeout(r,1500))]).then(()=>ku.classList.add('hazir'));
     kutu._cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(D&&kutu&&e.target===kutu._cv)bozuldu('bağlam');});
   }catch(e){bozuldu(e);}basliyor=false;}
 /* ana sayfa mı? (kbhero varsa evet) — arama, set, başka oyun açılınca sahne kalkar */

@@ -107,7 +107,7 @@ def indir(url):
     if not url.startswith('http'):
         return open(os.path.join(SITE, url), 'rb').read()
     parca = urlsplit(url)
-    url = urlunsplit(parca._replace(path=quote(parca.path, safe="/%:@!    req = urllib.request.Request(url, headers={'User-Agent': 'KartBorsa-kart-izi/1.0'})'()*+,;=")))
+    url = urlunsplit(parca._replace(path=quote(parca.path, safe="/%:@!$&'()*+,;=")))
     req = urllib.request.Request(url, headers={'User-Agent': 'KartBorsa/1.0 (+https://www.kartborsa.com)'})
     with urllib.request.urlopen(req, timeout=30) as r:
         return r.read()

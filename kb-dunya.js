@@ -77,16 +77,18 @@ function ag(T,L,m,pen){const G=new T.BoxGeometry(1,1,1),p=G.attributes.position,
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(Q,3));g.setAttribute('color',new T.BufferAttribute(R,3));if(pen)g.setAttribute('uv',new T.BufferAttribute(U,2));g.setIndex(new T.BufferAttribute(I,1));return new T.Mesh(g,m||new T.MeshLambertMaterial({vertexColors:true}));}
 /* sahne kabuğu: boyut, kalite, döngü, temizlik */
 function kabuk(T,cv,fov,ay={}){const pr0=devicePixelRatio||1;let gl;try{gl=new T.WebGLRenderer({canvas:cv,antialias:pr0<2,stencil:false,powerPreference:'high-performance'});}catch(e){return null;}
-  let pr=Math.min(pr0,1.5);gl.setPixelRatio(pr);const sc=new T.Scene(),kam=new T.PerspectiveCamera(fov,1,.5,160);let son=0,kap=false,gor=true,kay=0,top=0,n=0,yavas=0;
-  const boy=()=>{const w=cv.clientWidth||300,h=cv.clientHeight||300;gl.setSize(w,h,false);kam.aspect=w/h;kam.updateProjectionMatrix();};const ro=new ResizeObserver(boy);ro.observe(cv);boy();
-  const io=new IntersectionObserver(e=>{gor=e[0].isIntersecting;});io.observe(cv);const kd=()=>{kay=performance.now();};addEventListener('scroll',kd,{passive:true});
+  let pr=Math.min(pr0,1.5);gl.setPixelRatio(pr);const sc=new T.Scene(),kam=new T.PerspectiveCamera(fov,1,.5,160);let son=0,kap=false,gor=true,kay=0,top=0,n=0,yavas=0,uy=performance.now()+5000;let pk=0,uyur=0;const sir=ms=>{if(pk)return;if(ms)pk=setTimeout(()=>{pk=1;requestAnimationFrame(don);},ms)+1;else{pk=1;requestAnimationFrame(don);}},diril=()=>{if(uyur&&gor&&!document.hidden&&!kap){uyur=0;sir(0);}};document.addEventListener('visibilitychange',diril);
+  const uyan=()=>{uy=Math.max(uy,performance.now()+2500);if(pk>1){clearTimeout(pk-1);pk=0;sir(0);}};for(const e of['pointerdown','pointermove','pointerup'])cv.addEventListener(e,uyan,{passive:true});
+  const boy=()=>{const w=cv.clientWidth||300,h=cv.clientHeight||300;gl.setSize(w,h,false);kam.aspect=w/h;kam.updateProjectionMatrix();uyan();};const ro=new ResizeObserver(boy);ro.observe(cv);boy();
+  const io=new IntersectionObserver(e=>{gor=e[0].isIntersecting;if(gor)uyan();diril();});io.observe(cv);const kd=()=>{kay=performance.now();};addEventListener('scroll',kd,{passive:true});
   const modal=document.getElementById('modal');
-  const s={gl,sc,kam,kare:null,boyut(){gl.setPixelRatio(pr);boy();},kapat(){if(kap)return;kap=true;ro.disconnect();io.disconnect();removeEventListener('scroll',kd);sc.traverse(m=>{if(m.geometry)m.geometry.dispose();for(const x of [].concat(m.material||[]))if(x.map&&x.map.dispose)x.map.dispose();});gl.dispose();gl.forceContextLoss&&gl.forceContextLoss();},
+  const s={gl,sc,kam,kare:null,uyan,boyut(){gl.setPixelRatio(pr);boy();},kapat(){if(kap)return;kap=true;document.removeEventListener('visibilitychange',diril);ro.disconnect();io.disconnect();removeEventListener('scroll',kd);sc.traverse(m=>{if(m.geometry)m.geometry.dispose();for(const x of [].concat(m.material||[]))if(x.map&&x.map.dispose)x.map.dispose();});gl.dispose();gl.forceContextLoss&&gl.forceContextLoss();},
     olcum(k=40){const c=gl.getContext(),b=new Uint8Array(4),t0=performance.now();for(let i=0;i<k;i++)gl.render(sc,kam);c.readPixels(0,0,1,1,c.RGBA,c.UNSIGNED_BYTE,b);return {ms:+((performance.now()-t0)/k).toFixed(2),cagri:gl.info.render.calls,ucgen:gl.info.render.triangles};}};
-  const don=z=>{if(kap)return;if(!cv.isConnected)return s.kapat();requestAnimationFrame(don);if(!gor||document.hidden||(!ay.modalda&&modal.classList.contains('on'))||(dokun&&!ay.modalda&&z-kay<110)){son=z;return;}const a=z-son;if(a<9.5||(yavas&&a<30))return;
-    if(a<260){top+=a;if(++n===50){if(top/n>25&&!yavas){if(pr>1){pr=1;gl.setPixelRatio(pr);boy();}else yavas=1;}top=n=0;}}
+  const don=z=>{if(kap)return;pk=0;if(!cv.isConnected)return s.kapat();if(!gor||document.hidden){son=z;uyur=1;return;}const bk=(!ay.modalda&&modal.classList.contains('on'))||(dokun&&!ay.modalda&&z-kay<110)||z>uy+(yavas>1?0:dokun?15000:1e9);sir(bk?180:z<uy?0:22);if(bk){son=z;return;}/* 2 Ocak 2027 (hız): dokunulurken tam hız, kendi halindeyken 30 kare; telefonda 15 sn, çok yavaş cihazda 1,5 sn sonra durur */
+    const ayik=z<uy;const a=z-son;if(a<(ayik&&!yavas?9.5:31))return;
+    if(ayik||yavas){top+=Math.min(a,400);if(++n===30){const or=top/n;if(!yavas&&or>25){if(pr>1){pr=1;gl.setPixelRatio(pr);boy();}else yavas=1;}else if(yavas===1&&or>60)yavas=2;top=n=0;}}
     son=z;s.kare(Math.min(.05,a/1000),z/1000);gl.render(sc,kam);};
-  s.basla=()=>requestAnimationFrame(don);return s;}
+  s.basla=()=>sir(0);return s;}
 const kartDoku=(T,ls)=>new Promise(ok=>{const den=()=>{const u=ls.shift();if(!u)return ok(null);const im=new Image();if(u[0]!=='/')im.crossOrigin='anonymous';im.onload=()=>{const t=new T.Texture(im);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.needsUpdate=true;ok(t);};im.onerror=den;im.src=u;};den();});
 let yarT=null;const yaratikMat=(T,i)=>{const t=new T.TextureLoader().load('/img/yaratik.webp?1');t.colorSpace=T.SRGBColorSpace;t.repeat.set(1/9,.5);t.offset.set(i/9,.5);return new T.SpriteMaterial({map:t,transparent:true,alphaTest:.4});};
 

@@ -132,6 +132,65 @@ def tcg_resmi(c, veri):
     return 'https://tcgplayer-cdn.tcgplayer.com/product/' + m[1] + '_400w.jpg' if m else ''
 
 
+# 2 Ocak 2027: kaynak resmi yalnız Scrydex'te olan kartlar (~285) taranamıyordu. Aynı kartın TCGplayer ürün resmi tcgcsv.com
+# listesinden bulunur: aynı grup + aynı numara + aynı ad; belirsiz kalan kart boş bırakılır.
+TCGCSV = {'mep': (3, r'mega evolution.*promo'), 'svp': (3, r'scarlet & violet.*promo'), 'mcd23': (3, r"mcdonald'?s.*2023"), 'mcd24': (3, r"mcdonald'?s.*2024"),
+          'ja-ADV1': (85, r'^adv1\b|^adv expansion'), 'ja-MA': (85, r'premium trainer box.*mega|^ma\b'), 'ja-MBG': (85, r'starter set.*gengar'),
+          'ja-MBD': (85, r'starter set.*diancie'), 'ja-MGSD': (85, r'special deck set.*|^mg\b'), 'ja-M-P': (85, r'^m-p\b')}
+
+
+def sade(s):
+    import unicodedata
+    s = unicodedata.normalize('NFKD', str(s or '').lower())
+    return re.sub(r'[^a-z0-9]', '', ''.join(c for c in s if not unicodedata.combining(c)))
+
+
+def sayi(s):
+    m = re.search(r'\d+', str(s or ''))
+    return str(int(m.group())) if m else ''
+
+
+@lru_cache(maxsize=4)
+def tcgcsv_gruplari(kat):
+    return json.loads(indir('https://tcgcsv.com/tcgplayer/%d/groups' % kat)).get('results', [])
+
+
+@lru_cache(maxsize=64)
+def tcgcsv_resimleri(sid):
+    """(numara, ad) → ürün resimleri"""
+    sonuc = {}
+    if sid not in TCGCSV:
+        return sonuc
+    kat, desen = TCGCSV[sid]
+    try:
+        for g in tcgcsv_gruplari(kat):
+            if not re.search(desen, g['name'], re.I):
+                continue
+            print('tcgcsv', sid, '->', g['name'], flush=True)
+            for u in json.loads(indir('https://tcgcsv.com/tcgplayer/%d/%d/products' % (kat, g['groupId']))).get('results', []):
+                no = next((x.get('value') for x in u.get('extendedData') or [] if x.get('name') == 'Number'), None)
+                if not no or not u.get('imageUrl') or re.search(r'jumbo|oversized|reverse|master ?ball', u['name'], re.I):
+                    continue
+                ad = re.sub(r'\s*\([^)]*\)', '', re.sub(r'\s+-\s+\S*\d\S*.*$', '', u['name']))
+                sonuc.setdefault((sayi(no), sade(ad)), []).append('https://tcgplayer-cdn.tcgplayer.com/product/%d_400w.jpg' % u['productId'])
+    except Exception as e:
+        print('tcgcsv okunamadı', sid, e, flush=True)
+    return sonuc
+
+
+def tcgcsv_resmi(c, veri):
+    r = tcgcsv_resimleri(veri['sets'][c[1]][0])
+    if not r:
+        return ''
+    ad = str(c[0])
+    m = re.search(r'\(([^()]*)\)\s*$', ad)          # Japonca katalogda İngilizce ad parantezde
+    for a in ([m.group(1)] if m else []) + [ad] + ([c[15]] if len(c) > 15 and c[15] else []):
+        u = r.get((sayi(c[2]), sade(a)))
+        if u:
+            return u[0]
+    return ''
+
+
 def isle(islem):
     c, veri = islem
     cid = c[14]
@@ -146,6 +205,10 @@ def isle(islem):
     yedek = tcg_resmi(c, veri)
     if yedek and yedek not in urls:
         urls.append(yedek)
+    if not urls or veri is cat:
+        y2 = tcgcsv_resmi(c, veri)
+        if y2 and y2 not in urls:
+            urls.append(y2)
     for u in urls:
         for deneme in range(2):
             try:
@@ -167,6 +230,8 @@ print('toplam', len(kartlar), 'hazır', len(yeni), 'hesaplanacak', len(eksik), f
 
 bas = time.time()
 hata = 0
+for sid in {veri['sets'][c[1]][0] for c, veri in eksik}:
+    tcgcsv_resimleri(sid)   # iş parçacıkları aynı listeyi defalarca istemesin
 with cf.ThreadPoolExecutor(24) as ex:
     for n, (cid, h) in enumerate(ex.map(isle, eksik), 1):
         if h:

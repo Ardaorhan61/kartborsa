@@ -185,9 +185,10 @@ const sure=(p,ms,d)=>Promise.race([p,new Promise(r=>setTimeout(r,ms,d))]);
 /* son bakılan karede adayları katalog resimleriyle karşılaştır → {i, genel, adaylar, eslesti} */
 async function dogrula(liste,kac=6,yer){const ilk=liste[0];if(!ilk)return {i:null,adaylar:[]};const ad=liste.filter(x=>x.d<=ilk.d+9).slice(0,kac),h=await Promise.all(ad.map(x=>sure(sablon(x.i),6000,false)));
   const var_=ad.filter((x,k)=>h[k]),yok=ad.filter((x,k)=>!h[k]&&x.d<=ilk.d+4),r=var_.length?cevir(await sor({tur:'dogrula',yer,aday:var_.map(x=>({id:x.id,k:x.k}))})):[],b=r[0];
-  if(!b){/* hiçbir resim açılamadı: iz çok yakın ve rakipsizse yine kabul edilir */const s=liste.find(x=>x.d>ilk.d&&x.i!==ilk.i);return ilk.d<=13&&(!s||s.d>=ilk.d+8)?{i:ilk.i,genel:0,adaylar:[ilk.i],eslesti:true,kes:ilk.k}:{i:null,genel:0,adaylar:ilk.d<=22?ad.filter(x=>x.d<=ilk.d+3).slice(0,4).map(x=>x.i):[],eslesti:false};}
-  const emin=!yok.length&&(b.genel>=.7&&b.fark>=.1||b.genel>=.45&&b.fark>=.18),k=(ad.find(x=>x.i===b.i)||ilk).k;
-  return {i:emin?b.i:null,genel:b.genel,fark:b.fark,kes:k,eslesti:b.genel>=.45,adaylar:emin?[b.i]:b.genel>=.45?[...r.filter(x=>x.genel>b.genel-.2).map(x=>x.i),...yok.map(x=>x.i)].slice(0,4):[]};}
+  if(!b){/* hiçbir resim açılamadı: iz çok yakın ve rakipsizse yine kabul edilir */const s=liste.find(x=>x.d>ilk.d&&x.i!==ilk.i);return ilk.d<=13&&(!s||s.d>=ilk.d+8)?{i:ilk.i,guclu:true,genel:0,adaylar:[ilk.i],eslesti:true,kes:ilk.k}:{i:null,genel:0,adaylar:ilk.d<=22?ad.filter(x=>x.d<=ilk.d+3).slice(0,4).map(x=>x.i):[],eslesti:false};}
+  /* guclu: tek karede kabul; yalnız emin: kamerada iki karede aynı sonuç istenir (yanlış baskı seçilmesin) */
+  const enG=Math.max(...r.map(x=>x.genel)),guclu=!yok.length&&b.genel>=.74&&b.fark>=.12,emin=guclu||!yok.length&&(b.genel>=.7&&b.fark>=.1||b.genel>=.45&&b.fark>=.18&&b.genel>=enG-.02),k=(ad.find(x=>x.i===b.i)||ilk).k;
+  return {i:emin?b.i:null,guclu,genel:b.genel,fark:b.fark,kes:k,eslesti:b.genel>=.45,adaylar:emin?[b.i]:b.genel>=.45?[...r.filter(x=>x.genel>b.genel-.2).map(x=>x.i),...yok.map(x=>x.i)].slice(0,4):[]};}
 /* tek resim: önce hızlı, olmazsa ayrıntılı arama (fotoğraftan tara ve ilan orijinallik kontrolü) */
 function kareYap(src,en=1100){const k=Math.min(1,en/Math.max(src.width,src.height)),c=document.createElement('canvas');c.width=Math.max(2,Math.round(src.width*k)&~1);c.height=Math.max(2,Math.round(src.height*k)&~1);const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(src,0,0,c.width,c.height);c._k=k;return c;}
 async function tani(src,oyun){await hazirla(oyun);const cv=kareYap(src);let g=await bak(cv,oyun,false,'foto'),t=g.liste.length&&g.liste[0].d<=40?await dogrula(g.liste,6,'foto'):{i:null,adaylar:[]};
@@ -334,7 +335,7 @@ function ac(){
     gecmisEl.ontoggle=()=>{if(gecmisEl.open)ic();};gecmisEl.open=o;if(o)ic();};
 
   /* ---- tanıma ---- */
-  let canli=null,orjAcik=taraAyarOku('kb_tara_orj','1')!=='0',sonKesim=null,sonBak=null,bekliyor=false,foto=false,grup=new Set(),bos=0,belirsiz=0,denenen='',dene=0;
+  let canli=null,orjAcik=taraAyarOku('kb_tara_orj','1')!=='0',sonKesim=null,sonBak=null,bekliyor=false,foto=false,grup=new Set(),bos=0,belirsiz=0,zayif=null,dene=0;
   const canliDur=()=>{if(canli){canli.dur();canli=null;}durumEl.style.visibility='';};
   const canliBasla=(i,src)=>{canliDur();if(!window.kbCanliOrj)return;const ort={i,kutu,sonucEl,durum:t=>durum(t),fener:()=>fenerB.style.display===''};
     if(src){kbCanliOrj.foto({...ort,src});return;}if(!TARA.stream||!video.videoWidth)return;kutuCiz([]);durumEl.style.visibility='hidden';sonBak=null;
@@ -359,7 +360,7 @@ function ac(){
     sonKesim=b.k?[...b.k.slice(0,4),b.k[4]>90?b.k[4]-180:b.k[4]]:null;if(b.d<=33&&b.k)kutuCiz([{r:ekran(b.k,630,880,IC),renk:grup.has(b.i)?'#22c55e':'#ffd23f',yazi:grup.has(b.i)?CAT.cards[b.i][0]:''}]);
     if(grup.has(b.i)){bos=0;return;}renk('yakin');durum('Kart tanınıyor…');
     const t=await dogrula(r.liste,bos>2?8:6);if(!acik()||bekliyor||foto||mod==='coklu')return;
-    if(t.i!=null){if(grup.has(t.i)){bos=0;return;}bulundu(t.i,t);return;}
+    if(t.i!=null){if(grup.has(t.i)){bos=0;return;}if(!t.guclu&&zayif!==t.i){zayif=t.i;return;}zayif=null;bulundu(t.i,t);return;}
     if(t.eslesti&&t.adaylar.length){bos=0;if(t.adaylar.every(j=>grup.has(j)))return;belirsiz++;if(belirsiz<3){durum('Birden çok baskısı var, kartı sabit tut…');return;}
       if(mod==='seri'&&ayniKart(t.adaylar)){bulundu(t.adaylar[0],{...t,ikiz:t.adaylar});return;}secenek(t.adaylar);return;}
     bos++;if(++dene>=6&&t.adaylar.length){dene=0;secenek(t.adaylar);return;}durum(ipucu(r.q)||(dene>2?'Kartı düz ve net göster, parmağın kartı kapatmasın.':'Kart tanınıyor…'));}
@@ -384,7 +385,7 @@ function ac(){
   dosya.addEventListener('change',async()=>{const f=dosya.files[0];if(!f)return;dosya.value='';bekliyor=false;foto=true;canliDur();grup=new Set();sonucEl.replaceChildren(el('div',{class:'muted',style:'text-align:center;padding:14px',text:'Fotoğraftaki kart aranıyor…'}));fotoB.disabled=true;
     try{const bm=await createImageBitmap(f,{imageOrientation:'from-image'}).catch(()=>createImageBitmap(f)),cv=kareYap(bm,1800);if(!hazir)await hazirla(oyun);const t=await tani(cv,oyun);if(!acik())return;sonucEl.replaceChildren();
       if(mod==='coklu')mod='seri',modCiz();
-      if(t.i!=null)bulundu(t.i,t,cv);else{const ad=t.adaylar.length?t.adaylar:t.gor.liste.filter(x=>x.d<=30).slice(0,4).map(x=>x.i);if(ad.length)secenek(ad,cv);else sonucEl.replaceChildren(el('div',{class:'buybox'},el('b',{text:'Bu fotoğrafta kart bulamadım.'}),el('div',{class:'muted',style:'margin-top:4px',text:'Kartın tamamı görünsün, düz ve net olsun. '+(kilitSet!=null?'Set kilidi açık, ayarlardan “Tüm setler”i de deneyebilirsin.':'Farklı oyunun kartıysa önce yukarıdan o oyuna geç.')})));}
+      if(t.i!=null&&(t.guclu||t.genel>=.6))bulundu(t.i,t,cv);else{const ad=t.i!=null?[t.i,...t.gor.liste.filter(x=>x.i!==t.i).slice(0,3).map(x=>x.i)]:t.adaylar.length?t.adaylar:t.gor.liste.filter(x=>x.d<=30).slice(0,4).map(x=>x.i);if(ad.length)secenek(ad,cv);else sonucEl.replaceChildren(el('div',{class:'buybox'},el('b',{text:'Bu fotoğrafta kart bulamadım.'}),el('div',{class:'muted',style:'margin-top:4px',text:'Kartın tamamı görünsün, düz ve net olsun. '+(kilitSet!=null?'Set kilidi açık, ayarlardan “Tüm setler”i de deneyebilirsin.':'Farklı oyunun kartıysa önce yukarıdan o oyuna geç.')})));}
     }catch(e){console.warn('foto',e);if(acik())sonucEl.replaceChildren(el('div',{class:'buybox',text:'Fotoğraf açılamadı. Başka bir fotoğraf dene.'}));}finally{foto=false;fotoB.disabled=false;}});
 
   /* ayarlar */
